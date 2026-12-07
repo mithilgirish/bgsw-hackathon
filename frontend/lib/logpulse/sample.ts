@@ -71,7 +71,7 @@ export const sampleApi: LogPulseApi = {
       onStatus({ ...timing, state: timing.status, message: null, at: result.created_at, step: null, done: null, total: null, facts });
     }
     current = result;
-    return result;
+    return { result, savedAt: null };
   },
   async chat() {
     const result = current;

@@ -23,7 +23,7 @@ const MODES: { value: Mode; label: string }[] = [
 ];
 
 export function ControlTower() {
-  const { loading, result, agents, activity, error, run: runNumber, startedAt, request, start, fail } = useRun();
+  const { loading, result, savedAt, agents, activity, error, run: runNumber, startedAt, request, start, fail } = useRun();
   // "Run analysis" skips the cache, so it was asked for and shows the screen at once.
   const analysing = useAnalysisScreen(runNumber, loading, error !== null, request?.use_cache === false);
   const [scenarios, setScenarios] = useState<Scenario[]>([]);
@@ -197,6 +197,13 @@ export function ControlTower() {
 
         {!analysing && shown && (
           <div key={shown.run_id} className="ct-results" data-stale={loading || undefined} aria-busy={loading}>
+            {savedAt !== null && (
+              <p className="ct-notice ct-offline" role="status">
+                <strong>The backend is offline.</strong> This is the analysis saved in this browser on{" "}
+                {new Date(savedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}, so it may be out of
+                date.
+              </p>
+            )}
             {shown.errors.length > 0 && (
               <details className="ct-notice">
                 <summary>

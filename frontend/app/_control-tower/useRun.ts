@@ -23,6 +23,8 @@ function record(log: Activity[], event: StatusEvent, afterMs: number): Activity[
 interface RunState {
   loading: boolean;
   result: ResultPayload | null;
+  /** When `result` is the browser's saved copy because the backend is unreachable: when it was saved. */
+  savedAt: number | null;
   agents: AgentStates;
   activity: Activity[];
   error: string | null;
@@ -36,6 +38,7 @@ export function useRun() {
   const [state, setState] = useState<RunState>({
     loading: true,
     result: null,
+    savedAt: null,
     agents: {},
     activity: [],
     error: null,
@@ -60,7 +63,7 @@ export function useRun() {
       request,
     }));
     try {
-      const result = await api.run(
+      const { result, savedAt } = await api.run(
         request,
         (message) => {
           // A backend older than the live progress fields leaves them out.
@@ -81,7 +84,7 @@ export function useRun() {
         current.signal,
       );
       if (!current.signal.aborted) {
-        setState((s) => ({ ...s, loading: false, result }));
+        setState((s) => ({ ...s, loading: false, result, savedAt }));
       }
     } catch (error) {
       if (current.signal.aborted) return;

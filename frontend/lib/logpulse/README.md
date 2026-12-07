@@ -15,3 +15,6 @@ Restart `npm run dev`, or rebuild, after changing any of these.
 - All requests are in `api.ts`. No component calls `fetch` directly.
 - Types are copied from `contracts/`. After a contract change run `npm run sync:contracts`,
   then `npm run typecheck`.
+- `saved.ts` keeps analyses in the browser (IndexedDB, newest 30). A result the browser already holds is not
+  downloaded again (the server answers 304), and with the backend off the last one for each selection is shown,
+  labelled with when it was saved. Clearing the site's data in the browser removes them.
