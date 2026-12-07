@@ -652,5 +652,47 @@
     "Only 11 normal and 44 abnormal runs: treat every figure as indicative.",
     "hadoop_train and hadoop_test_normal are split by container, so they share runs.",
     "TTF confidence is a fit-quality heuristic, not a probability."
-  ]
+  ],
+  "trained_models": {
+    "jobs": 51,
+    "normal_jobs": 10,
+    "held_out_jobs": 4,
+    "failure_type_accuracy": 0.8323,
+    "failure_type_accuracy_std": 0.0204,
+    "majority_baseline": 0.6585,
+    "job_detector_roc_auc": 0.7968,
+    "job_detector_roc_auc_std": 0.0236,
+    "early_warning": [
+      {
+        "log_seen_percent": 10,
+        "roc_auc": 0.801,
+        "caught_at_high": 0.1038,
+        "false_alarms_at_high": 0.039
+      },
+      {
+        "log_seen_percent": 25,
+        "roc_auc": 0.8315,
+        "caught_at_high": 0.2022,
+        "false_alarms_at_high": 0.039
+      },
+      {
+        "log_seen_percent": 50,
+        "roc_auc": 0.7993,
+        "caught_at_high": 0.4044,
+        "false_alarms_at_high": 0.0584
+      },
+      {
+        "log_seen_percent": 75,
+        "roc_auc": 0.8778,
+        "caught_at_high": 0.5137,
+        "false_alarms_at_high": 0.0649
+      },
+      {
+        "log_seen_percent": 100,
+        "roc_auc": 0.9127,
+        "caught_at_high": 0.5683,
+        "false_alarms_at_high": 0.0519
+      }
+    ]
+  }
 }

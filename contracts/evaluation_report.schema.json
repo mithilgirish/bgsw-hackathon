@@ -179,6 +179,36 @@
       "title": "DatasetSection",
       "type": "object"
     },
+    "EarlyWarningPoint": {
+      "additionalProperties": false,
+      "description": "How the early-warning model did after seeing only part of each container's log.",
+      "properties": {
+        "log_seen_percent": {
+          "title": "Log Seen Percent",
+          "type": "integer"
+        },
+        "roc_auc": {
+          "title": "Roc Auc",
+          "type": "number"
+        },
+        "caught_at_high": {
+          "title": "Caught At High",
+          "type": "number"
+        },
+        "false_alarms_at_high": {
+          "title": "False Alarms At High",
+          "type": "number"
+        }
+      },
+      "required": [
+        "log_seen_percent",
+        "roc_auc",
+        "caught_at_high",
+        "false_alarms_at_high"
+      ],
+      "title": "EarlyWarningPoint",
+      "type": "object"
+    },
     "EarlyWarningSection": {
       "additionalProperties": false,
       "description": "Agent 4.",
@@ -666,6 +696,64 @@
       ],
       "title": "TTFSection",
       "type": "object"
+    },
+    "TrainedModelSection": {
+      "additionalProperties": false,
+      "description": "Cross-validation figures from the model card of the models the backend loads.",
+      "properties": {
+        "jobs": {
+          "title": "Jobs",
+          "type": "integer"
+        },
+        "normal_jobs": {
+          "title": "Normal Jobs",
+          "type": "integer"
+        },
+        "held_out_jobs": {
+          "title": "Held Out Jobs",
+          "type": "integer"
+        },
+        "failure_type_accuracy": {
+          "title": "Failure Type Accuracy",
+          "type": "number"
+        },
+        "failure_type_accuracy_std": {
+          "title": "Failure Type Accuracy Std",
+          "type": "number"
+        },
+        "majority_baseline": {
+          "title": "Majority Baseline",
+          "type": "number"
+        },
+        "job_detector_roc_auc": {
+          "title": "Job Detector Roc Auc",
+          "type": "number"
+        },
+        "job_detector_roc_auc_std": {
+          "title": "Job Detector Roc Auc Std",
+          "type": "number"
+        },
+        "early_warning": {
+          "items": {
+            "$ref": "#/$defs/EarlyWarningPoint"
+          },
+          "title": "Early Warning",
+          "type": "array"
+        }
+      },
+      "required": [
+        "jobs",
+        "normal_jobs",
+        "held_out_jobs",
+        "failure_type_accuracy",
+        "failure_type_accuracy_std",
+        "majority_baseline",
+        "job_detector_roc_auc",
+        "job_detector_roc_auc_std",
+        "early_warning"
+      ],
+      "title": "TrainedModelSection",
+      "type": "object"
     }
   },
   "additionalProperties": false,
@@ -711,6 +799,17 @@
       },
       "title": "Caveats",
       "type": "array"
+    },
+    "trained_models": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TrainedModelSection"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     }
   },
   "required": [

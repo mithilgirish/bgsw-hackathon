@@ -130,6 +130,27 @@ class DatasetSection(Strict):
     test_normal_containers: int
 
 
+class EarlyWarningPoint(Strict):
+    """How the early-warning model did after seeing only part of each container's log."""
+    log_seen_percent: int
+    roc_auc: float
+    caught_at_high: float  # share of faulty containers that differ from normal ones
+    false_alarms_at_high: float  # share of normal containers
+
+
+class TrainedModelSection(Strict):
+    """Cross-validation figures from the model card of the models the backend loads."""
+    jobs: int
+    normal_jobs: int
+    held_out_jobs: int  # never used for training or thresholds
+    failure_type_accuracy: float  # over faulty jobs
+    failure_type_accuracy_std: float
+    majority_baseline: float  # always guessing the most common failure type
+    job_detector_roc_auc: float
+    job_detector_roc_auc_std: float
+    early_warning: list[EarlyWarningPoint]
+
+
 class EvaluationReport(Strict):
     schema_version: str
     generated_at: str
@@ -142,3 +163,4 @@ class EvaluationReport(Strict):
     ttf: TTFSection
     runtime: RuntimeSection
     caveats: list[str]
+    trained_models: TrainedModelSection | None = None

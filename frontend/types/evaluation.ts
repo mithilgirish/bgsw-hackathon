@@ -112,6 +112,27 @@ export interface DatasetSection {
   test_normal_containers: number;
 }
 
+/** How the early-warning model did after seeing only part of each container's log. */
+export interface EarlyWarningPoint {
+  log_seen_percent: number;
+  roc_auc: number;
+  caught_at_high: number; // share of faulty containers that differ from normal ones
+  false_alarms_at_high: number; // share of normal containers
+}
+
+/** Cross-validation figures from the model card of the models the backend loads. */
+export interface TrainedModelSection {
+  jobs: number;
+  normal_jobs: number;
+  held_out_jobs: number; // never used for training or thresholds
+  failure_type_accuracy: number; // over faulty jobs
+  failure_type_accuracy_std: number;
+  majority_baseline: number; // always guessing the most common failure type
+  job_detector_roc_auc: number;
+  job_detector_roc_auc_std: number;
+  early_warning: EarlyWarningPoint[];
+}
+
 export interface EvaluationReport {
   schema_version: string;
   generated_at: string; // ISO 8601, UTC
@@ -124,4 +145,5 @@ export interface EvaluationReport {
   ttf: TTFSection;
   runtime: RuntimeSection;
   caveats: string[];
+  trained_models: TrainedModelSection | null;
 }
