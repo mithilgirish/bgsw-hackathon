@@ -1,5 +1,6 @@
 /** Bundled sample payloads, so the page works while the backend is unavailable. */
 import type { ResultPayload, Scenario } from "@/types/contracts";
+import type { EvaluationReport } from "@/types/evaluation";
 import type { LogPulseApi } from "./api";
 
 type Loader = () => Promise<{ default: unknown }>;
@@ -72,6 +73,9 @@ export const sampleApi: LogPulseApi = {
       fallback_used: true,
       latency_ms: 0,
     };
+  },
+  async evaluation() {
+    return (await import("./samples/evaluation_report.json")).default as unknown as EvaluationReport;
   },
   async decide(recommendationId, request) {
     return {

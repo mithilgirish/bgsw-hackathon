@@ -49,7 +49,7 @@ export function Section({
   actions,
   children,
 }: {
-  title: string;
+  title: ReactNode;
   note?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;

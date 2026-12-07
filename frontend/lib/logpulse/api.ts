@@ -16,6 +16,7 @@ import type {
   StatusEvent,
   StatusResponse,
 } from "@/types/contracts";
+import type { EvaluationReport } from "@/types/evaluation";
 import { sampleApi } from "./sample";
 
 export interface LogPulseApi {
@@ -28,6 +29,7 @@ export interface LogPulseApi {
   ): Promise<ResultPayload>;
   chat(request: ChatRequest, signal?: AbortSignal): Promise<ChatResponse>;
   decide(recommendationId: string, request: DecisionRequest): Promise<DecisionResponse>;
+  evaluation(signal?: AbortSignal): Promise<EvaluationReport>;
 }
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
@@ -134,6 +136,24 @@ function assertResult(value: ResultPayload): ResultPayload {
   return value;
 }
 
+function assertReport(value: EvaluationReport): EvaluationReport {
+  const ok =
+    value?.dataset &&
+    value.classifier &&
+    value.ttf &&
+    value.runtime &&
+    value.early_warning?.fpr_normal_runs &&
+    Array.isArray(value.early_warning.by_scenario) &&
+    Array.isArray(value.early_warning.runs) &&
+    Array.isArray(value.caveats);
+  if (!ok) {
+    throw new ApiError(
+      "The evaluation report does not match contracts/evaluation_report.ts. Regenerate it with `python -m app.ml.evaluate_all`.",
+    );
+  }
+  return value;
+}
+
 const liveApi: LogPulseApi = {
   mode: "live",
   async scenarios(signal) {
@@ -150,6 +170,7 @@ const liveApi: LogPulseApi = {
   chat: (request, signal) => call<ChatResponse>("/chat", post(request, signal), CHAT_TIMEOUT_MS),
   decide: (id, request) =>
     call<DecisionResponse>(`/recommendations/${encodeURIComponent(id)}/decision`, post(request)),
+  evaluation: async (signal) => assertReport(await call<EvaluationReport>("/evaluation", { signal })),
 };
 
 export const api: LogPulseApi = USE_SAMPLE ? sampleApi : liveApi;

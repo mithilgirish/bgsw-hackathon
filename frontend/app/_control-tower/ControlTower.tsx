@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/logpulse/api";
 import type { RunRequest, Scenario } from "@/types/contracts";
@@ -9,6 +8,7 @@ import { Facts, Pipeline, Verdict } from "./Overview";
 import { Anomalies, Health, Predictions, Recommendations } from "./Risks";
 import { RootCause } from "./RootCause";
 import { Advisor, LogInspector, type Inspection } from "./Sheets";
+import { TopBar } from "./TopBar";
 import { Icon } from "./ui";
 import { useRun } from "./useRun";
 
@@ -95,25 +95,12 @@ export function ControlTower() {
 
   return (
     <div className="ct">
-      <div className="ct-supergraphic" aria-hidden="true" />
-      <header className="ct-topbar">
-        <div className="ct-wrap">
-          <p className="ct-brand">
-            <strong>LogPulse</strong> Control Tower
-          </p>
-          <nav aria-label="Pages">
-            <Link href="/" aria-current="page">Control Tower</Link>
-            <Link href="/evaluation">Evaluation</Link>
-          </nav>
-          <span className={`ct-source ct-source-${api.mode}`}>
-            {api.mode === "live" ? "Live backend" : "Sample data"}
-          </span>
-          <button type="button" className="ct-button-quiet" disabled={!result} onClick={() => setAdvisorOpen(true)}>
-            <Icon name="chat" />
-            Ask Advisor
-          </button>
-        </div>
-      </header>
+      <TopBar current="/">
+        <button type="button" className="ct-button-quiet" disabled={!result} onClick={() => setAdvisorOpen(true)}>
+          <Icon name="chat" />
+          Ask Advisor
+        </button>
+      </TopBar>
 
       <main className="ct-wrap">
         <div className="ct-runbar">
