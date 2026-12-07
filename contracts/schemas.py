@@ -134,7 +134,7 @@ class Anomaly(BaseModel):
     window_end: str
     container_id: str
     node: str
-    kind: Literal["fault_signature", "problem_burst", "model_outlier", "normal_spike"]
+    kind: Literal["fault_signature", "sequence_anomaly", "problem_burst", "model_outlier", "normal_spike"]
     is_anomaly: bool  # false = a spike judged to be normal fluctuation
     severity: Level
     score: float
@@ -149,6 +149,70 @@ class ClassifierResult(BaseModel):
     probabilities: dict[str, float]
     container_votes: dict[str, int]
     note: str | None
+
+
+class JobVerdict(BaseModel):
+    risk_level: Level
+    failure_probability: float
+    alarm_threshold: float
+    failure_type: str | None
+    failure_type_probabilities: dict[str, float]
+
+
+class DeepLogSummary(BaseModel):
+    history: int            # events DeepLog looks back at
+    top_g: int              # an event outside its top g guesses is "unexpected"
+    alarm_above: float      # unexpected events a container may have before it is flagged
+    containers: int
+    containers_flagged: int
+
+
+class UnexpectedEvent(BaseModel):
+    event_id: str
+    template_id: int
+    template: str
+    expected: list[str]
+
+
+class NovelEvent(BaseModel):
+    event_id: str
+    template_id: int
+    template: str
+    count: int
+
+
+class ModelReason(BaseModel):
+    feature: str
+    value: float
+    contribution: float
+    meaning: str
+    event_id: str | None
+
+
+class ContainerAnalysis(BaseModel):
+    container_id: str
+    node: str
+    sequence_length: int
+    deeplog_unexpected: int
+    deeplog_flagged: bool
+    detector_flags: dict[str, bool]
+    detector_votes: int
+    failure_probability: float
+    risk_level: Level
+    failure_type: str | None
+    early_warning_at: str | None
+    early_warning_probability: float
+    unexpected: list[UnexpectedEvent]
+    never_seen_in_normal: list[NovelEvent]
+    reasons: list[ModelReason]
+
+
+class ModelAnalysis(BaseModel):
+    """Output of the trained suite: why the models decided what they did."""
+    app_id: str
+    job: JobVerdict
+    deeplog: DeepLogSummary
+    containers: list[ContainerAnalysis]  # DeepLog-flagged first, then by failure probability
 
 
 class GraphNode(BaseModel):
@@ -203,7 +267,7 @@ class Prediction(BaseModel):
     failure_type: str
     risk_level: Level
     risk_score: float
-    score_kind: Literal["calibrated", "heuristic"]
+    score_kind: Literal["model", "calibrated", "heuristic"]  # "model" = trained LightGBM probability
     ttf_seconds: float | None
     ttf_status: str
     ttf_confidence: float
@@ -243,6 +307,7 @@ class ResultPayload(BaseModel):
     metrics_series: MetricsSeries
     anomalies: list[Anomaly]
     classifier: ClassifierResult
+    model_analysis: ModelAnalysis | None = None  # null when no trained suite is installed
     evidence_graph: EvidenceGraph
     timeline: list[TimelineEntry]
     root_cause: RootCause

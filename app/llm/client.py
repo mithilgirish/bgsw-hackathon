@@ -1,4 +1,8 @@
-"""Primary provider (Grok by default) -> Ollama -> caller's template. Switch providers in .env only."""
+"""Primary provider -> Ollama -> caller's template. Switch providers in .env only.
+
+LLM_PROVIDER_NAME=cursor goes through the Cursor SDK (cursor_client.py); any other name is treated as
+an OpenAI-compatible API at LLM_BASE_URL.
+"""
 from __future__ import annotations
 
 import asyncio
@@ -62,20 +66,29 @@ async def complete_json(system: str, user: str, settings: Settings) -> Reply:
     problems = []
     for position, (name, base_url, key, model) in enumerate(providers(settings)):
         try:
-            async with semaphore, AsyncOpenAI(api_key=key, base_url=base_url, timeout=settings.llm_timeout,
-                                              max_retries=1) as llm:
-                response = await llm.chat.completions.create(
-                    model=model, temperature=0.2,
-                    messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-                )
-            data = parse_json(response.choices[0].message.content)
+            async with semaphore:
+                if name == "cursor":
+                    from app.llm import cursor_client  # imported lazily: optional provider
+
+                    text = await asyncio.wait_for(cursor_client.complete(system, user, settings),
+                                                  settings.llm_timeout)
+                else:
+                    async with AsyncOpenAI(api_key=key, base_url=base_url, timeout=settings.llm_timeout,
+                                           max_retries=1) as llm:
+                        response = await llm.chat.completions.create(
+                            model=model, temperature=0.2,
+                            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+                        )
+                    text = response.choices[0].message.content
+            data = parse_json(text)
             if data is not None:
                 is_primary = position == 0 and name != "ollama"
                 return Reply(data, name, not is_primary, "; ".join(problems) or None)
             problems.append(f"{name}: reply was not JSON")
         except Exception as error:  # auth, rate limit, timeout, connection refused ...
             status = getattr(error, "status_code", None)
-            problems.append(f"{name}: {type(error).__name__}" + (f" (HTTP {status})" if status else ""))
+            detail = f" ({error})" if name == "cursor" and isinstance(error, RuntimeError) else ""
+            problems.append(f"{name}: {type(error).__name__}{detail}" + (f" (HTTP {status})" if status else ""))
     if problems:
         log.warning("LLM unavailable, using template answer: %s", "; ".join(problems))
     return Reply(None, error="; ".join(problems) or "no LLM configured")

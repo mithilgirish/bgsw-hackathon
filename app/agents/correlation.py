@@ -72,15 +72,31 @@ def pick_root(groups: list[dict], graph: nx.DiGraph) -> dict | None:
     return max(serious, key=score)
 
 
-def suspect_node(events: pd.DataFrame, root: dict) -> str | None:
-    """The machine other machines complain about most; otherwise where the root event happened."""
+# failure type -> signal logged by the troubled machine itself (a cut-off host logs "unreachable")
+LOCAL_FAULTS = {"disk_full": "disk_full", "memory_exhaustion": "memory_pressure",
+                "network_disconnection": "host_unreachable"}
+
+
+def suspect_node(events: pd.DataFrame, root: dict, failure_type: str) -> tuple[str | None, str]:
+    """(machine to look at, why it was picked)."""
     nodes = [n for n in events["host_node"].unique() if n != "unknown"]
     failing = events[events["signal"].notna()]
-    mentions = {n: int((failing["raw_message"].str.upper().str.contains(n, regex=False)
-                        & (failing["host_node"] != n)).sum()) for n in nodes}
+    if failure_type in LOCAL_FAULTS:
+        signal = LOCAL_FAULTS[failure_type]
+        own = failing[(failing["signal"] == signal) & failing["host_node"].isin(nodes)]
+        if len(own):
+            return str(own["host_node"].mode()[0]), f"it logged the most '{signal.replace('_', ' ')}' errors"
+    messages = failing["raw_message"]
+    lost = messages.str.extract(r"unusable node ([\w-]+)", expand=False).dropna()
+    if len(lost):
+        return str(lost.str.upper().mode()[0]), "the logs report it as an unusable node"
+    # Every machine talks to the NameNode (:9000) and ResourceManager (:8030), so those mentions say nothing.
+    peers = messages.str.replace(r"[\w.-]+(?:/[\d.]+)?:(?:9000|8030)\b", " ", regex=True).str.upper()
+    mentions = {n: int((peers.str.contains(n, regex=False) & (failing["host_node"] != n)).sum()) for n in nodes}
     if mentions and max(mentions.values()) > 0:
-        return max(mentions, key=mentions.get)
-    return root["node"] if root["node"] != "unknown" else None
+        return max(mentions, key=mentions.get), ("failing lines on other machines mention it most; it may be the "
+                                                 "unreachable peer rather than the cause")
+    return (root["node"] if root["node"] != "unknown" else None), "the first serious event happened there"
 
 
 def run(events: pd.DataFrame) -> dict:
@@ -117,10 +133,12 @@ def run(events: pd.DataFrame) -> dict:
                        "Some warnings were found, but nothing serious enough to name a failure type.")
         node, root_id = None, None if root is None else root["id"]
     else:
-        node, root_id = suspect_node(events, root), root["id"]
+        (node, reason), root_id = suspect_node(events, root, failure_type), root["id"]
         explanation = (f"Earliest well-connected serious event: {root['signal'].replace('_', ' ')} on {root['node']} "
                        f"at {stamp(root['first'])}. Signature mix points to {failure_type.replace('_', ' ')}. "
                        "Order and shared containers/nodes suggest, but do not prove, causation.")
+        if node:  # the recommended actions name this machine, so say why
+            explanation += f" Suspect node is {node}, because {reason}."
     return {
         "graph": {"nodes": nodes, "edges": edges, "root_cause_node": root_id},
         "timeline": timeline,

@@ -47,7 +47,8 @@ def parse_file(path: Path) -> list[dict]:
             match = LINE_RE.match(line)
             if match:
                 row = match.groupdict()
-                row.update(app_id=path.parent.name, container_id=path.stem, raw_line=line, trace_lines=[])
+                row.update(app_id=path.parent.name, container_id=path.stem, raw_line=line, trace_lines=[],
+                           line_no=len(rows))  # order in the file, which the sequence models were trained on
                 rows.append(row)
             elif rows:
                 rows[-1]["trace_lines"].append(line)

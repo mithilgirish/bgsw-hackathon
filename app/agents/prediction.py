@@ -1,4 +1,4 @@
-"""Agent 4 - Failure Prediction: early-warning scores + TTF trend maths. Never an LLM."""
+"""Agent 4 - Failure Prediction: trained failure models + early warning + TTF trend maths. Never an LLM."""
 from __future__ import annotations
 
 import pandas as pd
@@ -33,6 +33,9 @@ def run(events: pd.DataFrame, anomalies: dict, correlation: dict, settings: Sett
     failure_type = root["failure_type"]
     if verdict["status"] == "ok" and verdict["predicted_label"] != "normal":
         failure_type = verdict["predicted_label"]
+    suite = anomalies.get("model")
+    # The job model is the trustworthy judge: when it says Low, stray Medium containers are not alarms.
+    trained = {c["container_id"]: c for c in suite["containers"]} if suite and suite["job"]["risk_level"] != "Low" else {}
 
     anomaly_score: dict[str, float] = {}
     for window in anomalies["windows"]:
@@ -63,15 +66,28 @@ def run(events: pd.DataFrame, anomalies: dict, correlation: dict, settings: Sett
                 risk = "Medium" if len(windows) and windows["alarm"].any() else "Low"
             if RANK[level(detector_score)] > RANK[risk] or (kind == "heuristic" and detector_score > score):
                 kind, score, risk = "heuristic", detector_score, level(detector_score)
+            # Trained models: a node is judged by its containers, a service by the ones holding its problem lines.
+            own_containers = containers if target_type == "node" else set(relevant["container_id"])
+            judged = [trained[c] for c in own_containers if c in trained]
+            strongest = max(judged, key=lambda c: (RANK[c["risk_level"]], c["failure_probability"]), default=None)
+            if strongest and strongest["risk_level"] != "Low" and RANK[strongest["risk_level"]] >= RANK[risk]:
+                kind, score, risk = "model", strongest["failure_probability"], strongest["risk_level"]
             if risk == "Low":
                 continue
             alarms = windows[windows["alarm"]]
             warned = float(alarms["end_seconds"].min()) if len(alarms) else None
+            early = [pd.Timestamp(c["early_warning_at"]) for c in judged if c["early_warning_at"]]
+            if early:  # the trained early-warning model replaces the baseline's warning time
+                warned = max((min(early) - start).total_seconds(), 0.0)
             critical = rows[rows["is_critical"]]
             onset = float(critical["seconds"].min()) if len(critical) else None
             as_of = warned if warned is not None else float(events["seconds"].max()) + size
             ttf = ttf_as_of(events, as_of, size, ttf_threshold)
             evidence = (relevant if len(relevant) else rows[rows["is_warn"]]).head(5)["event_id"].tolist()
+            if kind == "model":  # lead with the lines the models reacted to
+                reacted = [u["event_id"] for u in strongest["unexpected"][:3]]
+                reacted += [r["event_id"] for r in strongest["reasons"] if r["event_id"]][:2]
+                evidence = list(dict.fromkeys(reacted + evidence))[:5]
             predictions.append({
                 "target_type": target_type, "target": str(target), "failure_type": failure_type,
                 "risk_level": risk, "risk_score": round(score, 3), "score_kind": kind,

@@ -18,7 +18,7 @@ export interface Anomaly {
   window_end: string;
   container_id: string;
   node: string;
-  kind: "fault_signature" | "problem_burst" | "model_outlier" | "normal_spike";
+  kind: "fault_signature" | "sequence_anomaly" | "problem_burst" | "model_outlier" | "normal_spike";
   is_anomaly: boolean;
   severity: "High" | "Medium" | "Low";
   score: number;
@@ -67,6 +67,24 @@ export interface ComponentCount {
   problems: number;
 }
 
+export interface ContainerAnalysis {
+  container_id: string;
+  node: string;
+  sequence_length: number;
+  deeplog_unexpected: number;
+  deeplog_flagged: boolean;
+  detector_flags: Record<string, boolean>;
+  detector_votes: number;
+  failure_probability: number;
+  risk_level: "High" | "Medium" | "Low";
+  failure_type: string | null;
+  early_warning_at: string | null;
+  early_warning_probability: number;
+  unexpected: UnexpectedEvent[];
+  never_seen_in_normal: NovelEvent[];
+  reasons: ModelReason[];
+}
+
 export interface DecisionRequest {
   run_id: string;
   decision: "approved" | "dismissed";
@@ -76,6 +94,14 @@ export interface DecisionResponse {
   recommendation_id: string;
   decision: "approved" | "dismissed";
   note: string;
+}
+
+export interface DeepLogSummary {
+  history: number;
+  top_g: number;
+  alarm_above: number;
+  containers: number;
+  containers_flagged: number;
 }
 
 export interface EvidenceGraph {
@@ -122,6 +148,14 @@ export interface HealthRow {
   risk_level: "High" | "Medium" | "Low";
 }
 
+export interface JobVerdict {
+  risk_level: "High" | "Medium" | "Low";
+  failure_probability: number;
+  alarm_threshold: number;
+  failure_type: string | null;
+  failure_type_probabilities: Record<string, number>;
+}
+
 export interface LogLine {
   event_id: string;
   timestamp: string;
@@ -151,6 +185,28 @@ export interface MetricsSeries {
   service_health: HealthRow[];
 }
 
+export interface ModelAnalysis {
+  app_id: string;
+  job: JobVerdict;
+  deeplog: DeepLogSummary;
+  containers: ContainerAnalysis[];
+}
+
+export interface ModelReason {
+  feature: string;
+  value: number;
+  contribution: number;
+  meaning: string;
+  event_id: string | null;
+}
+
+export interface NovelEvent {
+  event_id: string;
+  template_id: number;
+  template: string;
+  count: number;
+}
+
 export interface Prediction {
   id: string;
   target_type: "node" | "service";
@@ -158,7 +214,7 @@ export interface Prediction {
   failure_type: string;
   risk_level: "High" | "Medium" | "Low";
   risk_score: number;
-  score_kind: "calibrated" | "heuristic";
+  score_kind: "model" | "calibrated" | "heuristic";
   ttf_seconds: number | null;
   ttf_status: string;
   ttf_confidence: number;
@@ -192,6 +248,7 @@ export interface ResultPayload {
   metrics_series: MetricsSeries;
   anomalies: Anomaly[];
   classifier: ClassifierResult;
+  model_analysis: ModelAnalysis | null;
   evidence_graph: EvidenceGraph;
   timeline: TimelineEntry[];
   root_cause: RootCause;
@@ -277,4 +334,11 @@ export interface Timings {
   sequential_ms: number | null;
   parallel_ms: number | null;
   speedup_x: number | null;
+}
+
+export interface UnexpectedEvent {
+  event_id: string;
+  template_id: number;
+  template: string;
+  expected: string[];
 }

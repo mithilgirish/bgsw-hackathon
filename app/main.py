@@ -1,6 +1,8 @@
 """FastAPI backend. Every route is served at /api/... and at the root.
 
-    uvicorn app.main:app --reload
+    uvicorn app.main:app
+
+(On Windows, leave out --reload: it uses an event loop that cannot start the Cursor SDK's helper process.)
 """
 from __future__ import annotations
 
@@ -21,7 +23,7 @@ from app import orchestrator
 from app.agents import advisor
 from app.config import get_settings
 from app.llm import client
-from app.ml import loader
+from app.ml import loader, suite
 from app.ml.features import add_flags
 from app.utils import cache, scenarios
 from contracts.schemas import (ChatRequest, ChatResponse, DecisionRequest, DecisionResponse, Health, ResultPayload,
@@ -77,7 +79,8 @@ async def health():
     data = bool(scenarios.catalogue(settings.data_dir))
     return {
         "status": "ok" if data else "degraded", "data_available": data,
-        "models_loaded": {name: loader.load_bundle(path)[1] for name, path in slots.items()},
+        "models_loaded": {"deeplog_suite": suite.status(settings.models_dir),
+                          **{name: loader.load_bundle(path)[1] for name, path in slots.items()}},
         "llm_provider": settings.llm_provider_name, "llm_configured": bool(settings.llm_api_key),
         "ollama_available": await client.ollama_available(settings), "use_jev": settings.use_jev,
     }

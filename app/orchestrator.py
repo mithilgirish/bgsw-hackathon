@@ -9,6 +9,7 @@ import time
 from collections.abc import Awaitable, Callable
 from concurrent.futures import ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -21,7 +22,7 @@ from app.state import PipelineState
 from app.utils import cache, metrics, scenarios
 from contracts.schemas import ResultPayload
 
-PIPELINE_VERSION = "5"  # bump when agent logic changes, so old cached results are ignored
+PIPELINE_VERSION = "9"  # bump when agent logic changes, so old cached results are ignored
 AGENTS = ["ingestion", "anomaly", "correlation", "metrics", "prediction", "advisor"]
 PARALLEL = ["anomaly", "correlation", "metrics"]
 Emit = Callable[[dict], None]
@@ -62,7 +63,7 @@ def shutdown() -> None:
 def empty_outputs(settings: Settings) -> dict:
     """What downstream agents receive if an upstream agent fails."""
     return {
-        "anomaly": {"windows": [], "anomaly_count": 0, "notes": [], "classifier": {
+        "anomaly": {"windows": [], "anomaly_count": 0, "notes": [], "model": None, "classifier": {
             "status": "error", "model_file": None, "predicted_label": None, "probabilities": {},
             "container_votes": {}, "note": "Anomaly agent failed."}},
         "correlation": {"graph": {"nodes": [], "edges": [], "root_cause_node": None}, "timeline": [],
@@ -182,7 +183,7 @@ def assemble(state: PipelineState) -> dict:
                                        "services", "time_start", "time_end")},
         },
         "metrics_series": {**state.metrics, "points": points},
-        "anomalies": found["windows"], "classifier": found["classifier"],
+        "anomalies": found["windows"], "classifier": found["classifier"], "model_analysis": found.get("model"),
         "evidence_graph": links["graph"], "timeline": links["timeline"], "root_cause": links["root_cause"],
         "predictions": items, "recommendations": advice.get("recommendations", []),
         "advisor_summary": {"text": advice.get("summary", "Advisor unavailable."),
@@ -200,6 +201,9 @@ def evidence_events(result: dict, events) -> dict:
     for section in ("anomalies", "predictions", "recommendations"):
         for item in result[section]:
             ids.update(item["evidence"])
+    for container in (result.get("model_analysis") or {}).get("containers", []):
+        for section in ("unexpected", "never_seen_in_normal", "reasons"):
+            ids.update(item["event_id"] for item in container[section] if item["event_id"])
     for node in result["evidence_graph"]["nodes"]:
         ids.update(node["event_ids"])
     ids.update(entry["event_id"] for entry in result["timeline"])
@@ -219,7 +223,7 @@ def cache_dir(settings: Settings) -> Path:
 def input_key(files: list[Path], settings: Settings) -> str:
     models = sorted(f"{p.name}:{p.stat().st_mtime_ns}" for p in settings.models_dir.glob("*") if p.is_file())
     classifier = loader.classifier_path(settings.models_dir)
-    llm = f"{settings.llm_base_url}|{settings.llm_model}|{bool(settings.llm_api_key)}|{settings.ollama_model}"
+    llm = f"{settings.llm_provider_name}|{settings.llm_base_url}|{settings.llm_model}|{bool(settings.llm_api_key)}|{settings.ollama_model}"
     return cache.input_hash(files, PIPELINE_VERSION, *models, str(classifier), llm,
                             str(settings.window_seconds), str(settings.use_jev))
 
@@ -266,8 +270,10 @@ async def run_pipeline(run_id: str, scenario_id: str, application_id: str | None
     for agent in AGENTS:
         emit({"agent": agent, "state": "queued", "at": now()})
     if mode == "benchmark":  # warm-up first so neither measured run pays one-off import costs
-        await execute("parallel", initial(), settings, lambda event: None)
-        baseline, wall = await execute("sequential", initial(), settings, lambda event: None)
+        # These two only measure the other agents, so they must not spend LLM calls.
+        silent = replace(settings, llm_api_key="", ollama_base_url="")
+        await execute("parallel", initial(), silent, lambda event: None)
+        baseline, wall = await execute("sequential", initial(), silent, lambda event: None)
         record_timing(settings, key, "sequential", agents_only(baseline, wall))
     graph_mode = "sequential" if mode == "sequential" else "parallel"
     state, wall = await execute(graph_mode, initial(), settings, emit)
@@ -280,6 +286,8 @@ async def run_pipeline(run_id: str, scenario_id: str, application_id: str | None
                     "speedup_x": round(sequential / parallel, 2) if sequential and parallel else None},
     }
     result = ResultPayload.model_validate(result).model_dump()
-    if not state.errors:
+    # A template answer caused by an LLM failure is not cached, so the next run asks the LLM again.
+    llm_failed = bool(settings.llm_api_key) and result["advisor_summary"]["provider_used"] == "template"
+    if not state.errors and not llm_failed:
         cache.write_json(cached_path, result)
     return result, False

@@ -11,6 +11,7 @@ from app.utils.parsers import parse_files
 PARQUET_COLUMNS = [
     "event_id", "ts", "level", "component", "service", "host_node", "app_id", "container_id", "template_id",
     "template_text", "parameters", "exception_type", "raw_message", "raw_line", "trace", "physical_lines", "signal",
+    "line_no",
 ]
 
 

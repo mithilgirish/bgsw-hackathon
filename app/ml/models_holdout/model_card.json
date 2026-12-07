@@ -1,0 +1,291 @@
+{
+  "name": "LogPulse model suite (Hadoop / Loghub) - demo jobs held out",
+  "dataset": "hadoop_loghub, 51 jobs; the 4 demo jobs were not used for training or thresholds",
+  "evaluation": "5-fold cross-validation grouped by job (no job in train and test at once)",
+  "models": {
+    "M0_novelty": "unseen events/bigrams vs normal runs",
+    "M1_pca": "PCA reconstruction error",
+    "M2_iforest": "Isolation Forest",
+    "M3_deeplog": "LSTM next-event prediction (h=10, top-5)",
+    "M4_lgbm_failure": "LightGBM container failure probability (clean-label training)",
+    "M5_lgbm_early_warning": "LightGBM trained on 25/50/75/100% prefixes",
+    "M6_lgbm_failure_type": "LightGBM container failure type",
+    "M8_job_detector": "LightGBM on summed job events + job structure",
+    "M6_job_failure_type": "logistic regression on summed events + share of containers per event"
+  },
+  "metrics": {
+    "anomaly_detectors": [
+      {
+        "model": "M0_novelty",
+        "level": "container (all)",
+        "precision": 0.8837,
+        "recall": 0.1012,
+        "f1": 0.1816,
+        "roc_auc": 0.53,
+        "pr_auc": 0.8449
+      },
+      {
+        "model": "M0_novelty",
+        "level": "container (distinguishable)",
+        "precision": 0.8837,
+        "recall": 0.4153,
+        "f1": 0.5651,
+        "roc_auc": 0.7808,
+        "pr_auc": 0.7898
+      },
+      {
+        "model": "M0_novelty",
+        "level": "job",
+        "precision": 0.8824,
+        "recall": 0.3659,
+        "f1": 0.5172,
+        "roc_auc": 0.6927,
+        "pr_auc": 0.8983
+      },
+      {
+        "model": "M1_pca",
+        "level": "container (all)",
+        "precision": 0.8462,
+        "recall": 0.0732,
+        "f1": 0.1348,
+        "roc_auc": 0.5356,
+        "pr_auc": 0.8487
+      },
+      {
+        "model": "M1_pca",
+        "level": "container (distinguishable)",
+        "precision": 0.8462,
+        "recall": 0.3005,
+        "f1": 0.4435,
+        "roc_auc": 0.8613,
+        "pr_auc": 0.8449
+      },
+      {
+        "model": "M1_pca",
+        "level": "job",
+        "precision": 0.8667,
+        "recall": 0.3171,
+        "f1": 0.4643,
+        "roc_auc": 0.7,
+        "pr_auc": 0.876
+      },
+      {
+        "model": "M2_iforest",
+        "level": "container (all)",
+        "precision": 0.8333,
+        "recall": 0.0799,
+        "f1": 0.1458,
+        "roc_auc": 0.4812,
+        "pr_auc": 0.8322
+      },
+      {
+        "model": "M2_iforest",
+        "level": "container (distinguishable)",
+        "precision": 0.831,
+        "recall": 0.3224,
+        "f1": 0.4646,
+        "roc_auc": 0.8458,
+        "pr_auc": 0.836
+      },
+      {
+        "model": "M2_iforest",
+        "level": "job",
+        "precision": 0.8889,
+        "recall": 0.3902,
+        "f1": 0.5424,
+        "roc_auc": 0.7463,
+        "pr_auc": 0.9203
+      },
+      {
+        "model": "M3_deeplog",
+        "level": "container (all)",
+        "precision": 0.8889,
+        "recall": 0.1278,
+        "f1": 0.2235,
+        "roc_auc": 0.5307,
+        "pr_auc": 0.8445
+      },
+      {
+        "model": "M3_deeplog",
+        "level": "container (distinguishable)",
+        "precision": 0.8889,
+        "recall": 0.5246,
+        "f1": 0.6598,
+        "roc_auc": 0.7982,
+        "pr_auc": 0.8007
+      },
+      {
+        "model": "M3_deeplog",
+        "level": "job",
+        "precision": 0.8889,
+        "recall": 0.3902,
+        "f1": 0.5424,
+        "roc_auc": 0.689,
+        "pr_auc": 0.8762
+      }
+    ],
+    "failure_prediction": [
+      {
+        "model": "M4 A_all",
+        "level": "container (all)",
+        "precision": 0.8275,
+        "recall": 0.5366,
+        "f1": 0.6511,
+        "roc_auc": 0.4878,
+        "pr_auc": 0.8298
+      },
+      {
+        "model": "M4 A_all",
+        "level": "container (distinguishable)",
+        "precision": 0.6515,
+        "recall": 0.8579,
+        "f1": 0.7406,
+        "roc_auc": 0.7335,
+        "pr_auc": 0.7643
+      },
+      {
+        "model": "M4 A_all",
+        "level": "job",
+        "precision": 0.8039,
+        "recall": 1.0,
+        "f1": 0.8913,
+        "roc_auc": 0.6293,
+        "pr_auc": 0.8621
+      },
+      {
+        "model": "M4 B_clean",
+        "level": "container (all)",
+        "precision": 0.8657,
+        "recall": 0.249,
+        "f1": 0.3868,
+        "roc_auc": 0.5174,
+        "pr_auc": 0.8525
+      },
+      {
+        "model": "M4 B_clean",
+        "level": "container (distinguishable)",
+        "precision": 0.852,
+        "recall": 0.9126,
+        "f1": 0.8813,
+        "roc_auc": 0.9091,
+        "pr_auc": 0.9006
+      },
+      {
+        "model": "M4 B_clean",
+        "level": "job",
+        "precision": 0.8039,
+        "recall": 1.0,
+        "f1": 0.8913,
+        "roc_auc": 0.6585,
+        "pr_auc": 0.8915
+      },
+      {
+        "model": "M4 B_clean @Medium thr",
+        "level": "container (all)",
+        "precision": 0.8655,
+        "recall": 0.257,
+        "f1": 0.3963,
+        "roc_auc": 0.5174,
+        "pr_auc": 0.8525
+      },
+      {
+        "model": "M4 B_clean @Medium thr",
+        "level": "container (distinguishable)",
+        "precision": 0.8522,
+        "recall": 0.9454,
+        "f1": 0.8964,
+        "roc_auc": 0.9091,
+        "pr_auc": 0.9006
+      },
+      {
+        "model": "M4 B_clean @Medium thr",
+        "level": "job",
+        "precision": 0.8039,
+        "recall": 1.0,
+        "f1": 0.8913,
+        "roc_auc": 0.6585,
+        "pr_auc": 0.8915
+      }
+    ],
+    "early_warning": [
+      {
+        "log_seen": "10%",
+        "roc_auc_distinguishable": 0.801,
+        "caught_at_High (faulty, distinguishable)": 0.1038,
+        "false_alarms_at_High (normal)": 0.039
+      },
+      {
+        "log_seen": "25%",
+        "roc_auc_distinguishable": 0.8315,
+        "caught_at_High (faulty, distinguishable)": 0.2022,
+        "false_alarms_at_High (normal)": 0.039
+      },
+      {
+        "log_seen": "50%",
+        "roc_auc_distinguishable": 0.7993,
+        "caught_at_High (faulty, distinguishable)": 0.4044,
+        "false_alarms_at_High (normal)": 0.0584
+      },
+      {
+        "log_seen": "75%",
+        "roc_auc_distinguishable": 0.8778,
+        "caught_at_High (faulty, distinguishable)": 0.5137,
+        "false_alarms_at_High (normal)": 0.0649
+      },
+      {
+        "log_seen": "100%",
+        "roc_auc_distinguishable": 0.9127,
+        "caught_at_High (faulty, distinguishable)": 0.5683,
+        "false_alarms_at_High (normal)": 0.0519
+      }
+    ],
+    "failure_type_container": {
+      "container_macro_f1": 0.4382235425334537,
+      "container_accuracy": 0.5081967213114754,
+      "job_accuracy": 0.5609756097560976,
+      "n_jobs": 41
+    },
+    "job_level": {
+      "job_detector_main_split": {
+        "precision": 0.9642857142857143,
+        "recall": 0.6585365853658537,
+        "f1": 0.782608695652174,
+        "roc_auc": 0.7317073170731708,
+        "pr_auc": 0.8999111339322032
+      },
+      "job_threshold": 0.995,
+      "job_detector_roc_auc_mean": 0.796798780487805,
+      "job_detector_roc_auc_std": 0.023583680383981852,
+      "job_type_accuracy_main_split": 0.7804878048780488,
+      "job_type_accuracy_mean": 0.8323170731707318,
+      "job_type_accuracy_std": 0.020354218546250715,
+      "job_type_macro_f1_mean": 0.7985217016095798,
+      "majority_baseline": 0.6585365853658537,
+      "n_jobs": 51,
+      "n_normal_jobs": 10
+    }
+  },
+  "risk_thresholds": {
+    "medium": 0.4120780646640939,
+    "high": 0.9484452087059279
+  },
+  "limitations": [
+    "75% of containers in faulty jobs are identical to normal ones (job-level labels) \u2014 container-level metrics on all containers are capped by this label noise.",
+    "Only 11 normal jobs: job-level detection metrics have high variance.",
+    "No timestamps/metrics in this dataset version \u2014 early warning is measured on log prefixes, not wall-clock.",
+    "Trained on one Hadoop cluster's templates; new event templates require re-parsing and retraining."
+  ],
+  "versions": {
+    "python": "3.13.18",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "torch": "2.15.0+cu132",
+    "pandas": "3.0.5"
+  },
+  "held_out_jobs": [
+    "application_1445087491445_0002",
+    "application_1445175094696_0003",
+    "application_1445182159119_0004",
+    "application_1445182159119_0012"
+  ]
+}
