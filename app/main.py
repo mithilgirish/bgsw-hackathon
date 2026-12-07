@@ -46,7 +46,8 @@ router = APIRouter()
 RUNS: dict[str, dict] = {}  # run_id -> {state, events, error}; finished results live on disk
 _tasks: set[asyncio.Task] = set()
 LATEST: list[str] = []
-MAX_REMEMBERED_RUNS = 200  # older ones are still served from their result files
+MAX_REMEMBERED_RUNS = 200
+MAX_STORED_RESULTS = 200  # result files kept on disk; older runs are deleted
 _slots: WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Semaphore] = WeakKeyDictionary()
 _decision_lock = threading.Lock()  # sync routes run on several threads
 
@@ -55,6 +56,24 @@ def forget_old_runs() -> None:
     finished = [run_id for run_id, record in RUNS.items() if record["state"] != "running"]
     for run_id in finished[:max(len(RUNS) - MAX_REMEMBERED_RUNS, 0)]:
         del RUNS[run_id]
+
+
+def prune_results(directory: Path, keep: int = MAX_STORED_RESULTS) -> None:
+    """Every run writes a result file, so without this the data folder grows for ever."""
+    def age(path: Path) -> float:
+        try:
+            return path.stat().st_mtime
+        except OSError:  # removed by another run meanwhile
+            return 0.0
+
+    stored = sorted(directory.glob("run-*.json"), key=age)
+    for path in stored[:max(len(stored) - keep, 0)]:
+        run_id = path.stem.removeprefix("run-")
+        for name in (path.name, f"chat-{run_id}.json", f"decisions-{run_id}.json"):
+            try:
+                (directory / name).unlink(missing_ok=True)
+            except OSError:  # still open elsewhere: the next run removes it
+                pass
 
 
 def check_id(run_id: str) -> str:
@@ -132,6 +151,7 @@ async def start_run(request: RunRequest):
                     run_id, request.scenario_id, request.application_id, request.execution_mode,
                     request.use_cache, settings, record["events"].append)
             cache.write_json(result_path(run_id), result)
+            prune_results(orchestrator.cache_dir(settings))
             record["state"] = "completed"
         except Exception as error:
             log.exception("run %s failed", run_id)
@@ -174,7 +194,9 @@ async def status(run_id: str, request: Request, stream: bool = False):
                 return
             await asyncio.sleep(0.1)
 
-    return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
+    # no-transform stops a proxy (including the frontend's) from compressing, which would hold events back.
+    return StreamingResponse(events(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"})
 
 
 def latest() -> str:

@@ -41,14 +41,24 @@ def providers(settings: Settings) -> list[tuple[str, str, str, str]]:
     return chain
 
 
-async def ollama_available(settings: Settings) -> bool:
+async def ollama_problem(settings: Settings) -> str | None:
+    """None when the local server is up and has the configured model, otherwise what is wrong."""
     if not settings.ollama_base_url:
-        return False
+        return "not configured"
     try:
         async with httpx.AsyncClient(timeout=1.0) as http:
-            return (await http.get(settings.ollama_base_url.rstrip("/") + "/models")).status_code == 200
-    except httpx.HTTPError:
-        return False
+            response = await http.get(settings.ollama_base_url.rstrip("/") + "/models")
+        installed = {entry["id"] for entry in response.raise_for_status().json()["data"] or []}
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+        return "not reachable"
+    model = settings.ollama_model
+    if model in installed or f"{model}:latest" in installed:
+        return None
+    return f"model '{model}' is not installed (ollama pull {model}, or set OLLAMA_MODEL)"
+
+
+async def ollama_available(settings: Settings) -> bool:
+    return await ollama_problem(settings) is None
 
 
 def parse_json(text: str) -> dict | None:
@@ -67,6 +77,9 @@ async def complete_json(system: str, user: str, settings: Settings) -> Reply:
     semaphore = _semaphores.setdefault(asyncio.get_running_loop(), asyncio.Semaphore(settings.llm_concurrency))
     problems = []
     for position, (name, base_url, key, model) in enumerate(providers(settings)):
+        if name == "ollama" and (problem := await ollama_problem(settings)):
+            problems.append(f"ollama: {problem}")  # do not send log lines to a model that cannot answer
+            continue
         try:
             async with semaphore:
                 if name == "cursor":
@@ -90,7 +103,8 @@ async def complete_json(system: str, user: str, settings: Settings) -> Reply:
         except Exception as error:  # auth, rate limit, timeout, connection refused ...
             status = getattr(error, "status_code", None)
             detail = f" ({error})" if name == "cursor" and isinstance(error, RuntimeError) else ""
-            problems.append(f"{name}: {type(error).__name__}{detail}" + (f" (HTTP {status})" if status else ""))
+            hint = "; check LLM_API_KEY and LLM_MODEL" if status in (400, 401, 403, 404) and name != "ollama" else ""
+            problems.append(f"{name}: {type(error).__name__}{detail}" + (f" (HTTP {status})" if status else "") + hint)
     if problems:
         log.warning("LLM unavailable, using template answer: %s", "; ".join(problems))
     return Reply(None, error="; ".join(problems) or "no LLM configured")

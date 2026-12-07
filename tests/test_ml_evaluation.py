@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from app.ml.evaluate_all import CLASSES, classification_metrics, run_result
+from app.ml.evaluate_all import CLASSES, classification_metrics, run_result, trained_models_section
 from app.ml.ttf_forecaster import forecast_ttf
 from contracts import evaluation_schema as schema
 
@@ -85,3 +85,13 @@ def test_typescript_fields_match_python():
 def test_exported_json_schema_is_current():
     saved = json.loads((CONTRACTS / "evaluation_report.schema.json").read_text())
     assert saved == schema.EvaluationReport.model_json_schema()
+
+
+def test_trained_model_figures_come_from_the_model_card(tmp_path):
+    models = Path(__file__).resolve().parents[1] / "app" / "ml" / "models_holdout"
+    section = schema.TrainedModelSection.model_validate(trained_models_section(models))
+    assert section.held_out_jobs == 4 and section.failure_type_accuracy > section.majority_baseline
+    assert [p.log_seen_percent for p in section.early_warning] == [10, 25, 50, 75, 100]
+    assert trained_models_section(tmp_path) is None  # no card, no figures
+    (tmp_path / "model_card.json").write_text('{"metrics": {}}')
+    assert trained_models_section(tmp_path) is None

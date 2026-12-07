@@ -266,21 +266,101 @@ def retrieve(question: str, events: pd.DataFrame, result: dict, limit: int = 12)
     return list(dict.fromkeys(ids + referenced_ids(result)))[:limit]
 
 
+NO_ESTIMATE = {
+    "no_upward_trend": "the data shows no rising trend",
+    "beyond_horizon": "the trend is too slow to put a time on",
+    "insufficient_data": "there is not enough data",
+}
+CAN_ANSWER = ("I can only answer about this run: what is wrong, which machine or service is at risk, when it may "
+              "fail, why, what to do, how long recovery takes, or 'show <words>' to search the log lines.")
+
+
+def intent(question: str) -> str:
+    """What a question asks about, so the answer without a language model is still an answer to it."""
+    for name, pattern in (
+        ("search", r"\b(show|find|search|list|mention|contain)"),
+        ("why", r"\bwhy\b|cause|reason|evidence|how do you know|explain"),
+        ("recovery", r"recover|downtime|impact|how long.*\b(fix|restore|take)"),
+        ("timing", r"\bwhen\b|how (long|soon|much time)|time (to|left|until)|\bttf\b|warn|early"),
+        ("actions", r"what (should|can) (i|we)|\bfix|action|recommend|next|prevent|resolve|mitigat"),
+        ("risk", r"which|\bnode|machine|\bhost|service|component|risk|affected|\bwhere\b"),
+        ("overview", r"wrong|happen|summar|status|health|problem|issue|error|fail|going on"),
+    ):
+        if re.search(pattern, question):
+            return name
+    return "other"
+
+
+def span(seconds: float) -> str:
+    minutes, rest = divmod(round(seconds), 60)
+    return f"{minutes} min {rest} s" if minutes and rest else f"{minutes} min" if minutes else f"{rest} s"
+
+
+def risk_answer(question: str, result: dict) -> list[str]:
+    predictions = result["predictions"]
+    for word, kind in (("service", "service"), ("component", "service"), ("node", "node"), ("machine", "node")):
+        if word in question:
+            predictions = [p for p in predictions if p["target_type"] == kind] or predictions
+            break
+    parts = [f"{i}. {p['target_type'].title()} {p['target']}: {p['risk_level']} risk of "
+             f"{p['failure_type'].replace('_', ' ')} ({p['score_kind']} score {p['risk_score']:.0%})."
+             for i, p in enumerate(predictions[:4], 1)]
+    origin = result["root_cause"]["suspect_node"]
+    if origin and origin != predictions[0]["target"]:
+        parts.append(f"The log signatures point to {origin} as where it started.")
+    return parts
+
+
+def timing_answer(result: dict) -> tuple[list[str], list[str]]:
+    top = result["predictions"][0]
+    timed = next((p for p in result["predictions"] if p["ttf_seconds"] is not None and p["risk_level"] == "High"), None)
+    parts = [timing_sentence(top) or "There was no early warning: this was diagnosed from the complete log."]
+    if timed is None:
+        parts.append(f"No time to failure can be given: {NO_ESTIMATE.get(top['ttf_status'], 'there is no basis for one')}.")
+    elif timed["ttf_status"] == "task_timeout":
+        parts.append(f"A task on {timed['target']} had gone silent by {timed['first_warning_at'][11:19]}; Hadoop "
+                     f"times it out about {span(timed['ttf_seconds'])} after that.")
+    elif timed["ttf_status"] == "threshold_exceeded":
+        parts.append(f"{timed['target']} is already past the failure threshold.")
+    else:
+        parts.append(f"{timed['target']}: about {span(timed['ttf_seconds'])}, a rough estimate from the error trend.")
+    return parts, (timed or top)["warning_evidence"][:4] or top["evidence"][:4]
+
+
 def template_chat(question: str, result: dict, lines: list[dict]) -> tuple[str, list[str]]:
     q = question.lower()
-    root = result["root_cause"]
-    recommendations = result["recommendations"]
+    root, recommendations = result["root_cause"], result["recommendations"]
     cited = root["evidence"][:4]
+    asked = intent(q)
     parts = []
     if re.search(r"\b(cpu|memory|ram|latency|response time)\b", q):
         parts.append("These Hadoop logs contain no CPU, memory-usage or request-latency metrics, "
                      "so I cannot answer that from them. What they do show:")
-    if re.search(r"\b(show|find|search|list|mention|contain)", q):
+        asked = "overview" if asked == "other" else asked
+
+    if asked == "search":
         cited = [line["event_id"] for line in lines[:6]]
         parts.append("Matching log lines are cited below." if cited else "No matching log lines.")
-    elif re.search(r"what should|what do|fix|action|recommend|next|prevent", q):
+    elif asked == "other":
+        return CAN_ANSWER, []
+    elif is_incomplete(result) or not result["predictions"]:
+        parts.append(template_summary(result))
+        if asked != "overview" and not is_incomplete(result):
+            parts.append("There is therefore no machine at risk, no countdown and nothing to fix.")
+    elif asked == "why":
+        parts += list(filter(None, (model_sentence(result), root["explanation"])))
+    elif asked == "recovery":
+        parts += [f"{r['rank']}. {r['title']}: {r['est_recovery']} ({r['expected_impact']})." for r in recommendations]
+        parts.append("These are rule-of-thumb times, not measurements from these logs.")
+    elif asked == "timing":
+        found, cited = timing_answer(result)
+        parts += found
+    elif asked == "actions":
         parts += [f"{r['rank']}. {r['title']}: {r['action']} (expected: {r['expected_impact']}; "
                   f"about {r['est_recovery']})" for r in recommendations]
+    elif asked == "risk":
+        parts += risk_answer(q, result)
+        cited = result["predictions"][0]["evidence"][:4]
     else:
         parts.append(template_summary(result))
         if recommendations:

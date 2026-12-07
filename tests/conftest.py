@@ -45,6 +45,8 @@ def data_dir(tmp_path, monkeypatch) -> Path:
     monkeypatch.setenv("LOGPULSE_DATA_DIR", str(data))
     monkeypatch.setenv("LOGPULSE_MODELS_DIR", str(tmp_path / "models"))
     monkeypatch.setenv("LLM_API_KEY", "")
+    monkeypatch.setenv("LLM_MODE", "auto")  # a developer's .env must not change what is tested
+    monkeypatch.setenv("LLM_PROVIDER_NAME", "openai")
     monkeypatch.setenv("OLLAMA_BASE_URL", "")
     monkeypatch.setenv("USE_JEV", "false")
     monkeypatch.setenv("AGENT_EXECUTOR", "thread")  # lets tests patch agent functions

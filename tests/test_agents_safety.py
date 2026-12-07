@@ -3,6 +3,7 @@ import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 
+import httpx
 import pandas as pd
 import pytest
 from conftest import FAULTY
@@ -114,3 +115,41 @@ def test_simultaneous_approvals_are_all_kept(data_dir):
             assert set(pool.map(approve, range(120))) == {200}
         decisions = [r["decision"] for r in api.get(f"/api/results/{run_id}").json()["recommendations"]]
         assert decisions == ["approved"] * 3
+
+
+def test_a_missing_ollama_model_is_reported_and_never_called(settings, monkeypatch):
+    class Http:
+        def __init__(self, *args, **kwargs): pass
+        async def __aenter__(self): return self
+        async def __aexit__(self, *args): return None
+        async def get(self, url):
+            return httpx.Response(200, json={"data": [{"id": "other:7b"}]}, request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(client.httpx, "AsyncClient", Http)
+    monkeypatch.setattr(client, "AsyncOpenAI", boom)  # would fail loudly if the model were called
+    local = replace(settings, ollama_base_url="http://localhost:11434/v1", ollama_model="wanted:7b")
+    reply = asyncio.run(client.complete_json("system", "user", local))
+    assert reply.data is None and "'wanted:7b' is not installed" in reply.error
+    assert not asyncio.run(client.ollama_available(local))
+    assert asyncio.run(client.ollama_available(replace(local, ollama_model="other:7b")))
+
+
+@pytest.mark.parametrize("question,asked", [
+    ("What is wrong with my logs?", "overview"), ("Which node is most at risk?", "risk"),
+    ("What should I do next?", "actions"), ("When will it fail?", "timing"), ("How long until it fails?", "timing"),
+    ("How long will recovery take?", "recovery"), ("Why do you think the disk is full?", "why"),
+    ("Show lines about the disk", "search"), ("Tell me a joke", "other"),
+])
+def test_template_chat_understands_the_question(question, asked):
+    assert advisor.intent(question.lower()) == asked
+
+
+def test_template_chat_answers_each_question_differently(settings):
+    result = run(settings)
+    questions = ("What is wrong?", "Which node is most at risk?", "What should I do next?", "When will it fail?",
+                 "How long will recovery take?", "Why?", "Tell me a joke")
+    answers = {q: advisor.template_chat(q, result, [])[0] for q in questions}
+    assert len(set(answers.values())) == len(questions)
+    assert answers["Tell me a joke"] == advisor.CAN_ANSWER
+    healthy = run(settings, "normal")
+    assert "nothing to fix" in advisor.template_chat("What should I do next?", healthy, [])[0]

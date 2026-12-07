@@ -110,7 +110,7 @@ def classifier_section(settings, logs_dir: Path, labels: dict, test_normal: set,
     saved = artifacts / "agent2_metrics.json"
     if saved.exists():
         return ClassifierSection.model_validate_json(saved.read_text()).model_dump()
-    return empty_classifier("No classifier in app/ml/models yet." if description == "not found" else description)
+    return empty_classifier("No separate per-container classifier is installed." if description == "not found" else description)
 
 # ---------------------------------------------------------------- early warning
 
@@ -261,6 +261,30 @@ def ttf_benchmark(logs: pd.DataFrame, labels: dict, window_seconds: int) -> dict
 
 # ---------------------------------------------------------------- report
 
+def trained_models_section(models_dir: Path) -> dict | None:
+    """The training run's own cross-validation figures. None if the model card has none."""
+    try:
+        card = json.loads((models_dir / "model_card.json").read_text(encoding="utf-8"))
+        job = card["metrics"]["job_level"]
+        return {
+            "jobs": job["n_jobs"], "normal_jobs": job["n_normal_jobs"],
+            "held_out_jobs": len(card.get("held_out_jobs", [])),
+            "failure_type_accuracy": round(job["job_type_accuracy_mean"], 4),
+            "failure_type_accuracy_std": round(job["job_type_accuracy_std"], 4),
+            "majority_baseline": round(job["majority_baseline"], 4),
+            "job_detector_roc_auc": round(job["job_detector_roc_auc_mean"], 4),
+            "job_detector_roc_auc_std": round(job["job_detector_roc_auc_std"], 4),
+            "early_warning": [{
+                "log_seen_percent": int(row["log_seen"].rstrip("%")),
+                "roc_auc": row["roc_auc_distinguishable"],
+                "caught_at_high": row["caught_at_High (faulty, distinguishable)"],
+                "false_alarms_at_high": row["false_alarms_at_High (normal)"],
+            } for row in card["metrics"]["early_warning"]],
+        }
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
 def build_report(data_dir: Path, artifacts: Path, models_dir: Path | None = None,
                  window_seconds: int = WINDOW_SECONDS) -> dict:
     settings = replace(get_settings(), data_dir=data_dir)
@@ -297,7 +321,8 @@ def build_report(data_dir: Path, artifacts: Path, models_dir: Path | None = None
         "TTF confidence is a fit-quality heuristic, not a probability.",
     ]
     if info["source"] == "baseline_threshold":
-        caveats.insert(0, "Early-warning figures are for a simple threshold baseline; no trained Agent 4 model yet.")
+        caveats.insert(0, "The early-warning headline, time-to-failure and per-run figures measure a simple "
+                          "threshold baseline, not the trained models the dashboard uses.")
     elif info["in_sample"] is not False:
         caveats.insert(0, "The model may have been trained on the evaluated runs, so figures can be optimistic.")
     elif len(scored_logs) < len(logs):
@@ -320,6 +345,7 @@ def build_report(data_dir: Path, artifacts: Path, models_dir: Path | None = None
         "ttf": ttf_benchmark(logs, labels, info["window_seconds"]),
         "runtime": {"status": "not_available", "sequential_ms": None, "parallel_ms": None, "speedup_x": None},
         "caveats": caveats,
+        "trained_models": trained_models_section(settings.models_dir),
     }
     return EvaluationReport.model_validate(report).model_dump()
 
