@@ -1,0 +1,1511 @@
+{
+  "normal": {
+    "app_id": "application_1445062781478_0011",
+    "n_containers": 14,
+    "partial_log": false,
+    "job_p_failure": 0.0024,
+    "job_risk": "Low",
+    "n_high_risk_containers": 0,
+    "n_medium_risk_containers": 0,
+    "failure_type": null,
+    "failure_type_proba": {
+      "disk_full": 0.0662,
+      "machine_down": 0.6005,
+      "network_disconnection": 0.3333
+    },
+    "top_containers": [
+      {
+        "container_id": "application_1445062781478_0011/container_1445062781478_0011_01_000013",
+        "p_failure": 0.2492,
+        "risk_level": "Low",
+        "evidence": [],
+        "top_features": [
+          {
+            "feature": "longest_run",
+            "value": 3.0,
+            "contribution": 0.695,
+            "meaning": "longest_run"
+          },
+          {
+            "feature": "n_error_events",
+            "value": 25.0,
+            "contribution": 0.499,
+            "meaning": "n_error_events"
+          },
+          {
+            "feature": "error_ratio",
+            "value": 0.24271844660194175,
+            "contribution": 0.241,
+            "meaning": "error_ratio"
+          }
+        ]
+      },
+      {
+        "container_id": "application_1445062781478_0011/container_1445062781478_0011_01_000012",
+        "p_failure": 0.0833,
+        "risk_level": "Low",
+        "evidence": [],
+        "top_features": [
+          {
+            "feature": "E118",
+            "value": 7.0,
+            "contribution": 0.717,
+            "meaning": "Finished spill <*>"
+          },
+          {
+            "feature": "E123",
+            "value": 0.0,
+            "contribution": 0.597,
+            "meaning": "Task:attempt_<*> is done. And is in the process of committing"
+          },
+          {
+            "feature": "E124",
+            "value": 0.0,
+            "contribution": 0.567,
+            "meaning": "Task 'attempt_<*>' done."
+          }
+        ]
+      },
+      {
+        "container_id": "application_1445062781478_0011/container_1445062781478_0011_01_000001",
+        "p_failure": 0.0444,
+        "risk_level": "Low",
+        "evidence": [],
+        "top_features": [
+          {
+            "feature": "n_error_events",
+            "value": 60.0,
+            "contribution": 0.375,
+            "meaning": "n_error_events"
+          },
+          {
+            "feature": "E124",
+            "value": 0.0,
+            "contribution": 0.313,
+            "meaning": "Task 'attempt_<*>' done."
+          },
+          {
+            "feature": "seq_len",
+            "value": 1270.0,
+            "contribution": 0.293,
+            "meaning": "seq_len"
+          }
+        ]
+      }
+    ],
+    "recommendations": [],
+    "containers": [
+      {
+        "container_id": "application_1445062781478_0011/container_1445062781478_0011_01_000001",
+        "n_events": 1270,
+        "partial_log": false,
+        "anomaly_scores": {
+          "M0_novelty": 0.0,
+          "M1_pca": 109.7546,
+          "M2_iforest": 0.5818,
+          "M3_deeplog": 5.0
+        },
+        "anomaly_flags": {
+          "M0_novelty": false,
+          "M1_pca": false,
+          "M2_iforest": false,
+          "M3_deeplog": false
+        },
+        "anomaly_votes": 0,
+        "is_anomaly": false,
+        "p_failure": 0.0444,
+        "risk_level": "Low",
+        "failure_type": null,
+        "failure_type_proba": {
+          "disk_full": 0.0326,
+          "machine_down": 0.9634,
+          "network_disconnection": 0.004
+        },
+        "evidence": [],
+        "top_features": [
+          {
+            "feature": "n_error_events",
+            "value": 60.0,
+            "contribution": 0.375,
+            "meaning": "n_error_events"
+          },
+          {
+            "feature": "E124",
+            "value": 0.0,
+            "contribution": 0.313,
+            "meaning": "Task 'attempt_<*>' done."
+          },
+          {
+            "feature": "seq_len",
+            "value": 1270.0,
+            "contribution": 0.293,
+            "meaning": "seq_len"
+          },
+          {
+            "feature": "E83",
+            "value": 15.0,
+            "contribution": 0.233,
+            "meaning": "Recalculating schedule, headroom=<memory:<*>, vCores:<*>>"
+          },
+          {
+            "feature": "E45",
+            "value": 8.0,
+            "contribution": 0.221,
+            "meaning": "getResources() for application_<*>: ask=<*> release= <*> newContainers=<*> finishedContainers=<*> resourcelimit=<memory:<*>, vCores:<*>> knownNMs=<*>"
+          }
+        ],
+        "recommendations": [],
+        "notes": []
+      },
+      {
+        "container_id": "application_1445062781478_0011/container_1445062781478_0011_01_000007",
+        "n_events": 68,
+        "partial_log": false,
+        "anomaly_scores": {
+          "M0_novelty": 0.0,
+          "M1_pca": 0.5047,
+          "M2_iforest": 0.3253,
+          "M3_deeplog": 0.0
+        },
+        "anomaly_flags": {
+          "M0_novelty": false,
+          "M1_pca": false,
+          "M2_iforest": false,
+          "M3_deeplog": false
+        },
+        "anomaly_votes": 0,
+        "is_anomaly": false,
+        "p_failure": 0.0008,
+        "risk_level": "Low",
+        "failure_type": null,
+        "failure_type_proba": {
+          "disk_full": 0.2719,
+          "machine_down": 0.6748,
+          "network_disconnection": 0.0532
+        },
+        "evidence": [],
+        "top_features": [
+          {
+            "feature": "E311",
+            "value": 0.0,
+            "contribution": 0.035,
+            "meaning": "Container killed on request. Exit code is <*>"
+          },
+          {
+            "feature": "E312",
+            "value": 0.0,
+            "contribution": 0.029,
+            "meaning": "Container exited with a non-zero exit code <*>"
+          },
+          {
+            "feature": "E141",
+            "value": 1.0,
+            "contribution": 0.026,
+            "meaning": "Starting flush of map output"
+          },
+          {
+            "feature": "E214",
+            "value": 0.0,
+            "contribution": 0.025,
+            "meaning": "Ramping up <*>"
+          },
+          {
+            "feature": "E131",
+            "value": 1.0,
+            "contribution": 0.019,
+            "meaning": "mapreduce.cluster.local.dir for child: <*>"
+          }
+        ],
+        "recommendations": [],
+        "notes": []
+      },
+      {
+        "container_id": "application_1445062781478_0011/container_1445062781478_0011_01_000014",
+        "n_events": 27,
+        "partial_log": false,
+        "anomaly_scores": {
+          "M0_novelty": 0.0,
+          "M1_pca": 2.6431,
+          "M2_iforest": 0.4017,
+          "M3_deeplog": 0.0
+        },
+        "anomaly_flags": {
+          "M0_novelty": false,
+          "M1_pca": false,
+          "M2_iforest": false,
+          "M3_deeplog": false
+        },
+        "anomaly_votes": 0,
+        "is_anomaly": false,
+        "p_failure": 0.0134,
+        "risk_level": "Low",
+        "failure_type": null,
+        "failure_type_proba": {
+          "disk_full": 0.0975,
+          "machine_down": 0.4539,
+          "network_disconnection": 0.4486
+        },
+        "evidence": [],
+        "top_features": [
+          {
+            "feature": "E124",
+            "value": 0.0,
+            "contribution": 0.244,
+            "meaning": "Task 'attempt_<*>' done."
+          },
+          {
+            "feature": "E123",
+            "value": 0.0,
+            "contribution": 0.238,
+            "meaning": "Task:attempt_<*> is done. And is in the process of committing"
+          },
+          {
+            "feature": "E117",
+            "value": 3.0,
+            "contribution": 0.135,
+            "meaning": "(EQUATOR) <*> kvi <*>"
+          },
+          {
+            "feature": "E121",
+            "value": 0.0,
+            "contribution": 0.11,
+            "meaning": "Merging <*> sorted segments"
+          },
+          {
+            "feature": "E311",
+            "value": 0.0,
+            "contribution": 0.05,
+            "meaning": "Container killed on request. Exit code is <*>"
+          }
+        ],
+        "recommendations": [],
+        "notes": []
+      }
+    ]
+  },
+  "disk_full": {
+    "app_id": "application_1445182159119_0011",
+    "n_containers": 17,
+    "partial_log": false,
+    "job_p_failure": 0.9992,
+    "job_risk": "High",
+    "n_high_risk_containers": 1,
+    "n_medium_risk_containers": 2,
+    "failure_type": "disk_full",
+    "failure_type_proba": {
+      "disk_full": 0.7788,
+      "machine_down": 0.1763,
+      "network_disconnection": 0.0449
+    },
+    "top_containers": [
+      {
+        "container_id": "application_1445182159119_0011/container_1445182159119_0011_01_000001",
+        "p_failure": 0.9955,
+        "risk_level": "High",
+        "evidence": [
+          {
+            "position": 144,
+            "event_id": 83,
+            "template": "Recalculating schedule, headroom=<memory:<*>, vCores:<*>>",
+            "expected_event_ids": [
+              90,
+              23,
+              105
+            ],
+            "reason": "unexpected at this point of the sequence (DeepLog)"
+          },
+          {
+            "position": 188,
+            "event_id": 46,
+            "template": "Got allocated containers <*>",
+            "expected_event_ids": [
+              23,
+              58,
+              83
+            ],
+            "reason": "unexpected at this point of the sequence (DeepLog)"
+          },
+          {
+            "position": 206,
+            "event_id": 23,
+            "template": "Auth successful for job_<*> (auth:SIMPLE)",
+            "expected_event_ids": [
+              94,
+              80,
+              74
+            ],
+            "reason": "unexpected at this point of the sequence (DeepLog)"
+          }
+        ],
+        "top_features": [
+          {
+            "feature": "E23",
+            "value": 16.0,
+            "contribution": 0.876,
+            "meaning": "Auth successful for job_<*> (auth:SIMPLE)"
+          },
+          {
+            "feature": "n_error_events",
+            "value": 92.0,
+            "contribution": 0.745,
+            "meaning": "n_error_events"
+          },
+          {
+            "feature": "seq_len",
+            "value": 1992.0,
+            "contribution": 0.647,
+            "meaning": "seq_len"
+          }
+        ]
+      },
+      {
+        "container_id": "application_1445182159119_0011/container_1445182159119_0011_01_000012",
+        "p_failure": 0.9142,
+        "risk_level": "Medium",
+        "evidence": [],
+        "top_features": [
+          {
+            "feature": "n_bigrams",
+            "value": 39.0,
+            "contribution": 1.047,
+            "meaning": "n_bigrams"
+          },
+          {
+            "feature": "E159",
+            "value": 9.0,
+            "contribution": 0.931,
+            "meaning": "attempt_<*>: Got <*> new map-outputs"
+          },
+          {
+            "feature": "n_error_events",
+            "value": 23.0,
+            "contribution": 0.831,
+            "meaning": "n_error_events"
+          }
+        ]
+      },
+      {
+        "container_id": "application_1445182159119_0011/container_1445182159119_0011_01_000010",
+        "p_failure": 0.3089,
+        "risk_level": "Medium",
+        "evidence": [],
+        "top_features": [
+          {
+            "feature": "E119",
+            "value": 4.0,
+            "contribution": 0.476,
+            "meaning": "(RESET) equator <*> kv <*> kvi <*>"
+          },
+          {
+            "feature": "E115",
+            "value": 5.0,
+            "contribution": 0.432,
+            "meaning": "bufstart = <*>; bufend = <*>; bufvoid = <*>"
+          },
+          {
+            "feature": "E118",
+            "value": 4.0,
+            "contribution": 0.366,
+            "meaning": "Finished spill <*>"
+          }
+        ]
+      }
+    ],
+    "recommendations": [
+      "Free disk space on the affected NodeManager hosts (yarn.nodemanager.local-dirs and log-dirs).",
+      "Clean up old application logs / intermediate map outputs; enable YARN log aggregation with retention.",
+      "Lower yarn.nodemanager.disk-health-checker.max-disk-utilization-per-disk-percentage so full disks are marked unhealthy early.",
+      "Re-run the failed task attempts after space is freed; add disk-usage alerts at ~85%."
+    ],
+    "containers": [
+      {
+        "container_id": "application_1445182159119_0011/container_1445182159119_0011_01_000001",
+        "n_events": 1992,
+        "partial_log": false,
+        "anomaly_scores": {
+          "M0_novelty": 11.0,
+          "M1_pca": 108.0599,
+          "M2_iforest": 0.625,
+          "M3_deeplog": 45.0
+        },
+        "anomaly_flags": {
+          "M0_novelty": true,
+          "M1_pca": false,
+          "M2_iforest": false,
+          "M3_deeplog": true
+        },
+        "anomaly_votes": 2,
+        "is_anomaly": true,
+        "p_failure": 0.9955,
+        "risk_level": "High",
+        "failure_type": "disk_full",
+        "failure_type_proba": {
+          "disk_full": 0.9833,
+          "machine_down": 0.0067,
+          "network_disconnection": 0.0101
+        },
+        "evidence": [
+          {
+            "position": 144,
+            "event_id": 83,
+            "template": "Recalculating schedule, headroom=<memory:<*>, vCores:<*>>",
+            "expected_event_ids": [
+              90,
+              23,
+              105
+            ],
+            "reason": "unexpected at this point of the sequence (DeepLog)"
+          },
+          {
+            "position": 188,
+            "event_id": 46,
+            "template": "Got allocated containers <*>",
+            "expected_event_ids": [
+              23,
+              58,
+              83
+            ],
+            "reason": "unexpected at this point of the sequence (DeepLog)"
+          },
+          {
+            "position": 206,
+            "event_id": 23,
+            "template": "Auth successful for job_<*> (auth:SIMPLE)",
+            "expected_event_ids": [
+              94,
+              80,
+              74
+            ],
+            "reason": "unexpected at this point of the sequence (DeepLog)"
+          },
+          {
+            "position": 207,
+            "event_id": 58,
+            "template": "JVM with ID : jvm_<*> asked for a task",
+            "expected_event_ids": [
+              94,
+              23,
+              90
+            ],
+            "reason": "unexpected at this point of the sequence (DeepLog)"
+          },
+          {
+            "position": 220,
+            "event_id": 46,
+            "template": "Got allocated containers <*>",
+            "expected_event_ids": [
+              90,
+              23,
+              105
+            ],
+            "reason": "unexpected at this point of the sequence (DeepLog)"
+          }
+        ],
+        "top_features": [
+          {
+            "feature": "E23",
+            "value": 16.0,
+            "contribution": 0.876,
+            "meaning": "Auth successful for job_<*> (auth:SIMPLE)"
+          },
+          {
+            "feature": "n_error_events",
+            "value": 92.0,
+            "contribution": 0.745,
+            "meaning": "n_error_events"
+          },
+          {
+            "feature": "seq_len",
+            "value": 1992.0,
+            "contribution": 0.647,
+            "meaning": "seq_len"
+          },
+          {
+            "feature": "E90",
+            "value": 53.0,
+            "contribution": 0.422,
+            "meaning": "Resolved <*> to /default-rack"
+          },
+          {
+            "feature": "E124",
+            "value": 0.0,
+            "contribution": 0.343,
+            "meaning": "Task 'attempt_<*>' done."
+          }
+        ],
+        "recommendations": [
+          "Free disk space on the affected NodeManager hosts (yarn.nodemanager.local-dirs and log-dirs).",
+          "Clean up old application logs / intermediate map outputs; enable YARN log aggregation with retention.",
+          "Lower yarn.nodemanager.disk-health-checker.max-disk-utilization-per-disk-percentage so full disks are marked unhealthy early.",
+          "Re-run the failed task attempts after space is freed; add disk-usage alerts at ~85%."
+        ],
+        "notes": []
+      },
+      {
+        "container_id": "application_1445182159119_0011/container_1445182159119_0011_01_000015",
+        "n_events": 71,
+        "partial_log": false,
+        "anomaly_scores": {
+          "M0_novelty": 0.0,
+          "M1_pca": 0.4058,
+          "M2_iforest": 0.3596,
+          "M3_deeplog": 0.0
+        },
+        "anomaly_flags": {
+          "M0_novelty": false,
+          "M1_pca": false,
+          "M2_iforest": false,
+          "M3_deeplog": false
+        },
+        "anomaly_votes": 0,
+        "is_anomaly": false,
+        "p_failure": 0.0018,
+        "risk_level": "Low",
+        "failure_type": null,
+        "failure_type_proba": {
+          "disk_full": 0.0959,
+          "machine_down": 0.8861,
+          "network_disconnection": 0.018
+        },
+        "evidence": [],
+        "top_features": [
+          {
+            "feature": "E126",
+            "value": 1.0,
+            "contribution": 0.101,
+            "meaning": "MapTask metrics system stopped."
+          },
+          {
+            "feature": "E125",
+            "value": 1.0,
+            "contribution": 0.085,
+            "meaning": "Stopping MapTask metrics system..."
+          },
+          {
+            "feature": "E127",
+            "value": 1.0,
+            "contribution": 0.051,
+            "meaning": "MapTask metrics system shutdown complete."
+          },
+          {
+            "feature": "E141",
+            "value": 1.0,
+            "contribution": 0.045,
+            "meaning": "Starting flush of map output"
+          },
+          {
+            "feature": "E311",
+            "value": 0.0,
+            "contribution": 0.037,
+            "meaning": "Container killed on request. Exit code is <*>"
+          }
+        ],
+        "recommendations": [],
+        "notes": []
+      },
+      {
+        "container_id": "application_1445182159119_0011/container_1445182159119_0011_01_000010",
+        "n_events": 45,
+        "partial_log": false,
+        "anomaly_scores": {
+          "M0_novelty": 0.0,
+          "M1_pca": 4.2313,
+          "M2_iforest": 0.4194,
+          "M3_deeplog": 0.0
+        },
+        "anomaly_flags": {
+          "M0_novelty": false,
+          "M1_pca": false,
+          "M2_iforest": false,
+          "M3_deeplog": false
+        },
+        "anomaly_votes": 0,
+        "is_anomaly": false,
+        "p_failure": 0.3089,
+        "risk_level": "Medium",
+        "failure_type": "machine_down",
+        "failure_type_proba": {
+          "disk_full": 0.196,
+          "machine_down": 0.73,
+          "network_disconnection": 0.074
+        },
+        "evidence": [],
+        "top_features": [
+          {
+            "feature": "E119",
+            "value": 4.0,
+            "contribution": 0.476,
+            "meaning": "(RESET) equator <*> kv <*> kvi <*>"
+          },
+          {
+            "feature": "E115",
+            "value": 5.0,
+            "contribution": 0.432,
+            "meaning": "bufstart = <*>; bufend = <*>; bufvoid = <*>"
+          },
+          {
+            "feature": "E118",
+            "value": 4.0,
+            "contribution": 0.366,
+            "meaning": "Finished spill <*>"
+          },
+          {
+            "feature": "E124",
+            "value": 0.0,
+            "contribution": 0.345,
+            "meaning": "Task 'attempt_<*>' done."
+          },
+          {
+            "feature": "E123",
+            "value": 0.0,
+            "contribution": 0.288,
+            "meaning": "Task:attempt_<*> is done. And is in the process of committing"
+          }
+        ],
+        "recommendations": [
+          "Check NodeManager heartbeats in the ResourceManager UI and confirm which host is lost.",
+          "Blacklist / decommission the failed node so new attempts are not scheduled there.",
+          "Let MapReduce re-execute lost attempts (check mapreduce.map.maxattempts / reduce.maxattempts).",
+          "Inspect host hardware/power and restart the NodeManager once the host is healthy."
+        ],
+        "notes": []
+      }
+    ]
+  },
+  "machine_down": {
+    "app_id": "application_1445182159119_0019",
+    "n_containers": 18,
+    "partial_log": false,
+    "job_p_failure": 0.9947,
+    "job_risk": "High",
+    "n_high_risk_containers": 4,
+    "n_medium_risk_containers": 2,
+    "failure_type": "machine_down",
+    "failure_type_proba": {
+      "disk_full": 0.0044,
+      "machine_down": 0.9873,
+      "network_disconnection": 0.0082
+    },
+    "top_containers": [
+      {
+        "container_id": "application_1445182159119_0019/container_1445182159119_0019_01_000003",
+        "p_failure": 0.999,
+        "risk_level": "High",
+        "evidence": [
+          {
+            "event_id": 142,
+            "count": 23,
+            "reason": "never seen in normal runs",
+            "template": "Retrying connect to server: <*>. Already tried <*> time(s); maxRetries=<*>"
+          },
+          {
+            "event_id": 91,
+            "count": 10,
+            "reason": "never seen in normal runs",
+            "template": "Retrying connect to server: <*>:<*>. Already tried <*> time(s); retry policy is RetryUpToMaximumCountWithFixedSleep(maxRetries=<*>, sleepTime=<*> MILLISECONDS)"
+          },
+          {
+            "event_id": 173,
+            "count": 1,
+            "reason": "never seen in normal runs",
+            "template": "Communication exception: java.io.IOException: Failed on local exception: java.io.IOException: An existing connection was forcibly closed by the remote host; Host Details : local host is: <*>; destination host is: <*>"
+          }
+        ],
+        "top_features": [
+          {
+            "feature": "error_ratio",
+            "value": 0.3050847457627119,
+            "contribution": 1.545,
+            "meaning": "error_ratio"
+          },
+          {
+            "feature": "n_error_events",
+            "value": 36.0,
+            "contribution": 0.93,
+            "meaning": "n_error_events"
+          },
+          {
+            "feature": "longest_run",
+            "value": 17.0,
+            "contribution": 0.785,
+            "meaning": "longest_run"
+          }
+        ]
+      },
+      {
+        "container_id": "application_1445182159119_0019/container_1445182159119_0019_01_000002",
+        "p_failure": 0.999,
+        "risk_level": "High",
+        "evidence": [
+          {
+            "event_id": 142,
+            "count": 23,
+            "reason": "never seen in normal runs",
+            "template": "Retrying connect to server: <*>. Already tried <*> time(s); maxRetries=<*>"
+          },
+          {
+            "event_id": 91,
+            "count": 10,
+            "reason": "never seen in normal runs",
+            "template": "Retrying connect to server: <*>:<*>. Already tried <*> time(s); retry policy is RetryUpToMaximumCountWithFixedSleep(maxRetries=<*>, sleepTime=<*> MILLISECONDS)"
+          },
+          {
+            "event_id": 173,
+            "count": 1,
+            "reason": "never seen in normal runs",
+            "template": "Communication exception: java.io.IOException: Failed on local exception: java.io.IOException: An existing connection was forcibly closed by the remote host; Host Details : local host is: <*>; destination host is: <*>"
+          }
+        ],
+        "top_features": [
+          {
+            "feature": "error_ratio",
+            "value": 0.3050847457627119,
+            "contribution": 1.545,
+            "meaning": "error_ratio"
+          },
+          {
+            "feature": "n_error_events",
+            "value": 36.0,
+            "contribution": 0.93,
+            "meaning": "n_error_events"
+          },
+          {
+            "feature": "longest_run",
+            "value": 17.0,
+            "contribution": 0.785,
+            "meaning": "longest_run"
+          }
+        ]
+      },
+      {
+        "container_id": "application_1445182159119_0019/container_1445182159119_0019_01_000001",
+        "p_failure": 0.9872,
+        "risk_level": "High",
+        "evidence": [],
+        "top_features": [
+          {
+            "feature": "seq_len",
+            "value": 394.0,
+            "contribution": 0.796,
+            "meaning": "seq_len"
+          },
+          {
+            "feature": "longest_run",
+            "value": 11.0,
+            "contribution": 0.682,
+            "meaning": "longest_run"
+          },
+          {
+            "feature": "n_unique",
+            "value": 79.0,
+            "contribution": 0.574,
+            "meaning": "n_unique"
+          }
+        ]
+      }
+    ],
+    "recommendations": [
+      "Check NodeManager heartbeats in the ResourceManager UI and confirm which host is lost.",
+      "Blacklist / decommission the failed node so new attempts are not scheduled there.",
+      "Let MapReduce re-execute lost attempts (check mapreduce.map.maxattempts / reduce.maxattempts).",
+      "Inspect host hardware/power and restart the NodeManager once the host is healthy."
+    ],
+    "containers": [
+      {
+        "container_id": "application_1445182159119_0019/container_1445182159119_0019_02_000008",
+        "n_events": 68,
+        "partial_log": false,
+        "anomaly_scores": {
+          "M0_novelty": 0.0,
+          "M1_pca": 0.5047,
+          "M2_iforest": 0.3253,
+          "M3_deeplog": 0.0
+        },
+        "anomaly_flags": {
+          "M0_novelty": false,
+          "M1_pca": false,
+          "M2_iforest": false,
+          "M3_deeplog": false
+        },
+        "anomaly_votes": 0,
+        "is_anomaly": false,
+        "p_failure": 0.0008,
+        "risk_level": "Low",
+        "failure_type": null,
+        "failure_type_proba": {
+          "disk_full": 0.2719,
+          "machine_down": 0.6748,
+          "network_disconnection": 0.0532
+        },
+        "evidence": [],
+        "top_features": [
+          {
+            "feature": "E311",
+            "value": 0.0,
+            "contribution": 0.035,
+            "meaning": "Container killed on request. Exit code is <*>"
+          },
+          {
+            "feature": "E312",
+            "value": 0.0,
+            "contribution": 0.029,
+            "meaning": "Container exited with a non-zero exit code <*>"
+          },
+          {
+            "feature": "E141",
+            "value": 1.0,
+            "contribution": 0.026,
+            "meaning": "Starting flush of map output"
+          },
+          {
+            "feature": "E214",
+            "value": 0.0,
+            "contribution": 0.025,
+            "meaning": "Ramping up <*>"
+          },
+          {
+            "feature": "E131",
+            "value": 1.0,
+            "contribution": 0.019,
+            "meaning": "mapreduce.cluster.local.dir for child: <*>"
+          }
+        ],
+        "recommendations": [],
+        "notes": []
+      },
+      {
+        "container_id": "application_1445182159119_0019/container_1445182159119_0019_01_000001",
+        "n_events": 394,
+        "partial_log": false,
+        "anomaly_scores": {
+          "M0_novelty": 0.0,
+          "M1_pca": 357.4024,
+          "M2_iforest": 0.69,
+          "M3_deeplog": 5.0
+        },
+        "anomaly_flags": {
+          "M0_novelty": false,
+          "M1_pca": true,
+          "M2_iforest": true,
+          "M3_deeplog": false
+        },
+        "anomaly_votes": 2,
+        "is_anomaly": true,
+        "p_failure": 0.9872,
+        "risk_level": "High",
+        "failure_type": "machine_down",
+        "failure_type_proba": {
+          "disk_full": 0.0043,
+          "machine_down": 0.9945,
+          "network_disconnection": 0.0012
+        },
+        "evidence": [],
+        "top_features": [
+          {
+            "feature": "seq_len",
+            "value": 394.0,
+            "contribution": 0.796,
+            "meaning": "seq_len"
+          },
+          {
+            "feature": "longest_run",
+            "value": 11.0,
+            "contribution": 0.682,
+            "meaning": "longest_run"
+          },
+          {
+            "feature": "n_unique",
+            "value": 79.0,
+            "contribution": 0.574,
+            "meaning": "n_unique"
+          },
+          {
+            "feature": "E124",
+            "value": 0.0,
+            "contribution": 0.483,
+            "meaning": "Task 'attempt_<*>' done."
+          },
+          {
+            "feature": "E123",
+            "value": 0.0,
+            "contribution": 0.434,
+            "meaning": "Task:attempt_<*> is done. And is in the process of committing"
+          }
+        ],
+        "recommendations": [
+          "Check NodeManager heartbeats in the ResourceManager UI and confirm which host is lost.",
+          "Blacklist / decommission the failed node so new attempts are not scheduled there.",
+          "Let MapReduce re-execute lost attempts (check mapreduce.map.maxattempts / reduce.maxattempts).",
+          "Inspect host hardware/power and restart the NodeManager once the host is healthy."
+        ],
+        "notes": []
+      },
+      {
+        "container_id": "application_1445182159119_0019/container_1445182159119_0019_01_000003",
+        "n_events": 118,
+        "partial_log": false,
+        "anomaly_scores": {
+          "M0_novelty": 20.0,
+          "M1_pca": 62.8697,
+          "M2_iforest": 0.5311,
+          "M3_deeplog": 52.0
+        },
+        "anomaly_flags": {
+          "M0_novelty": true,
+          "M1_pca": false,
+          "M2_iforest": false,
+          "M3_deeplog": true
+        },
+        "anomaly_votes": 2,
+        "is_anomaly": true,
+        "p_failure": 0.999,
+        "risk_level": "High",
+        "failure_type": "machine_down",
+        "failure_type_proba": {
+          "disk_full": 0.0008,
+          "machine_down": 0.9934,
+          "network_disconnection": 0.0058
+        },
+        "evidence": [
+          {
+            "event_id": 142,
+            "count": 23,
+            "reason": "never seen in normal runs",
+            "template": "Retrying connect to server: <*>. Already tried <*> time(s); maxRetries=<*>"
+          },
+          {
+            "event_id": 91,
+            "count": 10,
+            "reason": "never seen in normal runs",
+            "template": "Retrying connect to server: <*>:<*>. Already tried <*> time(s); retry policy is RetryUpToMaximumCountWithFixedSleep(maxRetries=<*>, sleepTime=<*> MILLISECONDS)"
+          },
+          {
+            "event_id": 173,
+            "count": 1,
+            "reason": "never seen in normal runs",
+            "template": "Communication exception: java.io.IOException: Failed on local exception: java.io.IOException: An existing connection was forcibly closed by the remote host; Host Details : local host is: <*>; destination host is: <*>"
+          },
+          {
+            "event_id": 327,
+            "count": 1,
+            "reason": "never seen in normal runs",
+            "template": "Caused by: java.io.IOException: An existing connection was forcibly closed by the remote host"
+          },
+          {
+            "position": 21,
+            "event_id": 173,
+            "template": "Communication exception: java.io.IOException: Failed on local exception: java.io.IOException: An existing connection was forcibly closed by the remote host; Host Details : local host is: <*>; destination host is: <*>",
+            "expected_event_ids": [
+              118,
+              141,
+              58
+            ],
+            "reason": "unexpected at this point of the sequence (DeepLog)"
+          },
+          {
+            "position": 22,
+            "event_id": 349,
+            "template": " at <*>",
+            "expected_event_ids": [
+              118,
+              117,
+              119
+            ],
+            "reason": "unexpected at this point of the sequence (DeepLog)"
+          },
+          {
+            "position": 29,
+            "event_id": 327,
+            "template": "Caused by: java.io.IOException: An existing connection was forcibly closed by the remote host",
+            "expected_event_ids": [
+              349,
+              104,
+              39
+            ],
+            "reason": "unexpected at this point of the sequence (DeepLog)"
+          },
+          {
+            "position": 47,
+            "event_id": 118,
+            "template": "Finished spill <*>",
+            "expected_event_ids": [
+              349,
+              24,
+              80
+            ],
+            "reason": "unexpected at this point of the sequence (DeepLog)"
+          }
+        ],
+        "top_features": [
+          {
+            "feature": "error_ratio",
+            "value": 0.3050847457627119,
+            "contribution": 1.545,
+            "meaning": "error_ratio"
+          },
+          {
+            "feature": "n_error_events",
+            "value": 36.0,
+            "contribution": 0.93,
+            "meaning": "n_error_events"
+          },
+          {
+            "feature": "longest_run",
+            "value": 17.0,
+            "contribution": 0.785,
+            "meaning": "longest_run"
+          },
+          {
+            "feature": "E124",
+            "value": 0.0,
+            "contribution": 0.577,
+            "meaning": "Task 'attempt_<*>' done."
+          },
+          {
+            "feature": "seq_len",
+            "value": 118.0,
+            "contribution": 0.471,
+            "meaning": "seq_len"
+          }
+        ],
+        "recommendations": [
+          "Check NodeManager heartbeats in the ResourceManager UI and confirm which host is lost.",
+          "Blacklist / decommission the failed node so new attempts are not scheduled there.",
+          "Let MapReduce re-execute lost attempts (check mapreduce.map.maxattempts / reduce.maxattempts).",
+          "Inspect host hardware/power and restart the NodeManager once the host is healthy."
+        ],
+        "notes": []
+      }
+    ]
+  },
+  "network_disconnection": {
+    "app_id": "application_1445144423722_0022",
+    "n_containers": 17,
+    "partial_log": false,
+    "job_p_failure": 0.9997,
+    "job_risk": "High",
+    "n_high_risk_containers": 4,
+    "n_medium_risk_containers": 1,
+    "failure_type": "network_disconnection",
+    "failure_type_proba": {
+      "disk_full": 0.0027,
+      "machine_down": 0.0103,
+      "network_disconnection": 0.987
+    },
+    "top_containers": [
+      {
+        "container_id": "application_1445144423722_0022/container_1445144423722_0022_01_000008",
+        "p_failure": 0.9985,
+        "risk_level": "High",
+        "evidence": [
+          {
+            "event_id": 91,
+            "count": 20,
+            "reason": "never seen in normal runs",
+            "template": "Retrying connect to server: <*>:<*>. Already tried <*> time(s); retry policy is RetryUpToMaximumCountWithFixedSleep(maxRetries=<*>, sleepTime=<*> MILLISECONDS)"
+          },
+          {
+            "event_id": 321,
+            "count": 12,
+            "reason": "never seen in normal runs",
+            "template": "  State: <*>"
+          },
+          {
+            "event_id": 322,
+            "count": 12,
+            "reason": "never seen in normal runs",
+            "template": "  Blocked count: <*>"
+          }
+        ],
+        "top_features": [
+          {
+            "feature": "error_ratio",
+            "value": 0.10780669144981413,
+            "contribution": 1.078,
+            "meaning": "error_ratio"
+          },
+          {
+            "feature": "seq_len",
+            "value": 269.0,
+            "contribution": 0.716,
+            "meaning": "seq_len"
+          },
+          {
+            "feature": "n_error_events",
+            "value": 29.0,
+            "contribution": 0.682,
+            "meaning": "n_error_events"
+          }
+        ]
+      },
+      {
+        "container_id": "application_1445144423722_0022/container_1445144423722_0022_01_000006",
+        "p_failure": 0.9976,
+        "risk_level": "High",
+        "evidence": [
+          {
+            "event_id": 91,
+            "count": 20,
+            "reason": "never seen in normal runs",
+            "template": "Retrying connect to server: <*>:<*>. Already tried <*> time(s); retry policy is RetryUpToMaximumCountWithFixedSleep(maxRetries=<*>, sleepTime=<*> MILLISECONDS)"
+          },
+          {
+            "event_id": 321,
+            "count": 12,
+            "reason": "never seen in normal runs",
+            "template": "  State: <*>"
+          },
+          {
+            "event_id": 322,
+            "count": 12,
+            "reason": "never seen in normal runs",
+            "template": "  Blocked count: <*>"
+          }
+        ],
+        "top_features": [
+          {
+            "feature": "error_ratio",
+            "value": 0.10545454545454545,
+            "contribution": 1.104,
+            "meaning": "error_ratio"
+          },
+          {
+            "feature": "seq_len",
+            "value": 275.0,
+            "contribution": 0.814,
+            "meaning": "seq_len"
+          },
+          {
+            "feature": "n_error_events",
+            "value": 29.0,
+            "contribution": 0.704,
+            "meaning": "n_error_events"
+          }
+        ]
+      },
+      {
+        "container_id": "application_1445144423722_0022/container_1445144423722_0022_01_000001",
+        "p_failure": 0.9897,
+        "risk_level": "High",
+        "evidence": [
+          {
+            "event_id": 142,
+            "count": 112,
+            "reason": "never seen in normal runs",
+            "template": "Retrying connect to server: <*>. Already tried <*> time(s); maxRetries=<*>"
+          },
+          {
+            "position": 196,
+            "event_id": 45,
+            "template": "getResources() for application_<*>: ask=<*> release= <*> newContainers=<*> finishedContainers=<*> resourcelimit=<memory:<*>, vCores:<*>> knownNMs=<*>",
+            "expected_event_ids": [
+              23,
+              83,
+              58
+            ],
+            "reason": "unexpected at this point of the sequence (DeepLog)"
+          },
+          {
+            "position": 271,
+            "event_id": 23,
+            "template": "Auth successful for job_<*> (auth:SIMPLE)",
+            "expected_event_ids": [
+              94,
+              74,
+              80
+            ],
+            "reason": "unexpected at this point of the sequence (DeepLog)"
+          }
+        ],
+        "top_features": [
+          {
+            "feature": "E23",
+            "value": 16.0,
+            "contribution": 0.802,
+            "meaning": "Auth successful for job_<*> (auth:SIMPLE)"
+          },
+          {
+            "feature": "n_error_events",
+            "value": 207.0,
+            "contribution": 0.554,
+            "meaning": "n_error_events"
+          },
+          {
+            "feature": "error_ratio",
+            "value": 0.09695550351288056,
+            "contribution": 0.532,
+            "meaning": "error_ratio"
+          }
+        ]
+      }
+    ],
+    "recommendations": [
+      "Verify connectivity between the task hosts and the ResourceManager / ApplicationMaster (RPC ports, DNS, NIC, switch).",
+      "Look for 'Retrying connect to server' and 'Failed to renew lease' events to locate the cut-off host.",
+      "Tune ipc.client.connect.max.retries / retry interval so short blips do not kill attempts.",
+      "Move running work off the isolated node until the link is stable."
+    ],
+    "containers": [
+      {
+        "container_id": "application_1445144423722_0022/container_1445144423722_0022_01_000006",
+        "n_events": 275,
+        "partial_log": false,
+        "anomaly_scores": {
+          "M0_novelty": 94.0,
+          "M1_pca": 293.4415,
+          "M2_iforest": 0.5404,
+          "M3_deeplog": 150.0
+        },
+        "anomaly_flags": {
+          "M0_novelty": true,
+          "M1_pca": true,
+          "M2_iforest": false,
+          "M3_deeplog": true
+        },
+        "anomaly_votes": 3,
+        "is_anomaly": true,
+        "p_failure": 0.9976,
+        "risk_level": "High",
+        "failure_type": "network_disconnection",
+        "failure_type_proba": {
+          "disk_full": 0.0011,
+          "machine_down": 0.0049,
+          "network_disconnection": 0.994
+        },
+        "evidence": [
+          {
+            "event_id": 91,
+            "count": 20,
+            "reason": "never seen in normal runs",
+            "template": "Retrying connect to server: <*>:<*>. Already tried <*> time(s); retry policy is RetryUpToMaximumCountWithFixedSleep(maxRetries=<*>, sleepTime=<*> MILLISECONDS)"
+          },
+          {
+            "event_id": 321,
+            "count": 12,
+            "reason": "never seen in normal runs",
+            "template": "  State: <*>"
+          },
+          {
+            "event_id": 322,
+            "count": 12,
+            "reason": "never seen in normal runs",
+            "template": "  Blocked count: <*>"
+          },
+          {
+            "event_id": 323,
+            "count": 12,
+            "reason": "never seen in normal runs",
+            "template": "  Waited count: <*>"
+          },
+          {
+            "event_id": 324,
+            "count": 12,
+            "reason": "never seen in normal runs",
+            "template": "  Stack:"
+          },
+          {
+            "position": 47,
+            "event_id": 173,
+            "template": "Communication exception: java.io.IOException: Failed on local exception: java.io.IOException: An existing connection was forcibly closed by the remote host; Host Details : local host is: <*>; destination host is: <*>",
+            "expected_event_ids": [
+              120,
+              141,
+              118
+            ],
+            "reason": "unexpected at this point of the sequence (DeepLog)"
+          },
+          {
+            "position": 48,
+            "event_id": 349,
+            "template": " at <*>",
+            "expected_event_ids": [
+              115,
+              120,
+              116
+            ],
+            "reason": "unexpected at this point of the sequence (DeepLog)"
+          },
+          {
+            "position": 55,
+            "event_id": 327,
+            "template": "Caused by: java.io.IOException: An existing connection was forcibly closed by the remote host",
+            "expected_event_ids": [
+              349,
+              233,
+              176
+            ],
+            "reason": "unexpected at this point of the sequence (DeepLog)"
+          }
+        ],
+        "top_features": [
+          {
+            "feature": "error_ratio",
+            "value": 0.10545454545454545,
+            "contribution": 1.104,
+            "meaning": "error_ratio"
+          },
+          {
+            "feature": "seq_len",
+            "value": 275.0,
+            "contribution": 0.814,
+            "meaning": "seq_len"
+          },
+          {
+            "feature": "n_error_events",
+            "value": 29.0,
+            "contribution": 0.704,
+            "meaning": "n_error_events"
+          },
+          {
+            "feature": "longest_run",
+            "value": 20.0,
+            "contribution": 0.685,
+            "meaning": "longest_run"
+          },
+          {
+            "feature": "n_unique",
+            "value": 50.0,
+            "contribution": 0.468,
+            "meaning": "n_unique"
+          }
+        ],
+        "recommendations": [
+          "Verify connectivity between the task hosts and the ResourceManager / ApplicationMaster (RPC ports, DNS, NIC, switch).",
+          "Look for 'Retrying connect to server' and 'Failed to renew lease' events to locate the cut-off host.",
+          "Tune ipc.client.connect.max.retries / retry interval so short blips do not kill attempts.",
+          "Move running work off the isolated node until the link is stable."
+        ],
+        "notes": []
+      },
+      {
+        "container_id": "application_1445144423722_0022/container_1445144423722_0022_01_000005",
+        "n_events": 68,
+        "partial_log": false,
+        "anomaly_scores": {
+          "M0_novelty": 0.0,
+          "M1_pca": 0.5047,
+          "M2_iforest": 0.3253,
+          "M3_deeplog": 0.0
+        },
+        "anomaly_flags": {
+          "M0_novelty": false,
+          "M1_pca": false,
+          "M2_iforest": false,
+          "M3_deeplog": false
+        },
+        "anomaly_votes": 0,
+        "is_anomaly": false,
+        "p_failure": 0.0008,
+        "risk_level": "Low",
+        "failure_type": null,
+        "failure_type_proba": {
+          "disk_full": 0.2719,
+          "machine_down": 0.6748,
+          "network_disconnection": 0.0532
+        },
+        "evidence": [],
+        "top_features": [
+          {
+            "feature": "E311",
+            "value": 0.0,
+            "contribution": 0.035,
+            "meaning": "Container killed on request. Exit code is <*>"
+          },
+          {
+            "feature": "E312",
+            "value": 0.0,
+            "contribution": 0.029,
+            "meaning": "Container exited with a non-zero exit code <*>"
+          },
+          {
+            "feature": "E141",
+            "value": 1.0,
+            "contribution": 0.026,
+            "meaning": "Starting flush of map output"
+          },
+          {
+            "feature": "E214",
+            "value": 0.0,
+            "contribution": 0.025,
+            "meaning": "Ramping up <*>"
+          },
+          {
+            "feature": "E131",
+            "value": 1.0,
+            "contribution": 0.019,
+            "meaning": "mapreduce.cluster.local.dir for child: <*>"
+          }
+        ],
+        "recommendations": [],
+        "notes": []
+      },
+      {
+        "container_id": "application_1445144423722_0022/container_1445144423722_0022_01_000010",
+        "n_events": 63,
+        "partial_log": false,
+        "anomaly_scores": {
+          "M0_novelty": 0.0,
+          "M1_pca": 8.5731,
+          "M2_iforest": 0.4599,
+          "M3_deeplog": 0.0
+        },
+        "anomaly_flags": {
+          "M0_novelty": false,
+          "M1_pca": false,
+          "M2_iforest": false,
+          "M3_deeplog": false
+        },
+        "anomaly_votes": 0,
+        "is_anomaly": false,
+        "p_failure": 0.9583,
+        "risk_level": "High",
+        "failure_type": "disk_full",
+        "failure_type_proba": {
+          "disk_full": 0.3938,
+          "machine_down": 0.2543,
+          "network_disconnection": 0.3519
+        },
+        "evidence": [],
+        "top_features": [
+          {
+            "feature": "E123",
+            "value": 0.0,
+            "contribution": 0.865,
+            "meaning": "Task:attempt_<*> is done. And is in the process of committing"
+          },
+          {
+            "feature": "E118",
+            "value": 7.0,
+            "contribution": 0.809,
+            "meaning": "Finished spill <*>"
+          },
+          {
+            "feature": "E124",
+            "value": 0.0,
+            "contribution": 0.705,
+            "meaning": "Task 'attempt_<*>' done."
+          },
+          {
+            "feature": "n_unique",
+            "value": 23.0,
+            "contribution": 0.625,
+            "meaning": "n_unique"
+          },
+          {
+            "feature": "n_bigrams",
+            "value": 25.0,
+            "contribution": 0.474,
+            "meaning": "n_bigrams"
+          }
+        ],
+        "recommendations": [
+          "Free disk space on the affected NodeManager hosts (yarn.nodemanager.local-dirs and log-dirs).",
+          "Clean up old application logs / intermediate map outputs; enable YARN log aggregation with retention.",
+          "Lower yarn.nodemanager.disk-health-checker.max-disk-utilization-per-disk-percentage so full disks are marked unhealthy early.",
+          "Re-run the failed task attempts after space is freed; add disk-usage alerts at ~85%."
+        ],
+        "notes": []
+      }
+    ]
+  }
+}

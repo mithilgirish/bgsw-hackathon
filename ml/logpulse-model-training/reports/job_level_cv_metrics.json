@@ -1,0 +1,19 @@
+{
+  "job_detector_main_split": {
+    "precision": 0.9166666666666666,
+    "recall": 0.75,
+    "f1": 0.825,
+    "roc_auc": 0.7706611570247934,
+    "pr_auc": 0.9141478792832108
+  },
+  "job_threshold": 0.98,
+  "job_detector_roc_auc_mean": 0.8077221074380165,
+  "job_detector_roc_auc_std": 0.028396006968818683,
+  "job_type_accuracy_main_split": 0.8181818181818182,
+  "job_type_accuracy_mean": 0.8551136363636365,
+  "job_type_accuracy_std": 0.03422592312062989,
+  "job_type_macro_f1_mean": 0.8344890634515182,
+  "majority_baseline": 0.6363636363636364,
+  "n_jobs": 55,
+  "n_normal_jobs": 11
+}

@@ -26,3 +26,7 @@ out/
 .claude/settings.local.json
 npm-debug.log*
 pnpm-debug.log*
+
+# Training workspace: its models are in app/ml/models and its data comes from scripts/setup_data.py
+/ml/logpulse-model-training/models/
+/ml/logpulse-model-training/data/

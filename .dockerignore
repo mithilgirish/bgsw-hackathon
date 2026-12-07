@@ -4,6 +4,7 @@
 !app/**
 !contracts/**
 !ml/**
+ml/logpulse-model-training
 !scripts/**
 **/__pycache__
 **/*.pyc

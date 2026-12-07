@@ -1,0 +1,25 @@
+failure_type,event_id,occurrences,containers,template
+disk_full,334,18,7,Caused by: java.io.IOException: There is not enough space on the disk
+disk_full,335,17,6,Caused by: org.apache.hadoop.fs.FSError: java.io.IOException: There is not enough space on the disk
+disk_full,261,12,2,Diagnostics report from attempt_<*>: Error: java.io.IOException: There is not enough space on the disk
+disk_full,227,9,2,attempt_<*> TaskAttempt Transitioned from NEW to KILLED
+disk_full,18,8,5,attempt_<*> TaskAttempt Transitioned from RUNNING to FAIL_CONTAINER_CLEANUP
+disk_full,15,8,5,attempt_<*> TaskAttempt Transitioned from FAIL_CONTAINER_CLEANUP to FAIL_TASK_CLEANUP
+disk_full,16,8,5,attempt_<*> TaskAttempt Transitioned from FAIL_TASK_CLEANUP to FAILED
+disk_full,1,8,5,<*> failures on node <*>
+machine_down,142,2001,36,Retrying connect to server: <*>. Already tried <*> time(s); maxRetries=<*>
+machine_down,91,471,16,"Retrying connect to server: <*>:<*>. Already tried <*> time(s); retry policy is RetryUpToMaximumCountWithFixedSleep(maxRetries=<*>, sleepTime=<*> MILLISECONDS)"
+machine_down,10,34,1,Address change detected. Old: <*> New: <*>
+machine_down,327,31,28,Caused by: java.io.IOException: An existing connection was forcibly closed by the remote host
+machine_down,44,29,1,Failed to renew lease for [DFSClient_NONMAPREDUCE_<*>_<*>] for <*> seconds.  Will retry shortly ...
+machine_down,344,29,1,java.net.NoRouteToHostException: No Route to Host <*>
+machine_down,326,29,1,Caused by: java.net.NoRouteToHostException: No route to host: no further information
+machine_down,173,26,26,Communication exception: java.io.IOException: Failed on local exception: java.io.IOException: An existing connection was forcibly closed by the remote host; Host Details : local host is: <*>; destination host is: <*>
+network_disconnection,10,5761,6,Address change detected. Old: <*> New: <*>
+network_disconnection,326,5301,10,Caused by: java.net.NoRouteToHostException: No route to host: no further information
+network_disconnection,344,5274,6,java.net.NoRouteToHostException: No Route to Host <*>
+network_disconnection,44,5271,3,Failed to renew lease for [DFSClient_NONMAPREDUCE_<*>_<*>] for <*> seconds.  Will retry shortly ...
+network_disconnection,91,577,8,"Retrying connect to server: <*>:<*>. Already tried <*> time(s); retry policy is RetryUpToMaximumCountWithFixedSleep(maxRetries=<*>, sleepTime=<*> MILLISECONDS)"
+network_disconnection,142,516,13,Retrying connect to server: <*>. Already tried <*> time(s); maxRetries=<*>
+network_disconnection,316,485,3,java.io.IOException: Failed on local exception: <*>
+network_disconnection,38,474,3,ERROR IN CONTACTING RM.
