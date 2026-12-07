@@ -1,14 +1,27 @@
+# Data first:  docker compose run --rm backend python -m scripts.setup_data
+# Then:        docker compose up --build      -> http://localhost:3000
 services:
   backend:
     build: .
     ports:
       - "127.0.0.1:8000:8000"   # local only: the API has no authentication
     env_file:
-      - .env
+      - path: .env
+        required: false
     environment:
       - OLLAMA_BASE_URL=http://host.docker.internal:11434/v1
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
-      - ./data:/srv/logpulse/data
-      - ./app/ml/models:/srv/logpulse/app/ml/models:ro
+      - data:/srv/logpulse/data   # a named volume, so the non-root user can write to it
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  data:

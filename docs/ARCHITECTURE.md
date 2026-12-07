@@ -1,19 +1,41 @@
 # Architecture Decisions
 
+Numbers were measured on the 55 LogHub Hadoop applications. Only the four demo applications are unseen by the
+default models (`app/ml/models_holdout`), so run-wide results are not an estimate of accuracy on new data.
+
 ## Parser (Agent 1)
-- **Choice:** one regex for parent lines; every other line joins the parent event. Template IDs from Drain3 fitted offline and used match-only.
-- **Alternative Rejected:** one event per line (54% of lines are stack-trace fragments with no timestamp or level).
-- **Failure Mode:** a source with another timestamp format yields no events and the run fails loudly; such sources need their own adapter.
-- **Measured Metric/Latency:** 394,310 lines (213,414 continuation) -> 180,896 events in 4.4s for all 55 applications, single process, without a fitted Drain3 state.
+- **Choice:** one regex for parent lines; every other line joins the parent event. Drain3 groups messages for display;
+  the trained models use the published AECID template ids.
+- **Alternative Rejected:** one event per line (stack-trace fragments have no timestamp or level).
+- **Failure Mode:** another timestamp format yields no events and the run fails loudly.
+- **Measured:** 180,896 events; rebuilt id sequences match the published ones for 978 of 978 containers.
 
 ## Silent-task watchdog (Agent 2)
-- **Choice:** alarm when a RUNNING task attempt reports no progress for 30s (Medium) or 60s (High). Causal, so it works for `as_of` replay.
-- **Alternative Rejected:** extrapolating the error rate (most runs have few warnings before the first failure message).
-- **Failure Mode:** slow but healthy tasks raise false alarms (2 of 11 normal runs at 30s, 0 at 60s); unavailable without an application-master log.
-- **Measured Metric/Latency:** at 30s, 38 of 43 failed runs alarm; 19 of 24 alarms with a later failure message came first, median 224s. All runs used, no hold-out.
+- **Choice:** alarm when a RUNNING task attempt reports nothing for 120 s, twice the longest silence in a normal
+  non-demo application (58 s). It uses past lines only, and counts down to Hadoop's 600 s task timeout.
+- **Alternative Rejected:** 60 s, which fired on 2 more faulty runs but sits just above normal behaviour.
+- **Failure Mode:** unavailable without an application-master log; silent on faults where tasks keep reporting.
+- **Measured:** fires on 20 of 44 faulty runs and 0 of 11 normal runs.
+
+## Prediction (Agent 4)
+- **Choice:** keep what was knowable at the warning (`first_warning_at`, `warning_evidence`) apart from what is judged
+  from the complete log (risk, failure type, `evidence`). When the job model says Low, rules alone cannot say High.
+- **Alternative Rejected:** showing the final failure type as if it had been predicted. Replaying the 19 faulty runs
+  that had an early warning with only the lines logged by then, the models answered "machine down" for all 19.
+- **Failure Mode:** time-to-failure is usually unavailable; the warning does not name the failure type.
+- **Measured:** 43 of 44 faulty runs flagged, 41 with the right type; 5 of 11 normal runs still flagged (none critical).
 
 ## Orchestrator (LangGraph)
-- **Choice:** ingestion -> [anomaly || metrics] -> findings, with a join barrier and a sequential mode for comparison.
-- **Alternative Rejected:** claiming a parallel speed-up.
-- **Failure Mode:** ingestion is about 90% of run time and Python threads share the GIL, so fan-out does not help yet.
-- **Measured Metric/Latency:** end-to-end 70-550ms per demo application; parallel was no faster than sequential (single runs, warm process).
+- **Choice:** ingestion -> [anomaly || correlation || metrics] -> prediction -> advisor, in worker processes. A failed
+  step makes the health "unknown", never "healthy". Timed-out work is not retried, because it cannot be cancelled.
+- **Alternative Rejected:** threads (CPU-bound agents would not run together).
+- **Failure Mode:** each worker holds its own copy of the models (about 500 MB each).
+- **Measured:** parallel and sequential give identical results; 1.8 s (disk full) and 5.3 s (network) per run with
+  warm workers, mostly the trained models, so parallelism gains little.
+
+## Advisor (Agent 5)
+- **Choice:** actions come from a fixed playbook; the LLM only explains them. Replies are treated as untrusted, bounded
+  by a time budget, and may cite only the lines they were given. Healthy runs never call it.
+- **Alternative Rejected:** letting the LLM choose actions or numbers.
+- **Failure Mode:** claims in prose other than line ids are not verified (no Verifier agent yet).
+- **Measured:** not measured against a live provider.

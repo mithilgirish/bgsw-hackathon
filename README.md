@@ -1,34 +1,59 @@
 # LogPulse – Predictive Incident Intelligence
 
-Multi-agent analysis of Hadoop logs: anomalies, early warnings and evidence. Design: [`plan.md`](plan.md).
+Multi-agent analysis of Hadoop logs with LangGraph: anomalies, early warnings, an evidence graph, predictions and an
+Advisor that cites log lines. Design: [`plan.md`](plan.md) · decisions and measurements: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-## Run the backend
+## Run with Docker
 
 ```bash
-# 1. Data (not committed)
-mkdir -p data/raw/hadoop_loghub
-curl -L -o data/raw/Hadoop.tar.gz https://zenodo.org/record/3227177/files/Hadoop.tar.gz
-tar -xzf data/raw/Hadoop.tar.gz -C data/raw/hadoop_loghub
-
-# 2. Dependencies and normal-run baseline
-uv sync
-uv run python -m ml.build_baseline
-
-# 3. API on http://localhost:8000 (single worker: run state is in memory)
-uv run uvicorn app.main:app --port 8000
+docker compose run --rm backend python -m scripts.setup_data   # once: downloads the data into a Docker volume
+docker compose run --rm backend python -m app.ml.evaluate_all  # once: report for the /evaluation page
+docker compose up --build                                      # http://localhost:3000
 ```
+
+The build downloads PyTorch and needs a few GB of free memory. The images have not been built and tested yet.
+
+## Run locally
+
+Needs Python 3.12, [uv](https://docs.astral.sh/uv/) and Node 22.
+
+```bash
+uv sync --extra cursor                  # --extra cursor only if you use the Cursor SDK
+uv run python -m scripts.setup_data     # once
+uv run python -m app.ml.evaluate_all    # once
+uv run uvicorn app.main:app --port 8000
+
+cd frontend && npm ci
+echo "NEXT_PUBLIC_API_URL=http://localhost:8000" > .env.local   # leave out to see bundled sample data
+npm run dev
+```
+
+LLM settings are optional; see [`.env.example`](.env.example). Without them the Advisor answers from templates.
+`LLM_MODE=local_only` keeps log lines on the machine.
+
+## Agents
+
+| Agent | Does |
+| --- | --- |
+| 0 Orchestrator | LangGraph fan-out and join, timeouts, fallbacks, caching |
+| 1 Ingestion | Parses logs and stack traces into events |
+| 2 Anomaly | Silent-task watchdog, DeepLog and other trained detectors, statistics |
+| 3 Correlation | Timeline, evidence graph with service dependencies, root-cause candidate |
+| 4 Prediction | Risk levels, early warnings, time to failure (never an LLM) |
+| 5 Advisor | Explanations, actions from a fixed playbook, chat with citations |
+
+## What it does and does not claim
+
+- It can **warn early**. The failure type is **diagnosed from the complete log**, not predicted at the warning.
+- Time to failure is often unavailable. After a silent-task warning it counts down to Hadoop's own timeout.
+- Approving an action only records the decision. Nothing is executed.
+- Not production features yet: authentication (keep the API on localhost), a database, and a Verifier agent.
 
 ## Checks
 
 ```bash
-uv run pytest -q
-uv run ruff check .
+uv run pytest -q && uv run ruff check .
+cd frontend && npm run typecheck && npm run lint && npm run build
 ```
 
-## Status
-
-Built: parser, silent-task watchdog, anomaly detection, metrics, findings, REST + SSE API.
-Not built yet: correlation graph, prediction, recommendations, advisor chat, Docker.
-
-The silent-task watchdog flags a running task that stops reporting progress. It detects a problem
-before Hadoop reports it; it does not foresee a fault that has not happened.
+After changing `contracts/schemas.py`: `uv run python -m scripts.export_contracts && (cd frontend && npm run sync:contracts)`.

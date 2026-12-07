@@ -1,0 +1,9 @@
+**
+!pyproject.toml
+!uv.lock
+!app/**
+!contracts/**
+!ml/**
+!scripts/**
+**/__pycache__
+**/*.pyc

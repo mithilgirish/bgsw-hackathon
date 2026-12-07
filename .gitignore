@@ -4,9 +4,7 @@
 !.env.example
 
 # Data (downloaded or generated)
-data/raw/
-data/processed/
-data/cache/
+/data/
 
 # Python
 .venv/
