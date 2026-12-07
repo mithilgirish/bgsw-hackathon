@@ -18,7 +18,7 @@ export interface Anomaly {
   window_end: string;
   container_id: string;
   node: string;
-  kind: "fault_signature" | "sequence_anomaly" | "problem_burst" | "model_outlier" | "normal_spike";
+  kind: "silent_task" | "fault_signature" | "sequence_anomaly" | "problem_burst" | "model_outlier" | "normal_spike";
   is_anomaly: boolean;
   severity: "High" | "Medium" | "Low";
   score: number;
@@ -115,6 +115,7 @@ export interface GraphEdge {
   target: string;
   relation: string;
   weight: number;
+  dependency: boolean;
 }
 
 export interface GraphNode {
@@ -222,6 +223,8 @@ export interface Prediction {
   onset_at: string | null;
   lead_seconds: number | null;
   evidence: string[];
+  warning_source: "silent_task" | "model" | "baseline" | null;
+  warning_evidence: string[];
 }
 
 export interface Recommendation {
@@ -303,7 +306,7 @@ export interface StatusResponse {
 }
 
 export interface Summary {
-  health: "healthy" | "degraded" | "critical";
+  health: "healthy" | "degraded" | "critical" | "unknown";
   total_events: number;
   error_count: number;
   warn_count: number;

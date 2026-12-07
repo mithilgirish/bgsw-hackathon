@@ -67,7 +67,7 @@ class LogLine(BaseModel):
 
 
 class Summary(BaseModel):
-    health: Literal["healthy", "degraded", "critical"]
+    health: Literal["healthy", "degraded", "critical", "unknown"]  # unknown = a step failed
     total_events: int
     error_count: int
     warn_count: int
@@ -134,7 +134,8 @@ class Anomaly(BaseModel):
     window_end: str
     container_id: str
     node: str
-    kind: Literal["fault_signature", "sequence_anomaly", "problem_burst", "model_outlier", "normal_spike"]
+    kind: Literal["silent_task", "fault_signature", "sequence_anomaly", "problem_burst", "model_outlier",
+                  "normal_spike"]
     is_anomaly: bool  # false = a spike judged to be normal fluctuation
     severity: Level
     score: float
@@ -233,6 +234,7 @@ class GraphEdge(BaseModel):
     target: str
     relation: str  # "same_container" | "same_node" | "references_node" | "follows"
     weight: float
+    dependency: bool = False  # the effect's service depends on the cause's (contracts/service_topology.json)
 
 
 class EvidenceGraph(BaseModel):
@@ -274,7 +276,9 @@ class Prediction(BaseModel):
     first_warning_at: str | None
     onset_at: str | None
     lead_seconds: float | None
-    evidence: list[str]
+    evidence: list[str]  # from the complete log, like failure_type and risk_level
+    warning_source: Literal["silent_task", "model", "baseline"] | None = None
+    warning_evidence: list[str] = Field(default_factory=list)  # only lines logged by first_warning_at
 
 
 class Recommendation(BaseModel):

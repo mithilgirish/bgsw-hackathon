@@ -3,13 +3,13 @@
  "scenario_id": "disk_full",
  "application_id": "application_1445182159119_0004",
  "execution_mode": "benchmark",
- "created_at": "2026-12-07T10:31:35.072+00:00",
+ "created_at": "2026-12-07T17:15:18.087+00:00",
  "summary": {
   "health": "critical",
   "total_events": 3561,
   "error_count": 7,
   "warn_count": 5,
-  "anomaly_count": 6,
+  "anomaly_count": 4,
   "containers": 17,
   "nodes": [
    "04DN8IQ",
@@ -36,39 +36,39 @@
   "agents": [
    {
     "agent": "ingestion",
-    "duration_ms": 190.7,
+    "duration_ms": 112.6,
     "status": "completed"
    },
    {
     "agent": "anomaly",
-    "duration_ms": 3674.8,
+    "duration_ms": 1181.9,
     "status": "completed"
    },
    {
     "agent": "correlation",
-    "duration_ms": 61.1,
+    "duration_ms": 33.0,
     "status": "completed"
    },
    {
     "agent": "metrics",
-    "duration_ms": 88.9,
+    "duration_ms": 57.4,
     "status": "completed"
    },
    {
     "agent": "prediction",
-    "duration_ms": 453.8,
+    "duration_ms": 234.4,
     "status": "completed"
    },
    {
     "agent": "advisor",
-    "duration_ms": 25.2,
+    "duration_ms": 8.4,
     "status": "completed"
    }
   ],
-  "wall_ms": 4366.6,
-  "sequential_ms": 12050.9,
-  "parallel_ms": 4341.4,
-  "speedup_x": 2.78
+  "wall_ms": 1549.5,
+  "sequential_ms": 6470.0,
+  "parallel_ms": 1541.1,
+  "speedup_x": 4.2
  },
  "metrics_series": {
   "window_seconds": 30,
@@ -89,7 +89,7 @@
     "warn": 0,
     "error": 0,
     "fatal": 0,
-    "anomalous": true
+    "anomalous": false
    },
    {
     "timestamp": "2015-10-19T14:22:30.000",
@@ -188,7 +188,7 @@
     "warn": 0,
     "error": 0,
     "fatal": 0,
-    "anomalous": false
+    "anomalous": true
    },
    {
     "timestamp": "2015-10-19T14:28:00.000",
@@ -278,7 +278,7 @@
     "warn": 0,
     "error": 0,
     "fatal": 0,
-    "anomalous": true
+    "anomalous": false
    },
    {
     "timestamp": "2015-10-19T14:33:00.000",
@@ -440,7 +440,7 @@
     "warn": 0,
     "error": 0,
     "fatal": 0,
-    "anomalous": true
+    "anomalous": false
    }
   ],
   "top_components": [
@@ -580,27 +580,6 @@
  "anomalies": [
   {
    "id": "A001",
-   "window_start": "2015-10-19T14:21:37.362",
-   "window_end": "2015-10-19T14:22:07.362",
-   "container_id": "container_1445182159119_0004_01_000001",
-   "node": "MSRA-SA-39",
-   "kind": "sequence_anomaly",
-   "is_anomaly": true,
-   "severity": "High",
-   "score": 0.75,
-   "detectors": [
-    "deeplog"
-   ],
-   "evidence": [
-    "E000115",
-    "E000133",
-    "E000134",
-    "E000001",
-    "E000002"
-   ]
-  },
-  {
-   "id": "A002",
    "window_start": "2015-10-19T14:26:07.362",
    "window_end": "2015-10-19T14:26:37.362",
    "container_id": "container_1445182159119_0004_01_000001",
@@ -613,14 +592,14 @@
     "deeplog"
    ],
    "evidence": [
+    "E001117",
     "E001187",
-    "E001188",
-    "E001204",
+    "E001203",
     "E001210"
    ]
   },
   {
-   "id": "A003",
+   "id": "A002",
    "window_start": "2015-10-19T14:26:37.362",
    "window_end": "2015-10-19T14:27:07.362",
    "container_id": "container_1445182159119_0004_01_000001",
@@ -636,15 +615,15 @@
     "z_score"
    ],
    "evidence": [
+    "E001318",
     "E001326",
     "E001336",
     "E001337",
-    "E001338",
-    "E001339"
+    "E001338"
    ]
   },
   {
-   "id": "A004",
+   "id": "A003",
    "window_start": "2015-10-19T14:26:37.362",
    "window_end": "2015-10-19T14:27:07.362",
    "container_id": "container_1445182159119_0004_01_000006",
@@ -661,9 +640,9 @@
    ]
   },
   {
-   "id": "A005",
-   "window_start": "2015-10-19T14:32:07.362",
-   "window_end": "2015-10-19T14:32:37.362",
+   "id": "A004",
+   "window_start": "2015-10-19T14:27:07.362",
+   "window_end": "2015-10-19T14:27:37.362",
    "container_id": "container_1445182159119_0004_01_000001",
    "node": "MSRA-SA-39",
    "kind": "sequence_anomaly",
@@ -674,30 +653,11 @@
     "deeplog"
    ],
    "evidence": [
-    "E003069",
-    "E003080",
-    "E003085"
-   ]
-  },
-  {
-   "id": "A006",
-   "window_start": "2015-10-19T14:41:07.362",
-   "window_end": "2015-10-19T14:41:37.362",
-   "container_id": "container_1445182159119_0004_01_000001",
-   "node": "MSRA-SA-39",
-   "kind": "sequence_anomaly",
-   "is_anomaly": true,
-   "severity": "High",
-   "score": 0.75,
-   "detectors": [
-    "deeplog"
-   ],
-   "evidence": [
-    "E003542",
-    "E003543",
-    "E003545",
-    "E003503",
-    "E003504"
+    "E001915",
+    "E001916",
+    "E001932",
+    "E001714",
+    "E001715"
    ]
   }
  ],
@@ -706,12 +666,13 @@
   "model_file": "deeplog.pt + trained LightGBM suite",
   "predicted_label": "disk_full",
   "probabilities": {
-   "disk_full": 0.9935,
-   "machine_down": 0.0049,
-   "network_disconnection": 0.0015
+   "disk_full": 0.9949,
+   "machine_down": 0.0037,
+   "network_disconnection": 0.0013
   },
   "container_votes": {
-   "disk_full": 5,
+   "disk_full": 4,
+   "machine_down": 1,
    "normal": 12
   },
   "note": "Label from the job-level model; probabilities are the share per failure type, given a failure."
@@ -721,18 +682,18 @@
   "job": {
    "risk_level": "High",
    "failure_probability": 0.9997,
-   "alarm_threshold": 0.98,
+   "alarm_threshold": 0.995,
    "failure_type": "disk_full",
    "failure_type_probabilities": {
-    "disk_full": 0.9935,
-    "machine_down": 0.0049,
-    "network_disconnection": 0.0015
+    "disk_full": 0.9949,
+    "machine_down": 0.0037,
+    "network_disconnection": 0.0013
    }
   },
   "deeplog": {
    "history": 10,
    "top_g": 5,
-   "alarm_above": 15.0,
+   "alarm_above": 14.0,
    "containers": 17,
    "containers_flagged": 1
   },
@@ -741,7 +702,7 @@
     "container_id": "container_1445182159119_0004_01_000001",
     "node": "MSRA-SA-39",
     "sequence_length": 2885,
-    "deeplog_unexpected": 106,
+    "deeplog_unexpected": 119,
     "deeplog_flagged": true,
     "detector_flags": {
      "M0_novelty": true,
@@ -750,11 +711,11 @@
      "M3_deeplog": true
     },
     "detector_votes": 4,
-    "failure_probability": 0.9912,
+    "failure_probability": 0.9842,
     "risk_level": "High",
     "failure_type": "disk_full",
     "early_warning_at": "2015-10-19T14:26:19.168",
-    "early_warning_probability": 0.9926,
+    "early_warning_probability": 0.9958,
     "unexpected": [
      {
       "event_id": "E001210",
@@ -762,8 +723,8 @@
       "template": "Container complete event for unknown container id container_<*>",
       "expected": [
        "After Scheduling: PendingReds:<*> ScheduledMaps:<*> ScheduledReds:<*> AssignedMaps:<*> AssignedReds:<*> CompletedMaps:<*> CompletedReds:<*> ContAlloc:<*> ContRel:<*> HostLocal:<*> RackLocal:<*>",
-       "Got allocated containers <*>",
-       "Diagnostics report from attempt_<*>: Container killed by the ApplicationMaster."
+       "Diagnostics report from attempt_<*>: Container killed by the ApplicationMaster.",
+       "Got allocated containers <*>"
       ]
      },
      {
@@ -772,8 +733,8 @@
       "template": "Task: attempt_<*> - exited : java.io.IOException: There is not enough space on the disk",
       "expected": [
        "Progress of TaskAttempt attempt_<*> is : <*>",
-       "Done acknowledgement from attempt_<*>",
-       "Auth successful for job_<*> (auth:SIMPLE)"
+       "getResources() for application_<*>: ask=<*> release= <*> newContainers=<*> finishedContainers=<*> resourcelimit=<memory:<*>, vCores:<*>> knownNMs=<*>",
+       "MapCompletionEvents request from attempt_<*>. startIndex <*> maxEvents <*>"
       ]
      },
      {
@@ -783,7 +744,17 @@
       "expected": [
        " at <*>",
        "Before Scheduling: PendingReds:<*> ScheduledMaps:<*> ScheduledReds:<*> AssignedMaps:<*> AssignedReds:<*> CompletedMaps:<*> CompletedReds:<*> ContAlloc:<*> ContRel:<*> HostLocal:<*> RackLocal:<*>",
-       "Progress of TaskAttempt attempt_<*> is : <*>"
+       "MapCompletionEvents request from attempt_<*>. startIndex <*> maxEvents <*>"
+      ]
+     },
+     {
+      "event_id": "E001338",
+      "template_id": 349,
+      "template": " at <*>",
+      "expected": [
+       "java.io.IOException: An existing connection was forcibly closed by the remote host",
+       "Processing the event EventType: TASK_ABORT",
+       "(RESET) equator <*> kv <*> kvi <*>"
       ]
      },
      {
@@ -793,7 +764,7 @@
       "expected": [
        " at <*>",
        "Before Scheduling: PendingReds:<*> ScheduledMaps:<*> ScheduledReds:<*> AssignedMaps:<*> AssignedReds:<*> CompletedMaps:<*> CompletedReds:<*> ContAlloc:<*> ContRel:<*> HostLocal:<*> RackLocal:<*>",
-       "Progress of TaskAttempt attempt_<*> is : <*>"
+       "MapCompletionEvents request from attempt_<*>. startIndex <*> maxEvents <*>"
       ]
      },
      {
@@ -802,18 +773,8 @@
       "template": "Task: attempt_<*> - failed due to FSError: java.io.IOException: There is not enough space on the disk",
       "expected": [
        "Progress of TaskAttempt attempt_<*> is : <*>",
-       "attempt_<*> TaskAttempt Transitioned from SUCCESS_CONTAINER_CLEANUP to SUCCEEDED",
-       "Before Scheduling: PendingReds:<*> ScheduledMaps:<*> ScheduledReds:<*> AssignedMaps:<*> AssignedReds:<*> CompletedMaps:<*> CompletedReds:<*> ContAlloc:<*> ContRel:<*> HostLocal:<*> RackLocal:<*>"
-      ]
-     },
-     {
-      "event_id": "E001344",
-      "template_id": 272,
-      "template": "Diagnostics report from attempt_<*>: FSError: java.io.IOException: There is not enough space on the disk",
-      "expected": [
-       "Task succeeded with attempt attempt_<*>",
-       "attempt_<*> TaskAttempt Transitioned from SUCCESS_CONTAINER_CLEANUP to SUCCEEDED",
-       "Before Scheduling: PendingReds:<*> ScheduledMaps:<*> ScheduledReds:<*> AssignedMaps:<*> AssignedReds:<*> CompletedMaps:<*> CompletedReds:<*> ContAlloc:<*> ContRel:<*> HostLocal:<*> RackLocal:<*>"
+       "MapCompletionEvents request from attempt_<*>. startIndex <*> maxEvents <*>",
+       "Received completed container container_<*>"
       ]
      }
     ],
@@ -851,39 +812,39 @@
     ],
     "reasons": [
      {
-      "feature": "E23",
-      "value": 17.0,
-      "contribution": 0.863,
-      "meaning": "Auth successful for job_<*> (auth:SIMPLE)",
-      "event_id": "E000183"
-     },
-     {
       "feature": "n_error_events",
       "value": 109.0,
-      "contribution": 0.659,
+      "contribution": 0.941,
       "meaning": "n_error_events",
       "event_id": null
      },
      {
+      "feature": "E23",
+      "value": 17.0,
+      "contribution": 0.471,
+      "meaning": "Auth successful for job_<*> (auth:SIMPLE)",
+      "event_id": "E000183"
+     },
+     {
       "feature": "error_ratio",
       "value": 0.03778162911611785,
-      "contribution": 0.484,
+      "contribution": 0.443,
       "meaning": "error_ratio",
       "event_id": null
      },
      {
       "feature": "seq_len",
       "value": 2885.0,
-      "contribution": 0.459,
+      "contribution": 0.427,
       "meaning": "seq_len",
       "event_id": null
      },
      {
-      "feature": "E90",
-      "value": 52.0,
-      "contribution": 0.373,
-      "meaning": "Resolved <*> to /default-rack",
-      "event_id": "E000064"
+      "feature": "E46",
+      "value": 18.0,
+      "contribution": 0.391,
+      "meaning": "Got allocated containers <*>",
+      "event_id": "E000117"
      }
     ]
    },
@@ -900,9 +861,9 @@
      "M3_deeplog": false
     },
     "detector_votes": 0,
-    "failure_probability": 0.9822,
+    "failure_probability": 0.9836,
     "risk_level": "High",
-    "failure_type": "disk_full",
+    "failure_type": "machine_down",
     "early_warning_at": null,
     "early_warning_probability": 0.0,
     "unexpected": [],
@@ -911,36 +872,36 @@
      {
       "feature": "E117",
       "value": 5.0,
-      "contribution": 0.62,
+      "contribution": 0.718,
       "meaning": "(EQUATOR) <*> kvi <*>",
       "event_id": "E002289"
      },
      {
-      "feature": "E123",
-      "value": 0.0,
-      "contribution": 0.566,
-      "meaning": "Task:attempt_<*> is done. And is in the process of committing",
-      "event_id": null
-     },
-     {
       "feature": "n_unique",
       "value": 23.0,
-      "contribution": 0.543,
+      "contribution": 0.711,
       "meaning": "n_unique",
       "event_id": null
      },
      {
       "feature": "E119",
       "value": 4.0,
-      "contribution": 0.539,
+      "contribution": 0.582,
       "meaning": "(RESET) equator <*> kv <*> kvi <*>",
       "event_id": "E002596"
      },
      {
       "feature": "E124",
       "value": 0.0,
-      "contribution": 0.51,
+      "contribution": 0.539,
       "meaning": "Task 'attempt_<*>' done.",
+      "event_id": null
+     },
+     {
+      "feature": "error_ratio",
+      "value": 0.022222222222222223,
+      "contribution": 0.454,
+      "meaning": "error_ratio",
       "event_id": null
      }
     ]
@@ -949,7 +910,7 @@
     "container_id": "container_1445182159119_0004_01_000018",
     "node": "MSRA-SA-39",
     "sequence_length": 107,
-    "deeplog_unexpected": 2,
+    "deeplog_unexpected": 1,
     "deeplog_flagged": false,
     "detector_flags": {
      "M0_novelty": false,
@@ -958,11 +919,11 @@
      "M3_deeplog": false
     },
     "detector_votes": 0,
-    "failure_probability": 0.9788,
+    "failure_probability": 0.975,
     "risk_level": "High",
     "failure_type": "disk_full",
-    "early_warning_at": "2015-10-19T14:27:38.343",
-    "early_warning_probability": 0.9581,
+    "early_warning_at": "2015-10-19T14:27:44.531",
+    "early_warning_probability": 0.9904,
     "unexpected": [
      {
       "event_id": "E001978",
@@ -971,37 +932,37 @@
       "expected": [
        "Assigning <*> with <*> to <*>",
        "attempt_<*>: Got <*> new map-outputs",
-       "assigned <*> of <*> to <*> to <*>"
+       "Read <*> bytes from map-output for attempt_<*>"
       ]
      }
     ],
     "never_seen_in_normal": [],
     "reasons": [
      {
+      "feature": "n_error_events",
+      "value": 23.0,
+      "contribution": 1.051,
+      "meaning": "n_error_events",
+      "event_id": null
+     },
+     {
       "feature": "E159",
       "value": 10.0,
-      "contribution": 1.072,
+      "contribution": 0.991,
       "meaning": "attempt_<*>: Got <*> new map-outputs",
       "event_id": "E001981"
      },
      {
       "feature": "error_ratio",
       "value": 0.21495327102803738,
-      "contribution": 0.964,
+      "contribution": 0.827,
       "meaning": "error_ratio",
-      "event_id": null
-     },
-     {
-      "feature": "n_error_events",
-      "value": 23.0,
-      "contribution": 0.839,
-      "meaning": "n_error_events",
       "event_id": null
      },
      {
       "feature": "longest_run",
       "value": 3.0,
-      "contribution": 0.812,
+      "contribution": 0.696,
       "meaning": "longest_run",
       "event_id": null
      },
@@ -1011,75 +972,6 @@
       "contribution": 0.448,
       "meaning": "Ignoring obsolete output of <*>",
       "event_id": "E001978"
-     }
-    ]
-   },
-   {
-    "container_id": "container_1445182159119_0004_01_000006",
-    "node": "04DN8IQ",
-    "sequence_length": 37,
-    "deeplog_unexpected": 6,
-    "deeplog_flagged": false,
-    "detector_flags": {
-     "M0_novelty": false,
-     "M1_pca": true,
-     "M2_iforest": false,
-     "M3_deeplog": false
-    },
-    "detector_votes": 1,
-    "failure_probability": 0.9442,
-    "risk_level": "Medium",
-    "failure_type": "disk_full",
-    "early_warning_at": "2015-10-19T14:26:43.649",
-    "early_warning_probability": 0.9543,
-    "unexpected": [
-     {
-      "event_id": "E001357",
-      "template_id": 270,
-      "template": "Task attempt_<*> failed : org.apache.hadoop.fs.FSError: java.io.IOException: There is not enough space on the disk",
-      "expected": [
-       "Finished spill <*>",
-       "Starting flush of map output",
-       "JVM with ID : jvm_<*> asked for a task"
-      ]
-     }
-    ],
-    "never_seen_in_normal": [],
-    "reasons": [
-     {
-      "feature": "error_ratio",
-      "value": 0.08108108108108109,
-      "contribution": 0.797,
-      "meaning": "error_ratio",
-      "event_id": null
-     },
-     {
-      "feature": "n_unique",
-      "value": 24.0,
-      "contribution": 0.509,
-      "meaning": "n_unique",
-      "event_id": null
-     },
-     {
-      "feature": "n_bigrams",
-      "value": 27.0,
-      "contribution": 0.479,
-      "meaning": "n_bigrams",
-      "event_id": null
-     },
-     {
-      "feature": "E124",
-      "value": 0.0,
-      "contribution": 0.425,
-      "meaning": "Task 'attempt_<*>' done.",
-      "event_id": null
-     },
-     {
-      "feature": "n_error_events",
-      "value": 3.0,
-      "contribution": 0.361,
-      "meaning": "n_error_events",
-      "event_id": null
      }
     ]
    },
@@ -1096,7 +988,7 @@
      "M3_deeplog": false
     },
     "detector_votes": 0,
-    "failure_probability": 0.9367,
+    "failure_probability": 0.8606,
     "risk_level": "Medium",
     "failure_type": "disk_full",
     "early_warning_at": null,
@@ -1108,46 +1000,173 @@
       "template": "Starting flush of map output",
       "expected": [
        "Task:attempt_<*> is done. And is in the process of committing",
-       "Down to the last merge-pass, with <*> segments left of total size: <*> bytes",
-       "Stopping MapTask metrics system..."
+       "bufstart = <*>; bufend = <*>; bufvoid = <*>",
+       "attempt_<*>: Shuffling to disk since <*> is greater than maxSingleShuffleLimit (<*>)"
       ]
      }
     ],
     "never_seen_in_normal": [],
     "reasons": [
      {
+      "feature": "E124",
+      "value": 0.0,
+      "contribution": 0.882,
+      "meaning": "Task 'attempt_<*>' done.",
+      "event_id": null
+     },
+     {
       "feature": "E123",
       "value": 0.0,
-      "contribution": 0.862,
+      "contribution": 0.846,
       "meaning": "Task:attempt_<*> is done. And is in the process of committing",
       "event_id": null
      },
      {
       "feature": "E118",
       "value": 7.0,
-      "contribution": 0.79,
+      "contribution": 0.77,
       "meaning": "Finished spill <*>",
       "event_id": "E000318"
      },
      {
-      "feature": "E124",
-      "value": 0.0,
-      "contribution": 0.762,
-      "meaning": "Task 'attempt_<*>' done.",
+      "feature": "seq_len",
+      "value": 65.0,
+      "contribution": 0.405,
+      "meaning": "seq_len",
       "event_id": null
      },
      {
       "feature": "n_unique",
       "value": 29.0,
-      "contribution": 0.458,
+      "contribution": 0.309,
+      "meaning": "n_unique",
+      "event_id": null
+     }
+    ]
+   },
+   {
+    "container_id": "container_1445182159119_0004_01_000006",
+    "node": "04DN8IQ",
+    "sequence_length": 37,
+    "deeplog_unexpected": 6,
+    "deeplog_flagged": false,
+    "detector_flags": {
+     "M0_novelty": false,
+     "M1_pca": true,
+     "M2_iforest": false,
+     "M3_deeplog": false
+    },
+    "detector_votes": 1,
+    "failure_probability": 0.7462,
+    "risk_level": "Medium",
+    "failure_type": "disk_full",
+    "early_warning_at": "2015-10-19T14:26:43.649",
+    "early_warning_probability": 0.9487,
+    "unexpected": [
+     {
+      "event_id": "E001357",
+      "template_id": 270,
+      "template": "Task attempt_<*> failed : org.apache.hadoop.fs.FSError: java.io.IOException: There is not enough space on the disk",
+      "expected": [
+       "Finished spill <*>",
+       "(EQUATOR) <*> kvi <*>",
+       "kvstart = <*>; kvend = <*>; length = <*>"
+      ]
+     }
+    ],
+    "never_seen_in_normal": [],
+    "reasons": [
+     {
+      "feature": "n_unique",
+      "value": 24.0,
+      "contribution": 0.557,
       "meaning": "n_unique",
       "event_id": null
      },
      {
-      "feature": "seq_len",
-      "value": 65.0,
-      "contribution": 0.388,
-      "meaning": "seq_len",
+      "feature": "E124",
+      "value": 0.0,
+      "contribution": 0.493,
+      "meaning": "Task 'attempt_<*>' done.",
+      "event_id": null
+     },
+     {
+      "feature": "n_error_events",
+      "value": 3.0,
+      "contribution": 0.297,
+      "meaning": "n_error_events",
+      "event_id": null
+     },
+     {
+      "feature": "E123",
+      "value": 0.0,
+      "contribution": 0.283,
+      "meaning": "Task:attempt_<*> is done. And is in the process of committing",
+      "event_id": null
+     },
+     {
+      "feature": "n_bigrams",
+      "value": 27.0,
+      "contribution": 0.268,
+      "meaning": "n_bigrams",
+      "event_id": null
+     }
+    ]
+   },
+   {
+    "container_id": "container_1445182159119_0004_01_000017",
+    "node": "MININT-FNANLI5",
+    "sequence_length": 60,
+    "deeplog_unexpected": 0,
+    "deeplog_flagged": false,
+    "detector_flags": {
+     "M0_novelty": false,
+     "M1_pca": false,
+     "M2_iforest": false,
+     "M3_deeplog": false
+    },
+    "detector_votes": 0,
+    "failure_probability": 0.1495,
+    "risk_level": "Low",
+    "failure_type": null,
+    "early_warning_at": null,
+    "early_warning_probability": 0.0,
+    "unexpected": [],
+    "never_seen_in_normal": [],
+    "reasons": [
+     {
+      "feature": "E124",
+      "value": 0.0,
+      "contribution": 0.804,
+      "meaning": "Task 'attempt_<*>' done.",
+      "event_id": null
+     },
+     {
+      "feature": "E123",
+      "value": 0.0,
+      "contribution": 0.804,
+      "meaning": "Task:attempt_<*> is done. And is in the process of committing",
+      "event_id": null
+     },
+     {
+      "feature": "E118",
+      "value": 7.0,
+      "contribution": 0.498,
+      "meaning": "Finished spill <*>",
+      "event_id": "E002518"
+     },
+     {
+      "feature": "n_unique",
+      "value": 25.0,
+      "contribution": 0.423,
+      "meaning": "n_unique",
+      "event_id": null
+     },
+     {
+      "feature": "n_bigrams",
+      "value": 28.0,
+      "contribution": 0.193,
+      "meaning": "n_bigrams",
       "event_id": null
      }
     ]
@@ -1165,7 +1184,7 @@
      "M3_deeplog": false
     },
     "detector_votes": 0,
-    "failure_probability": 0.1477,
+    "failure_probability": 0.0808,
     "risk_level": "Low",
     "failure_type": null,
     "early_warning_at": null,
@@ -1176,95 +1195,37 @@
      {
       "feature": "E118",
       "value": 7.0,
-      "contribution": 0.655,
+      "contribution": 0.702,
       "meaning": "Finished spill <*>",
       "event_id": "E002028"
      },
      {
       "feature": "seq_len",
       "value": 65.0,
-      "contribution": 0.34,
+      "contribution": 0.261,
       "meaning": "seq_len",
       "event_id": null
      },
      {
-      "feature": "E126",
-      "value": 1.0,
-      "contribution": 0.12,
-      "meaning": "MapTask metrics system stopped.",
-      "event_id": "E003217"
+      "feature": "E115",
+      "value": 7.0,
+      "contribution": 0.132,
+      "meaning": "bufstart = <*>; bufend = <*>; bufvoid = <*>",
+      "event_id": "E001724"
      },
      {
       "feature": "E125",
       "value": 1.0,
-      "contribution": 0.1,
+      "contribution": 0.125,
       "meaning": "Stopping MapTask metrics system...",
       "event_id": "E003216"
      },
      {
-      "feature": "E115",
-      "value": 7.0,
-      "contribution": 0.082,
-      "meaning": "bufstart = <*>; bufend = <*>; bufvoid = <*>",
-      "event_id": "E001724"
-     }
-    ]
-   },
-   {
-    "container_id": "container_1445182159119_0004_01_000017",
-    "node": "MININT-FNANLI5",
-    "sequence_length": 60,
-    "deeplog_unexpected": 0,
-    "deeplog_flagged": false,
-    "detector_flags": {
-     "M0_novelty": false,
-     "M1_pca": false,
-     "M2_iforest": false,
-     "M3_deeplog": false
-    },
-    "detector_votes": 0,
-    "failure_probability": 0.1441,
-    "risk_level": "Low",
-    "failure_type": null,
-    "early_warning_at": null,
-    "early_warning_probability": 0.0,
-    "unexpected": [],
-    "never_seen_in_normal": [],
-    "reasons": [
-     {
-      "feature": "E123",
-      "value": 0.0,
-      "contribution": 0.847,
-      "meaning": "Task:attempt_<*> is done. And is in the process of committing",
-      "event_id": null
-     },
-     {
-      "feature": "E124",
-      "value": 0.0,
-      "contribution": 0.703,
-      "meaning": "Task 'attempt_<*>' done.",
-      "event_id": null
-     },
-     {
-      "feature": "E118",
-      "value": 7.0,
-      "contribution": 0.589,
-      "meaning": "Finished spill <*>",
-      "event_id": "E002518"
-     },
-     {
-      "feature": "n_unique",
-      "value": 25.0,
-      "contribution": 0.36,
-      "meaning": "n_unique",
-      "event_id": null
-     },
-     {
-      "feature": "n_bigrams",
-      "value": 28.0,
-      "contribution": 0.228,
-      "meaning": "n_bigrams",
-      "event_id": null
+      "feature": "E126",
+      "value": 1.0,
+      "contribution": 0.111,
+      "meaning": "MapTask metrics system stopped.",
+      "event_id": "E003217"
      }
     ]
    },
@@ -1281,48 +1242,48 @@
      "M3_deeplog": false
     },
     "detector_votes": 0,
-    "failure_probability": 0.0925,
+    "failure_probability": 0.077,
     "risk_level": "Low",
     "failure_type": null,
     "early_warning_at": "2015-10-19T14:30:34.166",
-    "early_warning_probability": 0.9901,
+    "early_warning_probability": 0.989,
     "unexpected": [],
     "never_seen_in_normal": [],
     "reasons": [
      {
-      "feature": "E115",
-      "value": 5.0,
-      "contribution": 0.59,
-      "meaning": "bufstart = <*>; bufend = <*>; bufvoid = <*>",
-      "event_id": "E001709"
-     },
-     {
       "feature": "E117",
       "value": 5.0,
-      "contribution": 0.517,
+      "contribution": 0.657,
       "meaning": "(EQUATOR) <*> kvi <*>",
       "event_id": "E001514"
      },
      {
       "feature": "E119",
       "value": 4.0,
-      "contribution": 0.428,
+      "contribution": 0.522,
       "meaning": "(RESET) equator <*> kv <*> kvi <*>",
       "event_id": "E002005"
      },
      {
       "feature": "E118",
       "value": 5.0,
-      "contribution": 0.379,
+      "contribution": 0.386,
       "meaning": "Finished spill <*>",
       "event_id": "E002004"
      },
      {
       "feature": "E116",
       "value": 5.0,
-      "contribution": 0.179,
+      "contribution": 0.33,
       "meaning": "kvstart = <*>; kvend = <*>; length = <*>",
       "event_id": "E001710"
+     },
+     {
+      "feature": "E115",
+      "value": 5.0,
+      "contribution": 0.264,
+      "meaning": "bufstart = <*>; bufend = <*>; bufvoid = <*>",
+      "event_id": "E001709"
      }
     ]
    },
@@ -1339,7 +1300,7 @@
      "M3_deeplog": false
     },
     "detector_votes": 0,
-    "failure_probability": 0.0775,
+    "failure_probability": 0.0713,
     "risk_level": "Low",
     "failure_type": null,
     "early_warning_at": null,
@@ -1350,37 +1311,37 @@
      {
       "feature": "E124",
       "value": 0.0,
-      "contribution": 0.289,
+      "contribution": 0.32,
       "meaning": "Task 'attempt_<*>' done.",
       "event_id": null
      },
      {
       "feature": "E123",
       "value": 0.0,
-      "contribution": 0.258,
+      "contribution": 0.252,
       "meaning": "Task:attempt_<*> is done. And is in the process of committing",
-      "event_id": null
-     },
-     {
-      "feature": "n_bigrams",
-      "value": 16.0,
-      "contribution": 0.198,
-      "meaning": "n_bigrams",
       "event_id": null
      },
      {
       "feature": "E117",
       "value": 1.0,
-      "contribution": 0.132,
+      "contribution": 0.116,
       "meaning": "(EQUATOR) <*> kvi <*>",
       "event_id": "E001550"
      },
      {
       "feature": "E121",
       "value": 0.0,
-      "contribution": 0.118,
+      "contribution": 0.064,
       "meaning": "Merging <*> sorted segments",
       "event_id": null
+     },
+     {
+      "feature": "E132",
+      "value": 1.0,
+      "contribution": 0.054,
+      "meaning": "session.id is deprecated. Instead, use dfs.metrics.session-id",
+      "event_id": "E001535"
      }
     ]
    },
@@ -1397,7 +1358,7 @@
      "M3_deeplog": false
     },
     "detector_votes": 0,
-    "failure_probability": 0.0024,
+    "failure_probability": 0.002,
     "risk_level": "Low",
     "failure_type": null,
     "early_warning_at": null,
@@ -1408,36 +1369,36 @@
      {
       "feature": "E118",
       "value": 7.0,
-      "contribution": 0.468,
+      "contribution": 0.416,
       "meaning": "Finished spill <*>",
       "event_id": "E000931"
      },
      {
+      "feature": "E141",
+      "value": 1.0,
+      "contribution": 0.03,
+      "meaning": "Starting flush of map output",
+      "event_id": "E001387"
+     },
+     {
       "feature": "E311",
       "value": 0.0,
-      "contribution": 0.038,
+      "contribution": 0.029,
       "meaning": "Container killed on request. Exit code is <*>",
+      "event_id": null
+     },
+     {
+      "feature": "E214",
+      "value": 0.0,
+      "contribution": 0.024,
+      "meaning": "Ramping up <*>",
       "event_id": null
      },
      {
       "feature": "E312",
       "value": 0.0,
-      "contribution": 0.035,
+      "contribution": 0.022,
       "meaning": "Container exited with a non-zero exit code <*>",
-      "event_id": null
-     },
-     {
-      "feature": "E141",
-      "value": 1.0,
-      "contribution": 0.029,
-      "meaning": "Starting flush of map output",
-      "event_id": "E001387"
-     },
-     {
-      "feature": "E214",
-      "value": 0.0,
-      "contribution": 0.026,
-      "meaning": "Ramping up <*>",
       "event_id": null
      }
     ]
@@ -1455,7 +1416,7 @@
      "M3_deeplog": false
     },
     "detector_votes": 0,
-    "failure_probability": 0.0024,
+    "failure_probability": 0.002,
     "risk_level": "Low",
     "failure_type": null,
     "early_warning_at": null,
@@ -1466,36 +1427,36 @@
      {
       "feature": "E118",
       "value": 7.0,
-      "contribution": 0.468,
+      "contribution": 0.416,
       "meaning": "Finished spill <*>",
       "event_id": "E000942"
      },
      {
+      "feature": "E141",
+      "value": 1.0,
+      "contribution": 0.03,
+      "meaning": "Starting flush of map output",
+      "event_id": "E001455"
+     },
+     {
       "feature": "E311",
       "value": 0.0,
-      "contribution": 0.038,
+      "contribution": 0.029,
       "meaning": "Container killed on request. Exit code is <*>",
+      "event_id": null
+     },
+     {
+      "feature": "E214",
+      "value": 0.0,
+      "contribution": 0.024,
+      "meaning": "Ramping up <*>",
       "event_id": null
      },
      {
       "feature": "E312",
       "value": 0.0,
-      "contribution": 0.035,
+      "contribution": 0.022,
       "meaning": "Container exited with a non-zero exit code <*>",
-      "event_id": null
-     },
-     {
-      "feature": "E141",
-      "value": 1.0,
-      "contribution": 0.029,
-      "meaning": "Starting flush of map output",
-      "event_id": "E001455"
-     },
-     {
-      "feature": "E214",
-      "value": 0.0,
-      "contribution": 0.026,
-      "meaning": "Ramping up <*>",
       "event_id": null
      }
     ]
@@ -1513,7 +1474,7 @@
      "M3_deeplog": false
     },
     "detector_votes": 0,
-    "failure_probability": 0.0024,
+    "failure_probability": 0.002,
     "risk_level": "Low",
     "failure_type": null,
     "early_warning_at": null,
@@ -1524,36 +1485,36 @@
      {
       "feature": "E118",
       "value": 7.0,
-      "contribution": 0.468,
+      "contribution": 0.416,
       "meaning": "Finished spill <*>",
       "event_id": "E000922"
      },
      {
+      "feature": "E141",
+      "value": 1.0,
+      "contribution": 0.03,
+      "meaning": "Starting flush of map output",
+      "event_id": "E001503"
+     },
+     {
       "feature": "E311",
       "value": 0.0,
-      "contribution": 0.038,
+      "contribution": 0.029,
       "meaning": "Container killed on request. Exit code is <*>",
+      "event_id": null
+     },
+     {
+      "feature": "E214",
+      "value": 0.0,
+      "contribution": 0.024,
+      "meaning": "Ramping up <*>",
       "event_id": null
      },
      {
       "feature": "E312",
       "value": 0.0,
-      "contribution": 0.035,
+      "contribution": 0.022,
       "meaning": "Container exited with a non-zero exit code <*>",
-      "event_id": null
-     },
-     {
-      "feature": "E141",
-      "value": 1.0,
-      "contribution": 0.029,
-      "meaning": "Starting flush of map output",
-      "event_id": "E001503"
-     },
-     {
-      "feature": "E214",
-      "value": 0.0,
-      "contribution": 0.026,
-      "meaning": "Ramping up <*>",
       "event_id": null
      }
     ]
@@ -1571,7 +1532,7 @@
      "M3_deeplog": false
     },
     "detector_votes": 0,
-    "failure_probability": 0.0024,
+    "failure_probability": 0.002,
     "risk_level": "Low",
     "failure_type": null,
     "early_warning_at": null,
@@ -1582,36 +1543,36 @@
      {
       "feature": "E118",
       "value": 7.0,
-      "contribution": 0.468,
+      "contribution": 0.416,
       "meaning": "Finished spill <*>",
       "event_id": "E001125"
      },
      {
+      "feature": "E141",
+      "value": 1.0,
+      "contribution": 0.03,
+      "meaning": "Starting flush of map output",
+      "event_id": "E001713"
+     },
+     {
       "feature": "E311",
       "value": 0.0,
-      "contribution": 0.038,
+      "contribution": 0.029,
       "meaning": "Container killed on request. Exit code is <*>",
+      "event_id": null
+     },
+     {
+      "feature": "E214",
+      "value": 0.0,
+      "contribution": 0.024,
+      "meaning": "Ramping up <*>",
       "event_id": null
      },
      {
       "feature": "E312",
       "value": 0.0,
-      "contribution": 0.035,
+      "contribution": 0.022,
       "meaning": "Container exited with a non-zero exit code <*>",
-      "event_id": null
-     },
-     {
-      "feature": "E141",
-      "value": 1.0,
-      "contribution": 0.029,
-      "meaning": "Starting flush of map output",
-      "event_id": "E001713"
-     },
-     {
-      "feature": "E214",
-      "value": 0.0,
-      "contribution": 0.026,
-      "meaning": "Ramping up <*>",
       "event_id": null
      }
     ]
@@ -1629,7 +1590,7 @@
      "M3_deeplog": false
     },
     "detector_votes": 0,
-    "failure_probability": 0.0024,
+    "failure_probability": 0.002,
     "risk_level": "Low",
     "failure_type": null,
     "early_warning_at": null,
@@ -1640,36 +1601,36 @@
      {
       "feature": "E118",
       "value": 7.0,
-      "contribution": 0.468,
+      "contribution": 0.416,
       "meaning": "Finished spill <*>",
       "event_id": "E001269"
      },
      {
+      "feature": "E141",
+      "value": 1.0,
+      "contribution": 0.03,
+      "meaning": "Starting flush of map output",
+      "event_id": "E001794"
+     },
+     {
       "feature": "E311",
       "value": 0.0,
-      "contribution": 0.038,
+      "contribution": 0.029,
       "meaning": "Container killed on request. Exit code is <*>",
+      "event_id": null
+     },
+     {
+      "feature": "E214",
+      "value": 0.0,
+      "contribution": 0.024,
+      "meaning": "Ramping up <*>",
       "event_id": null
      },
      {
       "feature": "E312",
       "value": 0.0,
-      "contribution": 0.035,
+      "contribution": 0.022,
       "meaning": "Container exited with a non-zero exit code <*>",
-      "event_id": null
-     },
-     {
-      "feature": "E141",
-      "value": 1.0,
-      "contribution": 0.029,
-      "meaning": "Starting flush of map output",
-      "event_id": "E001794"
-     },
-     {
-      "feature": "E214",
-      "value": 0.0,
-      "contribution": 0.026,
-      "meaning": "Ramping up <*>",
       "event_id": null
      }
     ]
@@ -1687,7 +1648,7 @@
      "M3_deeplog": false
     },
     "detector_votes": 0,
-    "failure_probability": 0.0024,
+    "failure_probability": 0.002,
     "risk_level": "Low",
     "failure_type": null,
     "early_warning_at": null,
@@ -1698,36 +1659,36 @@
      {
       "feature": "E118",
       "value": 7.0,
-      "contribution": 0.468,
+      "contribution": 0.416,
       "meaning": "Finished spill <*>",
       "event_id": "E001292"
      },
      {
+      "feature": "E141",
+      "value": 1.0,
+      "contribution": 0.03,
+      "meaning": "Starting flush of map output",
+      "event_id": "E001820"
+     },
+     {
       "feature": "E311",
       "value": 0.0,
-      "contribution": 0.038,
+      "contribution": 0.029,
       "meaning": "Container killed on request. Exit code is <*>",
+      "event_id": null
+     },
+     {
+      "feature": "E214",
+      "value": 0.0,
+      "contribution": 0.024,
+      "meaning": "Ramping up <*>",
       "event_id": null
      },
      {
       "feature": "E312",
       "value": 0.0,
-      "contribution": 0.035,
+      "contribution": 0.022,
       "meaning": "Container exited with a non-zero exit code <*>",
-      "event_id": null
-     },
-     {
-      "feature": "E141",
-      "value": 1.0,
-      "contribution": 0.029,
-      "meaning": "Starting flush of map output",
-      "event_id": "E001820"
-     },
-     {
-      "feature": "E214",
-      "value": 0.0,
-      "contribution": 0.026,
-      "meaning": "Ramping up <*>",
       "event_id": null
      }
     ]
@@ -1745,7 +1706,7 @@
      "M3_deeplog": false
     },
     "detector_votes": 0,
-    "failure_probability": 0.0024,
+    "failure_probability": 0.002,
     "risk_level": "Low",
     "failure_type": null,
     "early_warning_at": null,
@@ -1756,36 +1717,36 @@
      {
       "feature": "E118",
       "value": 7.0,
-      "contribution": 0.468,
+      "contribution": 0.416,
       "meaning": "Finished spill <*>",
       "event_id": "E001678"
      },
      {
+      "feature": "E141",
+      "value": 1.0,
+      "contribution": 0.03,
+      "meaning": "Starting flush of map output",
+      "event_id": "E001991"
+     },
+     {
       "feature": "E311",
       "value": 0.0,
-      "contribution": 0.038,
+      "contribution": 0.029,
       "meaning": "Container killed on request. Exit code is <*>",
+      "event_id": null
+     },
+     {
+      "feature": "E214",
+      "value": 0.0,
+      "contribution": 0.024,
+      "meaning": "Ramping up <*>",
       "event_id": null
      },
      {
       "feature": "E312",
       "value": 0.0,
-      "contribution": 0.035,
+      "contribution": 0.022,
       "meaning": "Container exited with a non-zero exit code <*>",
-      "event_id": null
-     },
-     {
-      "feature": "E141",
-      "value": 1.0,
-      "contribution": 0.029,
-      "meaning": "Starting flush of map output",
-      "event_id": "E001991"
-     },
-     {
-      "feature": "E214",
-      "value": 0.0,
-      "contribution": 0.026,
-      "meaning": "Ramping up <*>",
       "event_id": null
      }
     ]
@@ -1803,7 +1764,7 @@
      "M3_deeplog": false
     },
     "detector_votes": 0,
-    "failure_probability": 0.0024,
+    "failure_probability": 0.002,
     "risk_level": "Low",
     "failure_type": null,
     "early_warning_at": null,
@@ -1814,36 +1775,36 @@
      {
       "feature": "E118",
       "value": 7.0,
-      "contribution": 0.468,
+      "contribution": 0.416,
       "meaning": "Finished spill <*>",
       "event_id": "E001765"
      },
      {
+      "feature": "E141",
+      "value": 1.0,
+      "contribution": 0.03,
+      "meaning": "Starting flush of map output",
+      "event_id": "E002152"
+     },
+     {
       "feature": "E311",
       "value": 0.0,
-      "contribution": 0.038,
+      "contribution": 0.029,
       "meaning": "Container killed on request. Exit code is <*>",
+      "event_id": null
+     },
+     {
+      "feature": "E214",
+      "value": 0.0,
+      "contribution": 0.024,
+      "meaning": "Ramping up <*>",
       "event_id": null
      },
      {
       "feature": "E312",
       "value": 0.0,
-      "contribution": 0.035,
+      "contribution": 0.022,
       "meaning": "Container exited with a non-zero exit code <*>",
-      "event_id": null
-     },
-     {
-      "feature": "E141",
-      "value": 1.0,
-      "contribution": 0.029,
-      "meaning": "Starting flush of map output",
-      "event_id": "E002152"
-     },
-     {
-      "feature": "E214",
-      "value": 0.0,
-      "contribution": 0.026,
-      "meaning": "Ramping up <*>",
       "event_id": null
      }
     ]
@@ -1974,103 +1935,120 @@
     "source": "other_error@MSRA-SA-39",
     "target": "disk_full@MSRA-SA-39",
     "relation": "same_container",
-    "weight": 0.786
+    "weight": 0.786,
+    "dependency": false
    },
    {
     "source": "other_error@MSRA-SA-39",
     "target": "task_failed@MSRA-SA-39",
     "relation": "same_container",
-    "weight": 0.786
+    "weight": 0.786,
+    "dependency": true
    },
    {
     "source": "other_error@MSRA-SA-39",
     "target": "other_warn@MSRA-SA-39",
     "relation": "same_container",
-    "weight": 0.783
+    "weight": 0.783,
+    "dependency": false
    },
    {
     "source": "other_error@MSRA-SA-39",
     "target": "node_lost@MSRA-SA-39",
     "relation": "same_container",
-    "weight": 0.673
+    "weight": 0.673,
+    "dependency": false
    },
    {
     "source": "other_error@MSRA-SA-39",
     "target": "connection_reset@MSRA-SA-39",
     "relation": "same_container",
-    "weight": 0.673
+    "weight": 0.673,
+    "dependency": false
    },
    {
     "source": "disk_full@MSRA-SA-39",
     "target": "task_failed@MSRA-SA-39",
     "relation": "same_container",
-    "weight": 1.0
+    "weight": 1.0,
+    "dependency": true
    },
    {
     "source": "disk_full@MSRA-SA-39",
     "target": "disk_full@04DN8IQ",
     "relation": "follows",
-    "weight": 0.399
+    "weight": 0.399,
+    "dependency": false
    },
    {
     "source": "disk_full@MSRA-SA-39",
     "target": "other_warn@MSRA-SA-39",
     "relation": "same_container",
-    "weight": 0.996
+    "weight": 0.996,
+    "dependency": false
    },
    {
     "source": "disk_full@MSRA-SA-39",
     "target": "node_lost@MSRA-SA-39",
     "relation": "same_container",
-    "weight": 0.824
+    "weight": 0.824,
+    "dependency": false
    },
    {
     "source": "disk_full@MSRA-SA-39",
     "target": "connection_reset@MSRA-SA-39",
     "relation": "same_container",
-    "weight": 0.824
+    "weight": 0.824,
+    "dependency": false
    },
    {
     "source": "task_failed@MSRA-SA-39",
     "target": "other_warn@MSRA-SA-39",
     "relation": "same_container",
-    "weight": 0.996
+    "weight": 0.996,
+    "dependency": true
    },
    {
     "source": "task_failed@MSRA-SA-39",
     "target": "node_lost@MSRA-SA-39",
     "relation": "same_container",
-    "weight": 0.824
+    "weight": 0.824,
+    "dependency": false
    },
    {
     "source": "task_failed@MSRA-SA-39",
     "target": "connection_reset@MSRA-SA-39",
     "relation": "same_container",
-    "weight": 0.824
+    "weight": 0.824,
+    "dependency": false
    },
    {
     "source": "disk_full@04DN8IQ",
     "target": "node_lost@MSRA-SA-39",
     "relation": "references_node",
-    "weight": 0.743
+    "weight": 0.743,
+    "dependency": false
    },
    {
     "source": "other_warn@MSRA-SA-39",
     "target": "node_lost@MSRA-SA-39",
     "relation": "same_container",
-    "weight": 0.827
+    "weight": 0.827,
+    "dependency": false
    },
    {
     "source": "other_warn@MSRA-SA-39",
     "target": "connection_reset@MSRA-SA-39",
     "relation": "same_container",
-    "weight": 0.827
+    "weight": 0.827,
+    "dependency": false
    },
    {
     "source": "node_lost@MSRA-SA-39",
     "target": "connection_reset@MSRA-SA-39",
     "relation": "same_container",
-    "weight": 1.0
+    "weight": 1.0,
+    "dependency": false
    }
   ],
   "root_cause_node": "disk_full@MSRA-SA-39"
@@ -2159,7 +2137,7 @@
    "target": "MSRA-SA-39",
    "failure_type": "disk_full",
    "risk_level": "High",
-   "risk_score": 0.991,
+   "risk_score": 0.984,
    "score_kind": "model",
    "ttf_seconds": null,
    "ttf_status": "no_upward_trend",
@@ -2172,104 +2150,24 @@
     "E001336",
     "E001337",
     "E000183",
-    "E000064"
+    "E000117"
+   ],
+   "warning_source": "model",
+   "warning_evidence": [
+    "E001069",
+    "E001070",
+    "E001071",
+    "E001072",
+    "E001073"
    ]
   },
   {
    "id": "P02",
-   "target_type": "service",
-   "target": "Application master",
-   "failure_type": "disk_full",
-   "risk_level": "High",
-   "risk_score": 0.991,
-   "score_kind": "model",
-   "ttf_seconds": null,
-   "ttf_status": "no_upward_trend",
-   "ttf_confidence": 0.0,
-   "first_warning_at": "2015-10-19T14:26:19.168",
-   "onset_at": "2015-10-19T14:26:43.544",
-   "lead_seconds": 24.4,
-   "evidence": [
-    "E001210",
-    "E001336",
-    "E001337",
-    "E000183",
-    "E000064"
-   ]
-  },
-  {
-   "id": "P03",
-   "target_type": "service",
-   "target": "IPC / network",
-   "failure_type": "disk_full",
-   "risk_level": "High",
-   "risk_score": 0.991,
-   "score_kind": "model",
-   "ttf_seconds": null,
-   "ttf_status": "no_upward_trend",
-   "ttf_confidence": 0.0,
-   "first_warning_at": "2015-10-19T14:26:19.168",
-   "onset_at": null,
-   "lead_seconds": null,
-   "evidence": [
-    "E001210",
-    "E001336",
-    "E001337",
-    "E000183",
-    "E000064"
-   ]
-  },
-  {
-   "id": "P04",
-   "target_type": "service",
-   "target": "Map/Reduce task",
-   "failure_type": "disk_full",
-   "risk_level": "High",
-   "risk_score": 0.991,
-   "score_kind": "model",
-   "ttf_seconds": null,
-   "ttf_status": "no_upward_trend",
-   "ttf_confidence": 0.0,
-   "first_warning_at": "2015-10-19T14:26:19.168",
-   "onset_at": "2015-10-19T14:26:43.544",
-   "lead_seconds": 24.4,
-   "evidence": [
-    "E001210",
-    "E001336",
-    "E001337",
-    "E000183",
-    "E000064"
-   ]
-  },
-  {
-   "id": "P05",
-   "target_type": "service",
-   "target": "Resource manager link",
-   "failure_type": "disk_full",
-   "risk_level": "High",
-   "risk_score": 0.991,
-   "score_kind": "model",
-   "ttf_seconds": null,
-   "ttf_status": "no_upward_trend",
-   "ttf_confidence": 0.0,
-   "first_warning_at": "2015-10-19T14:26:19.168",
-   "onset_at": null,
-   "lead_seconds": null,
-   "evidence": [
-    "E001210",
-    "E001336",
-    "E001337",
-    "E000183",
-    "E000064"
-   ]
-  },
-  {
-   "id": "P06",
    "target_type": "node",
    "target": "MININT-FNANLI5",
    "failure_type": "disk_full",
    "risk_level": "High",
-   "risk_score": 0.982,
+   "risk_score": 0.984,
    "score_kind": "model",
    "ttf_seconds": null,
    "ttf_status": "no_upward_trend",
@@ -2280,6 +2178,134 @@
    "evidence": [
     "E002289",
     "E002596"
+   ],
+   "warning_source": "model",
+   "warning_evidence": [
+    "E002774",
+    "E002775",
+    "E002778",
+    "E002780",
+    "E002785"
+   ]
+  },
+  {
+   "id": "P03",
+   "target_type": "service",
+   "target": "Application master",
+   "failure_type": "disk_full",
+   "risk_level": "High",
+   "risk_score": 0.984,
+   "score_kind": "model",
+   "ttf_seconds": null,
+   "ttf_status": "no_upward_trend",
+   "ttf_confidence": 0.0,
+   "first_warning_at": "2015-10-19T14:26:19.168",
+   "onset_at": "2015-10-19T14:26:43.544",
+   "lead_seconds": 24.4,
+   "evidence": [
+    "E001210",
+    "E001336",
+    "E001337",
+    "E000183",
+    "E000117"
+   ],
+   "warning_source": "model",
+   "warning_evidence": [
+    "E000964",
+    "E000965",
+    "E001070",
+    "E001071",
+    "E001072"
+   ]
+  },
+  {
+   "id": "P04",
+   "target_type": "service",
+   "target": "IPC / network",
+   "failure_type": "disk_full",
+   "risk_level": "High",
+   "risk_score": 0.984,
+   "score_kind": "model",
+   "ttf_seconds": null,
+   "ttf_status": "no_upward_trend",
+   "ttf_confidence": 0.0,
+   "first_warning_at": "2015-10-19T14:26:19.168",
+   "onset_at": null,
+   "lead_seconds": null,
+   "evidence": [
+    "E001210",
+    "E001336",
+    "E001337",
+    "E000183",
+    "E000117"
+   ],
+   "warning_source": "model",
+   "warning_evidence": [
+    "E000033",
+    "E000049",
+    "E000050",
+    "E000051",
+    "E000052"
+   ]
+  },
+  {
+   "id": "P05",
+   "target_type": "service",
+   "target": "Map/Reduce task",
+   "failure_type": "disk_full",
+   "risk_level": "High",
+   "risk_score": 0.984,
+   "score_kind": "model",
+   "ttf_seconds": null,
+   "ttf_status": "no_upward_trend",
+   "ttf_confidence": 0.0,
+   "first_warning_at": "2015-10-19T14:26:19.168",
+   "onset_at": "2015-10-19T14:26:43.544",
+   "lead_seconds": 24.4,
+   "evidence": [
+    "E001210",
+    "E001336",
+    "E001337",
+    "E000183",
+    "E000117"
+   ],
+   "warning_source": "model",
+   "warning_evidence": [
+    "E001056",
+    "E001059",
+    "E001060",
+    "E001061",
+    "E001062"
+   ]
+  },
+  {
+   "id": "P06",
+   "target_type": "service",
+   "target": "Resource manager link",
+   "failure_type": "disk_full",
+   "risk_level": "High",
+   "risk_score": 0.984,
+   "score_kind": "model",
+   "ttf_seconds": null,
+   "ttf_status": "no_upward_trend",
+   "ttf_confidence": 0.0,
+   "first_warning_at": "2015-10-19T14:26:19.168",
+   "onset_at": null,
+   "lead_seconds": null,
+   "evidence": [
+    "E001210",
+    "E001336",
+    "E001337",
+    "E000183",
+    "E000117"
+   ],
+   "warning_source": "model",
+   "warning_evidence": [
+    "E001065",
+    "E001066",
+    "E001067",
+    "E001068",
+    "E001073"
    ]
   },
   {
@@ -2297,6 +2323,10 @@
    "onset_at": "2015-10-19T14:26:43.649",
    "lead_seconds": 0.0,
    "evidence": [
+    "E001357"
+   ],
+   "warning_source": "model",
+   "warning_evidence": [
     "E001357"
    ]
   }
@@ -2352,69 +2382,69 @@
   }
  ],
  "advisor_summary": {
-  "text": "High risk of disk full on node MSRA-SA-39. Trained models: DeepLog flagged 1 of 17 containers and the job model says disk full (failure probability 1.00). Earliest well-connected serious event: disk full on MSRA-SA-39 at 2015-10-19T14:26:43.544. Signature mix points to disk full. Order and shared containers/nodes suggest, but do not prove, causation. Suspect node is MSRA-SA-39, because it logged the most 'disk full' errors. Supporting lines: E001336, E001337, E001357.",
+  "text": "High risk of disk full on node MSRA-SA-39. First warning at 14:26:19, 24 s before the first failure line: the early-warning model raised an alarm. The failure type is diagnosed from the complete log. Trained models: DeepLog flagged 1 of 17 containers and the job model says disk full (failure probability 1.00). Earliest well-connected serious event: disk full on MSRA-SA-39 at 2015-10-19T14:26:43.544. Signature mix points to disk full. Order and shared containers/nodes suggest, but do not prove, causation. Suspect node is MSRA-SA-39, because it logged the most 'disk full' errors. Supporting lines: E001336, E001337, E001357.",
   "provider_used": "template",
   "fallback_used": true
  },
  "evidence_events": {
-  "E000001": {
-   "event_id": "E000001",
-   "timestamp": "2015-10-19T14:21:37.362",
+  "E000033": {
+   "event_id": "E000033",
+   "timestamp": "2015-10-19T14:21:41.112",
    "level": "INFO",
-   "component": "org.apache.hadoop.mapreduce.v2.app.MRAppMaster",
+   "component": "org.apache.hadoop.ipc.Server",
    "node": "MSRA-SA-39",
    "container_id": "container_1445182159119_0004_01_000001",
-   "raw_line": "2015-10-19 14:21:37,362 INFO [main] org.apache.hadoop.mapreduce.v2.app.MRAppMaster: Created MRAppMaster for application appattempt_1445182159119_0004_000001",
+   "raw_line": "2015-10-19 14:21:41,112 INFO [IPC Server listener on 39663] org.apache.hadoop.ipc.Server: IPC Server listener on 39663: starting",
    "stack_trace": ""
   },
-  "E000002": {
-   "event_id": "E000002",
-   "timestamp": "2015-10-19T14:21:37.877",
+  "E000049": {
+   "event_id": "E000049",
+   "timestamp": "2015-10-19T14:21:42.614",
    "level": "INFO",
-   "component": "org.apache.hadoop.mapreduce.v2.app.MRAppMaster",
+   "component": "org.apache.hadoop.ipc.CallQueueManager",
    "node": "MSRA-SA-39",
    "container_id": "container_1445182159119_0004_01_000001",
-   "raw_line": "2015-10-19 14:21:37,877 INFO [main] org.apache.hadoop.mapreduce.v2.app.MRAppMaster: Executing with tokens:",
+   "raw_line": "2015-10-19 14:21:42,614 INFO [main] org.apache.hadoop.ipc.CallQueueManager: Using callQueue class java.util.concurrent.LinkedBlockingQueue",
    "stack_trace": ""
   },
-  "E000064": {
-   "event_id": "E000064",
-   "timestamp": "2015-10-19T14:21:43.052",
+  "E000050": {
+   "event_id": "E000050",
+   "timestamp": "2015-10-19T14:21:42.614",
    "level": "INFO",
-   "component": "org.apache.hadoop.yarn.util.RackResolver",
+   "component": "org.apache.hadoop.ipc.Server",
    "node": "MSRA-SA-39",
    "container_id": "container_1445182159119_0004_01_000001",
-   "raw_line": "2015-10-19 14:21:43,052 INFO [AsyncDispatcher event handler] org.apache.hadoop.yarn.util.RackResolver: Resolved MSRA-SA-41.fareast.corp.microsoft.com to /default-rack",
+   "raw_line": "2015-10-19 14:21:42,614 INFO [Socket Reader #1 for port 39673] org.apache.hadoop.ipc.Server: Starting Socket Reader #1 for port 39673",
    "stack_trace": ""
   },
-  "E000115": {
-   "event_id": "E000115",
-   "timestamp": "2015-10-19T14:21:45.974",
+  "E000051": {
+   "event_id": "E000051",
+   "timestamp": "2015-10-19T14:21:42.630",
+   "level": "INFO",
+   "component": "org.apache.hadoop.ipc.Server",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:21:42,630 INFO [IPC Server Responder] org.apache.hadoop.ipc.Server: IPC Server Responder: starting",
+   "stack_trace": ""
+  },
+  "E000052": {
+   "event_id": "E000052",
+   "timestamp": "2015-10-19T14:21:42.630",
+   "level": "INFO",
+   "component": "org.apache.hadoop.ipc.Server",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:21:42,630 INFO [IPC Server listener on 39673] org.apache.hadoop.ipc.Server: IPC Server listener on 39673: starting",
+   "stack_trace": ""
+  },
+  "E000117": {
+   "event_id": "E000117",
+   "timestamp": "2015-10-19T14:21:46.990",
    "level": "INFO",
    "component": "org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator",
    "node": "MSRA-SA-39",
    "container_id": "container_1445182159119_0004_01_000001",
-   "raw_line": "2015-10-19 14:21:45,974 INFO [RMCommunicator Allocator] org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator: Recalculating schedule, headroom=<memory:7168, vCores:-20>",
-   "stack_trace": ""
-  },
-  "E000133": {
-   "event_id": "E000133",
-   "timestamp": "2015-10-19T14:21:47.990",
-   "level": "INFO",
-   "component": "org.apache.hadoop.mapreduce.v2.app.rm.RMContainerRequestor",
-   "node": "MSRA-SA-39",
-   "container_id": "container_1445182159119_0004_01_000001",
-   "raw_line": "2015-10-19 14:21:47,990 INFO [RMCommunicator Allocator] org.apache.hadoop.mapreduce.v2.app.rm.RMContainerRequestor: getResources() for application_1445182159119_0004: ask=4 release= 0 newContainers=0 finishedContainers=0 resourcelimit=<memory:2048, vCores:-25> knownNMs=4",
-   "stack_trace": ""
-  },
-  "E000134": {
-   "event_id": "E000134",
-   "timestamp": "2015-10-19T14:21:47.990",
-   "level": "INFO",
-   "component": "org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator",
-   "node": "MSRA-SA-39",
-   "container_id": "container_1445182159119_0004_01_000001",
-   "raw_line": "2015-10-19 14:21:47,990 INFO [RMCommunicator Allocator] org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator: Recalculating schedule, headroom=<memory:2048, vCores:-25>",
+   "raw_line": "2015-10-19 14:21:46,990 INFO [RMCommunicator Allocator] org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator: Got allocated containers 1",
    "stack_trace": ""
   },
   "E000183": {
@@ -2467,6 +2497,176 @@
    "raw_line": "2015-10-19 14:26:06,134 INFO [SpillThread] org.apache.hadoop.mapred.MapTask: Finished spill 0",
    "stack_trace": ""
   },
+  "E000964": {
+   "event_id": "E000964",
+   "timestamp": "2015-10-19T14:26:07.183",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapreduce.v2.app.speculate.DefaultSpeculator",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:07,183 INFO [AsyncDispatcher event handler] org.apache.hadoop.mapreduce.v2.app.speculate.DefaultSpeculator: ATTEMPT_START task_1445182159119_0004_m_000005",
+   "stack_trace": ""
+  },
+  "E000965": {
+   "event_id": "E000965",
+   "timestamp": "2015-10-19T14:26:07.183",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapreduce.v2.app.job.impl.TaskImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:07,183 INFO [AsyncDispatcher event handler] org.apache.hadoop.mapreduce.v2.app.job.impl.TaskImpl: task_1445182159119_0004_m_000005 Task Transitioned from SCHEDULED to RUNNING",
+   "stack_trace": ""
+  },
+  "E001056": {
+   "event_id": "E001056",
+   "timestamp": "2015-10-19T14:26:17.449",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapred.TaskAttemptListenerImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:17,449 INFO [IPC Server handler 0 on 39673] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Progress of TaskAttempt attempt_1445182159119_0004_m_000003_0 is : 0.3473985",
+   "stack_trace": ""
+  },
+  "E001059": {
+   "event_id": "E001059",
+   "timestamp": "2015-10-19T14:26:18.887",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapred.TaskAttemptListenerImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:18,887 INFO [IPC Server handler 8 on 39673] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Progress of TaskAttempt attempt_1445182159119_0004_m_000004_0 is : 0.044288877",
+   "stack_trace": ""
+  },
+  "E001060": {
+   "event_id": "E001060",
+   "timestamp": "2015-10-19T14:26:18.996",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapred.TaskAttemptListenerImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:18,996 INFO [IPC Server handler 25 on 39673] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Progress of TaskAttempt attempt_1445182159119_0004_m_000001_0 is : 0.34743196",
+   "stack_trace": ""
+  },
+  "E001061": {
+   "event_id": "E001061",
+   "timestamp": "2015-10-19T14:26:19.028",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapred.TaskAttemptListenerImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:19,028 INFO [IPC Server handler 19 on 39673] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Progress of TaskAttempt attempt_1445182159119_0004_m_000000_0 is : 0.7117239",
+   "stack_trace": ""
+  },
+  "E001062": {
+   "event_id": "E001062",
+   "timestamp": "2015-10-19T14:26:19.106",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapred.TaskAttemptListenerImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:19,106 INFO [IPC Server handler 20 on 39673] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Progress of TaskAttempt attempt_1445182159119_0004_m_000005_0 is : 0.13104132",
+   "stack_trace": ""
+  },
+  "E001065": {
+   "event_id": "E001065",
+   "timestamp": "2015-10-19T14:26:19.168",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:19,168 INFO [RMCommunicator Allocator] org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator: Assigned container container_1445182159119_0004_01_000008 to attempt_1445182159119_0004_m_000006_0",
+   "stack_trace": ""
+  },
+  "E001066": {
+   "event_id": "E001066",
+   "timestamp": "2015-10-19T14:26:19.168",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:19,168 INFO [RMCommunicator Allocator] org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator: Recalculating schedule, headroom=<memory:0, vCores:-27>",
+   "stack_trace": ""
+  },
+  "E001067": {
+   "event_id": "E001067",
+   "timestamp": "2015-10-19T14:26:19.168",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:19,168 INFO [RMCommunicator Allocator] org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator: Reduce slow start threshold not met. completedMapsForReduceSlowstart 1",
+   "stack_trace": ""
+  },
+  "E001068": {
+   "event_id": "E001068",
+   "timestamp": "2015-10-19T14:26:19.168",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:19,168 INFO [RMCommunicator Allocator] org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator: After Scheduling: PendingReds:1 ScheduledMaps:3 ScheduledReds:0 AssignedMaps:7 AssignedReds:0 CompletedMaps:0 CompletedReds:0 ContAlloc:7 ContRel:0 HostLocal:4 RackLocal:3",
+   "stack_trace": ""
+  },
+  "E001069": {
+   "event_id": "E001069",
+   "timestamp": "2015-10-19T14:26:19.168",
+   "level": "INFO",
+   "component": "org.apache.hadoop.yarn.util.RackResolver",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:19,168 INFO [AsyncDispatcher event handler] org.apache.hadoop.yarn.util.RackResolver: Resolved MININT-FNANLI5.fareast.corp.microsoft.com to /default-rack",
+   "stack_trace": ""
+  },
+  "E001070": {
+   "event_id": "E001070",
+   "timestamp": "2015-10-19T14:26:19.168",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:19,168 INFO [AsyncDispatcher event handler] org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl: attempt_1445182159119_0004_m_000006_0 TaskAttempt Transitioned from UNASSIGNED to ASSIGNED",
+   "stack_trace": ""
+  },
+  "E001071": {
+   "event_id": "E001071",
+   "timestamp": "2015-10-19T14:26:19.168",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapreduce.v2.app.launcher.ContainerLauncherImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:19,168 INFO [ContainerLauncher #6] org.apache.hadoop.mapreduce.v2.app.launcher.ContainerLauncherImpl: Processing the event EventType: CONTAINER_REMOTE_LAUNCH for container container_1445182159119_0004_01_000008 taskAttempt attempt_1445182159119_0004_m_000006_0",
+   "stack_trace": ""
+  },
+  "E001072": {
+   "event_id": "E001072",
+   "timestamp": "2015-10-19T14:26:19.168",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapreduce.v2.app.launcher.ContainerLauncherImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:19,168 INFO [ContainerLauncher #6] org.apache.hadoop.mapreduce.v2.app.launcher.ContainerLauncherImpl: Launching attempt_1445182159119_0004_m_000006_0",
+   "stack_trace": ""
+  },
+  "E001073": {
+   "event_id": "E001073",
+   "timestamp": "2015-10-19T14:26:19.168",
+   "level": "INFO",
+   "component": "org.apache.hadoop.yarn.client.api.impl.ContainerManagementProtocolProxy",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:19,168 INFO [ContainerLauncher #6] org.apache.hadoop.yarn.client.api.impl.ContainerManagementProtocolProxy: Opening proxy : MININT-FNANLI5.fareast.corp.microsoft.com:59190",
+   "stack_trace": ""
+  },
+  "E001117": {
+   "event_id": "E001117",
+   "timestamp": "2015-10-19T14:26:23.168",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:23,168 INFO [RMCommunicator Allocator] org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator: Recalculating schedule, headroom=<memory:1024, vCores:-26>",
+   "stack_trace": ""
+  },
   "E001125": {
    "event_id": "E001125",
    "timestamp": "2015-10-19T14:26:24.154",
@@ -2487,24 +2687,14 @@
    "raw_line": "2015-10-19 14:26:26,168 INFO [RMCommunicator Allocator] org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator: Cannot assign container Container: [ContainerId: container_1445182159119_0004_01_000012, NodeId: 04DN8IQ.fareast.corp.microsoft.com:64260, NodeHttpAddress: 04DN8IQ.fareast.corp.microsoft.com:8042, Resource: <memory:1024, vCores:1>, Priority: 20, Token: Token { kind: ContainerToken, service: 10.86.164.138:64260 }, ] for a map as either  container memory less than required <memory:1024, vCores:1> or no pending map tasks - maps.isEmpty=true",
    "stack_trace": ""
   },
-  "E001188": {
-   "event_id": "E001188",
-   "timestamp": "2015-10-19T14:26:26.168",
+  "E001203": {
+   "event_id": "E001203",
+   "timestamp": "2015-10-19T14:26:26.465",
    "level": "INFO",
-   "component": "org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator",
+   "component": "org.apache.hadoop.mapred.TaskAttemptListenerImpl",
    "node": "MSRA-SA-39",
    "container_id": "container_1445182159119_0004_01_000001",
-   "raw_line": "2015-10-19 14:26:26,168 INFO [RMCommunicator Allocator] org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator: Recalculating schedule, headroom=<memory:0, vCores:-27>",
-   "stack_trace": ""
-  },
-  "E001204": {
-   "event_id": "E001204",
-   "timestamp": "2015-10-19T14:26:26.762",
-   "level": "INFO",
-   "component": "SecurityLogger.org.apache.hadoop.ipc.Server",
-   "node": "MSRA-SA-39",
-   "container_id": "container_1445182159119_0004_01_000001",
-   "raw_line": "2015-10-19 14:26:26,762 INFO [Socket Reader #1 for port 39673] SecurityLogger.org.apache.hadoop.ipc.Server: Auth successful for job_1445182159119_0004 (auth:SIMPLE)",
+   "raw_line": "2015-10-19 14:26:26,465 INFO [IPC Server handler 0 on 39673] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Progress of TaskAttempt attempt_1445182159119_0004_m_000003_0 is : 0.36612973",
    "stack_trace": ""
   },
   "E001210": {
@@ -2535,6 +2725,16 @@
    "node": "MSRA-SA-41",
    "container_id": "container_1445182159119_0004_01_000010",
    "raw_line": "2015-10-19 14:26:37,951 INFO [SpillThread] org.apache.hadoop.mapred.MapTask: Finished spill 0",
+   "stack_trace": ""
+  },
+  "E001318": {
+   "event_id": "E001318",
+   "timestamp": "2015-10-19T14:26:40.841",
+   "level": "INFO",
+   "component": "SecurityLogger.org.apache.hadoop.ipc.Server",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:40,841 INFO [Socket Reader #1 for port 39673] SecurityLogger.org.apache.hadoop.ipc.Server: Auth successful for job_1445182159119_0004 (auth:SIMPLE)",
    "stack_trace": ""
   },
   "E001326": {
@@ -2797,6 +2997,16 @@
    "raw_line": "2015-10-19 14:26:51,639 INFO [main] org.apache.hadoop.mapred.MapTask: (EQUATOR) 0 kvi 26214396(104857584)",
    "stack_trace": ""
   },
+  "E001535": {
+   "event_id": "E001535",
+   "timestamp": "2015-10-19T14:26:52.149",
+   "level": "INFO",
+   "component": "org.apache.hadoop.conf.Configuration.deprecation",
+   "node": "04DN8IQ",
+   "container_id": "container_1445182159119_0004_01_000014",
+   "raw_line": "2015-10-19 14:26:52,149 INFO [main] org.apache.hadoop.conf.Configuration.deprecation: session.id is deprecated. Instead, use dfs.metrics.session-id",
+   "stack_trace": ""
+  },
   "E001550": {
    "event_id": "E001550",
    "timestamp": "2015-10-19T14:26:53.415",
@@ -2887,6 +3097,26 @@
    "raw_line": "2015-10-19 14:27:07,429 INFO [main] org.apache.hadoop.mapred.MapTask: Starting flush of map output",
    "stack_trace": ""
   },
+  "E001714": {
+   "event_id": "E001714",
+   "timestamp": "2015-10-19T14:27:07.509",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapred.TaskAttemptListenerImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:27:07,509 INFO [IPC Server handler 13 on 39673] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Progress of TaskAttempt attempt_1445182159119_0004_m_000005_0 is : 0.6647188",
+   "stack_trace": ""
+  },
+  "E001715": {
+   "event_id": "E001715",
+   "timestamp": "2015-10-19T14:27:07.572",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapred.TaskAttemptListenerImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:27:07,572 INFO [IPC Server handler 18 on 39673] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Progress of TaskAttempt attempt_1445182159119_0004_m_000005_0 is : 0.6647188",
+   "stack_trace": ""
+  },
   "E001724": {
    "event_id": "E001724",
    "timestamp": "2015-10-19T14:27:09.108",
@@ -2925,6 +3155,36 @@
    "node": "MSRA-SA-41",
    "container_id": "container_1445182159119_0004_01_000010",
    "raw_line": "2015-10-19 14:27:22,889 INFO [main] org.apache.hadoop.mapred.MapTask: Starting flush of map output",
+   "stack_trace": ""
+  },
+  "E001915": {
+   "event_id": "E001915",
+   "timestamp": "2015-10-19T14:27:32.339",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapreduce.v2.app.rm.RMContainerRequestor",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:27:32,339 INFO [RMCommunicator Allocator] org.apache.hadoop.mapreduce.v2.app.rm.RMContainerRequestor: getResources() for application_1445182159119_0004: ask=4 release= 0 newContainers=1 finishedContainers=0 resourcelimit=<memory:1024, vCores:-19> knownNMs=3",
+   "stack_trace": ""
+  },
+  "E001916": {
+   "event_id": "E001916",
+   "timestamp": "2015-10-19T14:27:32.339",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:27:32,339 INFO [RMCommunicator Allocator] org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator: Got allocated containers 1",
+   "stack_trace": ""
+  },
+  "E001932": {
+   "event_id": "E001932",
+   "timestamp": "2015-10-19T14:27:32.543",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapreduce.v2.app.launcher.ContainerLauncherImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:27:32,543 INFO [ContainerLauncher #7] org.apache.hadoop.mapreduce.v2.app.launcher.ContainerLauncherImpl: Shuffle port returned by ContainerManager for attempt_1445182159119_0004_m_000006_1 : 13562",
    "stack_trace": ""
   },
   "E001978": {
@@ -3027,6 +3287,56 @@
    "raw_line": "2015-10-19 14:29:29,085 INFO [main] org.apache.hadoop.mapred.MapTask: (RESET) equator 44660327 kv 11165076(44660304) kvi 8543648(34174592)",
    "stack_trace": ""
   },
+  "E002774": {
+   "event_id": "E002774",
+   "timestamp": "2015-10-19T14:30:31.197",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapred.MapTask",
+   "node": "MININT-FNANLI5",
+   "container_id": "container_1445182159119_0004_01_000017",
+   "raw_line": "2015-10-19 14:30:31,197 INFO [SpillThread] org.apache.hadoop.mapred.MapTask: Finished spill 2",
+   "stack_trace": ""
+  },
+  "E002775": {
+   "event_id": "E002775",
+   "timestamp": "2015-10-19T14:30:31.197",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapred.MapTask",
+   "node": "MININT-FNANLI5",
+   "container_id": "container_1445182159119_0004_01_000017",
+   "raw_line": "2015-10-19 14:30:31,197 INFO [main] org.apache.hadoop.mapred.MapTask: (RESET) equator 29128260 kv 7282060(29128240) kvi 4660632(18642528)",
+   "stack_trace": ""
+  },
+  "E002778": {
+   "event_id": "E002778",
+   "timestamp": "2015-10-19T14:30:32.838",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapred.MapTask",
+   "node": "MININT-FNANLI5",
+   "container_id": "container_1445182159119_0004_01_000011",
+   "raw_line": "2015-10-19 14:30:32,838 INFO [main] org.apache.hadoop.mapred.MapTask: Finished spill 4",
+   "stack_trace": ""
+  },
+  "E002780": {
+   "event_id": "E002780",
+   "timestamp": "2015-10-19T14:30:32.932",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapred.Merger",
+   "node": "MININT-FNANLI5",
+   "container_id": "container_1445182159119_0004_01_000011",
+   "raw_line": "2015-10-19 14:30:32,932 INFO [main] org.apache.hadoop.mapred.Merger: Merging 5 sorted segments",
+   "stack_trace": ""
+  },
+  "E002785": {
+   "event_id": "E002785",
+   "timestamp": "2015-10-19T14:30:34.166",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapred.Merger",
+   "node": "MININT-FNANLI5",
+   "container_id": "container_1445182159119_0004_01_000011",
+   "raw_line": "2015-10-19 14:30:34,166 INFO [main] org.apache.hadoop.mapred.Merger: Down to the last merge-pass, with 5 segments left of total size: 180080717 bytes",
+   "stack_trace": ""
+  },
   "E003049": {
    "event_id": "E003049",
    "timestamp": "2015-10-19T14:32:02.534",
@@ -3046,26 +3356,6 @@
    "container_id": "container_1445182159119_0004_01_000001",
    "raw_line": "2015-10-19 14:32:08,147 INFO [Socket Reader #1 for port 39673] org.apache.hadoop.ipc.Server: Socket Reader #1 for port 39673: readAndProcess from client 10.86.169.121 threw exception [java.io.IOException: An existing connection was forcibly closed by the remote host]",
    "stack_trace": "java.io.IOException: An existing connection was forcibly closed by the remote host\n\tat sun.nio.ch.SocketDispatcher.read0(Native Method)\n\tat sun.nio.ch.SocketDispatcher.read(SocketDispatcher.java:43)\n\tat sun.nio.ch.IOUtil.readIntoNativeBuffer(IOUtil.java:223)\n\tat sun.nio.ch.IOUtil.read(IOUtil.java:197)\n\tat sun.nio.ch.SocketChannelImpl.read(SocketChannelImpl.java:380)\n\tat org.apache.hadoop.ipc.Server.channelRead(Server.java:2593)\n\tat org.apache.hadoop.ipc.Server.access$2800(Server.java:135)\n\tat org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:1471)\n\tat org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:762)\n\tat org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:636)\n\tat org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:607)"
-  },
-  "E003080": {
-   "event_id": "E003080",
-   "timestamp": "2015-10-19T14:32:11.061",
-   "level": "INFO",
-   "component": "org.apache.hadoop.mapred.TaskAttemptListenerImpl",
-   "node": "MSRA-SA-39",
-   "container_id": "container_1445182159119_0004_01_000001",
-   "raw_line": "2015-10-19 14:32:11,061 INFO [IPC Server handler 5 on 39673] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Progress of TaskAttempt attempt_1445182159119_0004_m_000006_1 is : 0.667",
-   "stack_trace": ""
-  },
-  "E003085": {
-   "event_id": "E003085",
-   "timestamp": "2015-10-19T14:32:12.937",
-   "level": "INFO",
-   "component": "org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator",
-   "node": "MSRA-SA-39",
-   "container_id": "container_1445182159119_0004_01_000001",
-   "raw_line": "2015-10-19 14:32:12,937 INFO [RMCommunicator Allocator] org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator: Received completed container container_1445182159119_0004_01_000019",
-   "stack_trace": ""
   },
   "E003216": {
    "event_id": "E003216",
@@ -3106,56 +3396,6 @@
    "container_id": "container_1445182159119_0004_01_000001",
    "raw_line": "2015-10-19 14:33:14,260 INFO [Socket Reader #1 for port 39673] org.apache.hadoop.ipc.Server: Socket Reader #1 for port 39673: readAndProcess from client 10.86.169.121 threw exception [java.io.IOException: An existing connection was forcibly closed by the remote host]",
    "stack_trace": "java.io.IOException: An existing connection was forcibly closed by the remote host\n\tat sun.nio.ch.SocketDispatcher.read0(Native Method)\n\tat sun.nio.ch.SocketDispatcher.read(SocketDispatcher.java:43)\n\tat sun.nio.ch.IOUtil.readIntoNativeBuffer(IOUtil.java:223)\n\tat sun.nio.ch.IOUtil.read(IOUtil.java:197)\n\tat sun.nio.ch.SocketChannelImpl.read(SocketChannelImpl.java:380)\n\tat org.apache.hadoop.ipc.Server.channelRead(Server.java:2593)\n\tat org.apache.hadoop.ipc.Server.access$2800(Server.java:135)\n\tat org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:1471)\n\tat org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:762)\n\tat org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:636)\n\tat org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:607)"
-  },
-  "E003503": {
-   "event_id": "E003503",
-   "timestamp": "2015-10-19T14:41:09.029",
-   "level": "INFO",
-   "component": "org.apache.hadoop.mapred.TaskAttemptListenerImpl",
-   "node": "MSRA-SA-39",
-   "container_id": "container_1445182159119_0004_01_000001",
-   "raw_line": "2015-10-19 14:41:09,029 INFO [IPC Server handler 28 on 39673] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Progress of TaskAttempt attempt_1445182159119_0004_r_000000_0 is : 0.99335104",
-   "stack_trace": ""
-  },
-  "E003504": {
-   "event_id": "E003504",
-   "timestamp": "2015-10-19T14:41:12.044",
-   "level": "INFO",
-   "component": "org.apache.hadoop.mapred.TaskAttemptListenerImpl",
-   "node": "MSRA-SA-39",
-   "container_id": "container_1445182159119_0004_01_000001",
-   "raw_line": "2015-10-19 14:41:12,044 INFO [IPC Server handler 28 on 39673] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Progress of TaskAttempt attempt_1445182159119_0004_r_000000_0 is : 0.9949346",
-   "stack_trace": ""
-  },
-  "E003542": {
-   "event_id": "E003542",
-   "timestamp": "2015-10-19T14:41:35.281",
-   "level": "INFO",
-   "component": "org.apache.hadoop.mapreduce.jobhistory.JobHistoryEventHandler",
-   "node": "MSRA-SA-39",
-   "container_id": "container_1445182159119_0004_01_000001",
-   "raw_line": "2015-10-19 14:41:35,281 INFO [Thread-137] org.apache.hadoop.mapreduce.jobhistory.JobHistoryEventHandler: In stop, writing event TASK_FINISHED",
-   "stack_trace": ""
-  },
-  "E003543": {
-   "event_id": "E003543",
-   "timestamp": "2015-10-19T14:41:35.313",
-   "level": "INFO",
-   "component": "org.apache.hadoop.mapreduce.jobhistory.JobHistoryEventHandler",
-   "node": "MSRA-SA-39",
-   "container_id": "container_1445182159119_0004_01_000001",
-   "raw_line": "2015-10-19 14:41:35,313 INFO [Thread-137] org.apache.hadoop.mapreduce.jobhistory.JobHistoryEventHandler: In stop, writing event JOB_FINISHED",
-   "stack_trace": ""
-  },
-  "E003545": {
-   "event_id": "E003545",
-   "timestamp": "2015-10-19T14:41:36.047",
-   "level": "INFO",
-   "component": "org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator",
-   "node": "MSRA-SA-39",
-   "container_id": "container_1445182159119_0004_01_000001",
-   "raw_line": "2015-10-19 14:41:36,047 INFO [RMCommunicator Allocator] org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator: Before Scheduling: PendingReds:0 ScheduledMaps:0 ScheduledReds:0 AssignedMaps:0 AssignedReds:1 CompletedMaps:10 CompletedReds:1 ContAlloc:18 ContRel:2 HostLocal:6 RackLocal:6",
-   "stack_trace": ""
   }
  },
  "errors": [
