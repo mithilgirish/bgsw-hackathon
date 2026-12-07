@@ -1,0 +1,9 @@
+{
+  "h": 10,
+  "g": 5,
+  "epochs": 25,
+  "n_events": 349,
+  "emb": 32,
+  "hidden": 64,
+  "layers": 2
+}

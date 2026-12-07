@@ -1,0 +1,285 @@
+{
+  "name": "LogPulse model suite (Hadoop / Loghub)",
+  "dataset": "ait-aecid/anomaly-detection-log-datasets \u00b7 hadoop_loghub \u2014 55 jobs (11 normal; 44 with injected disk_full / machine_down / network_disconnection), 978 containers, 349 event templates",
+  "evaluation": "5-fold cross-validation grouped by job (no job in train and test at once)",
+  "models": {
+    "M0_novelty": "unseen events/bigrams vs normal runs",
+    "M1_pca": "PCA reconstruction error",
+    "M2_iforest": "Isolation Forest",
+    "M3_deeplog": "LSTM next-event prediction (h=10, top-5)",
+    "M4_lgbm_failure": "LightGBM container failure probability (clean-label training)",
+    "M5_lgbm_early_warning": "LightGBM trained on 25/50/75/100% prefixes",
+    "M6_lgbm_failure_type": "LightGBM container failure type",
+    "M8_job_detector": "LightGBM on summed job events + job structure",
+    "M6_job_failure_type": "logistic regression on summed events + share of containers per event"
+  },
+  "metrics": {
+    "anomaly_detectors": [
+      {
+        "model": "M0_novelty",
+        "level": "container (all)",
+        "precision": 0.8842,
+        "recall": 0.1036,
+        "f1": 0.1854,
+        "roc_auc": 0.5381,
+        "pr_auc": 0.8469
+      },
+      {
+        "model": "M0_novelty",
+        "level": "container (distinguishable)",
+        "precision": 0.8842,
+        "recall": 0.4221,
+        "f1": 0.5714,
+        "roc_auc": 0.7845,
+        "pr_auc": 0.7956
+      },
+      {
+        "model": "M0_novelty",
+        "level": "job",
+        "precision": 0.9,
+        "recall": 0.4091,
+        "f1": 0.5625,
+        "roc_auc": 0.7376,
+        "pr_auc": 0.9141
+      },
+      {
+        "model": "M1_pca",
+        "level": "container (all)",
+        "precision": 0.8657,
+        "recall": 0.0715,
+        "f1": 0.1321,
+        "roc_auc": 0.561,
+        "pr_auc": 0.856
+      },
+      {
+        "model": "M1_pca",
+        "level": "container (distinguishable)",
+        "precision": 0.8657,
+        "recall": 0.2915,
+        "f1": 0.4361,
+        "roc_auc": 0.8645,
+        "pr_auc": 0.8534
+      },
+      {
+        "model": "M1_pca",
+        "level": "job",
+        "precision": 0.8667,
+        "recall": 0.2955,
+        "f1": 0.4407,
+        "roc_auc": 0.7273,
+        "pr_auc": 0.8929
+      },
+      {
+        "model": "M2_iforest",
+        "level": "container (all)",
+        "precision": 0.8228,
+        "recall": 0.0801,
+        "f1": 0.1461,
+        "roc_auc": 0.5054,
+        "pr_auc": 0.8386
+      },
+      {
+        "model": "M2_iforest",
+        "level": "container (distinguishable)",
+        "precision": 0.8205,
+        "recall": 0.3216,
+        "f1": 0.4621,
+        "roc_auc": 0.8518,
+        "pr_auc": 0.8436
+      },
+      {
+        "model": "M2_iforest",
+        "level": "job",
+        "precision": 0.9048,
+        "recall": 0.4318,
+        "f1": 0.5846,
+        "roc_auc": 0.7583,
+        "pr_auc": 0.9227
+      },
+      {
+        "model": "M3_deeplog",
+        "level": "container (all)",
+        "precision": 0.8947,
+        "recall": 0.1258,
+        "f1": 0.2205,
+        "roc_auc": 0.5412,
+        "pr_auc": 0.8474
+      },
+      {
+        "model": "M3_deeplog",
+        "level": "container (distinguishable)",
+        "precision": 0.8947,
+        "recall": 0.5126,
+        "f1": 0.6518,
+        "roc_auc": 0.8027,
+        "pr_auc": 0.808
+      },
+      {
+        "model": "M3_deeplog",
+        "level": "job",
+        "precision": 0.9,
+        "recall": 0.4091,
+        "f1": 0.5625,
+        "roc_auc": 0.7397,
+        "pr_auc": 0.8956
+      }
+    ],
+    "failure_prediction": [
+      {
+        "model": "M4 A_all",
+        "level": "container (all)",
+        "precision": 0.8429,
+        "recall": 0.5623,
+        "f1": 0.6746,
+        "roc_auc": 0.5392,
+        "pr_auc": 0.8482
+      },
+      {
+        "model": "M4 A_all",
+        "level": "container (distinguishable)",
+        "precision": 0.6705,
+        "recall": 0.8693,
+        "f1": 0.7571,
+        "roc_auc": 0.7648,
+        "pr_auc": 0.8012
+      },
+      {
+        "model": "M4 A_all",
+        "level": "job",
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.8889,
+        "roc_auc": 0.7221,
+        "pr_auc": 0.9159
+      },
+      {
+        "model": "M4 B_clean",
+        "level": "container (all)",
+        "precision": 0.8507,
+        "recall": 0.2811,
+        "f1": 0.4226,
+        "roc_auc": 0.5677,
+        "pr_auc": 0.8675
+      },
+      {
+        "model": "M4 B_clean",
+        "level": "container (distinguishable)",
+        "precision": 0.819,
+        "recall": 0.9095,
+        "f1": 0.8619,
+        "roc_auc": 0.9137,
+        "pr_auc": 0.9072
+      },
+      {
+        "model": "M4 B_clean",
+        "level": "job",
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.8889,
+        "roc_auc": 0.7231,
+        "pr_auc": 0.9178
+      },
+      {
+        "model": "M4 B_clean @Medium thr",
+        "level": "container (all)",
+        "precision": 0.8576,
+        "recall": 0.312,
+        "f1": 0.4575,
+        "roc_auc": 0.5677,
+        "pr_auc": 0.8675
+      },
+      {
+        "model": "M4 B_clean @Medium thr",
+        "level": "container (distinguishable)",
+        "precision": 0.8213,
+        "recall": 0.9698,
+        "f1": 0.8894,
+        "roc_auc": 0.9137,
+        "pr_auc": 0.9072
+      },
+      {
+        "model": "M4 B_clean @Medium thr",
+        "level": "job",
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.8889,
+        "roc_auc": 0.7231,
+        "pr_auc": 0.9178
+      }
+    ],
+    "early_warning": [
+      {
+        "log_seen": "10%",
+        "roc_auc_distinguishable": 0.8002,
+        "caught_at_High (faulty, distinguishable)": 0.1106,
+        "false_alarms_at_High (normal)": 0.0359
+      },
+      {
+        "log_seen": "25%",
+        "roc_auc_distinguishable": 0.8353,
+        "caught_at_High (faulty, distinguishable)": 0.2211,
+        "false_alarms_at_High (normal)": 0.024
+      },
+      {
+        "log_seen": "50%",
+        "roc_auc_distinguishable": 0.8048,
+        "caught_at_High (faulty, distinguishable)": 0.397,
+        "false_alarms_at_High (normal)": 0.0479
+      },
+      {
+        "log_seen": "75%",
+        "roc_auc_distinguishable": 0.8776,
+        "caught_at_High (faulty, distinguishable)": 0.5176,
+        "false_alarms_at_High (normal)": 0.0479
+      },
+      {
+        "log_seen": "100%",
+        "roc_auc_distinguishable": 0.9164,
+        "caught_at_High (faulty, distinguishable)": 0.5477,
+        "false_alarms_at_High (normal)": 0.0539
+      }
+    ],
+    "failure_type_container": {
+      "container_macro_f1": 0.43550677049129066,
+      "container_accuracy": 0.49748743718592964,
+      "job_accuracy": 0.6136363636363636,
+      "n_jobs": 44
+    },
+    "job_level": {
+      "job_detector_main_split": {
+        "precision": 0.9166666666666666,
+        "recall": 0.75,
+        "f1": 0.825,
+        "roc_auc": 0.7706611570247934,
+        "pr_auc": 0.9141478792832108
+      },
+      "job_threshold": 0.98,
+      "job_detector_roc_auc_mean": 0.8077221074380165,
+      "job_detector_roc_auc_std": 0.028396006968818683,
+      "job_type_accuracy_main_split": 0.8181818181818182,
+      "job_type_accuracy_mean": 0.8551136363636365,
+      "job_type_accuracy_std": 0.03422592312062989,
+      "job_type_macro_f1_mean": 0.8344890634515182,
+      "majority_baseline": 0.6363636363636364,
+      "n_jobs": 55,
+      "n_normal_jobs": 11
+    }
+  },
+  "risk_thresholds": {
+    "medium": 0.27135476218044347,
+    "high": 0.9528115878137362
+  },
+  "limitations": [
+    "75% of containers in faulty jobs are identical to normal ones (job-level labels) \u2014 container-level metrics on all containers are capped by this label noise.",
+    "Only 11 normal jobs: job-level detection metrics have high variance.",
+    "No timestamps/metrics in this dataset version \u2014 early warning is measured on log prefixes, not wall-clock.",
+    "Trained on one Hadoop cluster's templates; new event templates require re-parsing and retraining."
+  ],
+  "versions": {
+    "python": "3.13.18",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "torch": "2.15.0+cu132",
+    "pandas": "3.0.5"
+  }
+}

@@ -1,0 +1,731 @@
+{
+  "$defs": {
+    "ClassifierSection": {
+      "additionalProperties": false,
+      "description": "Agent 2. All metric fields are null while status is \"not_available\".",
+      "properties": {
+        "status": {
+          "enum": [
+            "ok",
+            "not_available"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Note"
+        },
+        "labels": {
+          "items": {
+            "enum": [
+              "normal",
+              "disk_full",
+              "machine_down",
+              "network_disconnection"
+            ],
+            "type": "string"
+          },
+          "title": "Labels",
+          "type": "array"
+        },
+        "confusion_matrix": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Confusion Matrix"
+        },
+        "accuracy": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Accuracy"
+        },
+        "macro_precision": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Macro Precision"
+        },
+        "macro_recall": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Macro Recall"
+        },
+        "macro_f1": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Macro F1"
+        },
+        "pr_auc": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Pr Auc"
+        },
+        "samples": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Samples"
+        }
+      },
+      "required": [
+        "status",
+        "note",
+        "labels",
+        "confusion_matrix",
+        "accuracy",
+        "macro_precision",
+        "macro_recall",
+        "macro_f1",
+        "pr_auc",
+        "samples"
+      ],
+      "title": "ClassifierSection",
+      "type": "object"
+    },
+    "DatasetSection": {
+      "additionalProperties": false,
+      "properties": {
+        "runs": {
+          "title": "Runs",
+          "type": "integer"
+        },
+        "normal_runs": {
+          "title": "Normal Runs",
+          "type": "integer"
+        },
+        "abnormal_runs": {
+          "title": "Abnormal Runs",
+          "type": "integer"
+        },
+        "containers": {
+          "title": "Containers",
+          "type": "integer"
+        },
+        "log_lines": {
+          "title": "Log Lines",
+          "type": "integer"
+        },
+        "train_containers": {
+          "title": "Train Containers",
+          "type": "integer"
+        },
+        "test_normal_containers": {
+          "title": "Test Normal Containers",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "runs",
+        "normal_runs",
+        "abnormal_runs",
+        "containers",
+        "log_lines",
+        "train_containers",
+        "test_normal_containers"
+      ],
+      "title": "DatasetSection",
+      "type": "object"
+    },
+    "EarlyWarningSection": {
+      "additionalProperties": false,
+      "description": "Agent 4.",
+      "properties": {
+        "source": {
+          "enum": [
+            "trained_model",
+            "baseline_threshold"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "model_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Model File"
+        },
+        "in_sample": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "In Sample"
+        },
+        "alarm_threshold": {
+          "title": "Alarm Threshold",
+          "type": "number"
+        },
+        "horizon_windows": {
+          "title": "Horizon Windows",
+          "type": "integer"
+        },
+        "lead_time_minutes": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Spread"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lead_time_lines": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Spread"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "runs_with_onset": {
+          "title": "Runs With Onset",
+          "type": "integer"
+        },
+        "early": {
+          "title": "Early",
+          "type": "integer"
+        },
+        "late": {
+          "title": "Late",
+          "type": "integer"
+        },
+        "missed": {
+          "title": "Missed",
+          "type": "integer"
+        },
+        "fpr_normal_containers": {
+          "$ref": "#/$defs/Rate"
+        },
+        "fpr_normal_runs": {
+          "$ref": "#/$defs/Rate"
+        },
+        "detection_rate_abnormal_runs": {
+          "$ref": "#/$defs/Rate"
+        },
+        "window_pr_auc": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Window Pr Auc"
+        },
+        "window_positive_rate": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Window Positive Rate"
+        },
+        "by_scenario": {
+          "items": {
+            "$ref": "#/$defs/ScenarioSummary"
+          },
+          "title": "By Scenario",
+          "type": "array"
+        },
+        "runs": {
+          "items": {
+            "$ref": "#/$defs/RunResult"
+          },
+          "title": "Runs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "source",
+        "model_file",
+        "in_sample",
+        "alarm_threshold",
+        "horizon_windows",
+        "lead_time_minutes",
+        "lead_time_lines",
+        "runs_with_onset",
+        "early",
+        "late",
+        "missed",
+        "fpr_normal_containers",
+        "fpr_normal_runs",
+        "detection_rate_abnormal_runs",
+        "window_pr_auc",
+        "window_positive_rate",
+        "by_scenario",
+        "runs"
+      ],
+      "title": "EarlyWarningSection",
+      "type": "object"
+    },
+    "Rate": {
+      "additionalProperties": false,
+      "properties": {
+        "flagged": {
+          "title": "Flagged",
+          "type": "integer"
+        },
+        "total": {
+          "title": "Total",
+          "type": "integer"
+        },
+        "rate": {
+          "title": "Rate",
+          "type": "number"
+        }
+      },
+      "required": [
+        "flagged",
+        "total",
+        "rate"
+      ],
+      "title": "Rate",
+      "type": "object"
+    },
+    "RunResult": {
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "scenario": {
+          "enum": [
+            "normal",
+            "disk_full",
+            "machine_down",
+            "network_disconnection"
+          ],
+          "title": "Scenario",
+          "type": "string"
+        },
+        "onset_seconds": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Onset Seconds"
+        },
+        "first_alarm_seconds": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "First Alarm Seconds"
+        },
+        "lead_seconds": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Lead Seconds"
+        },
+        "lead_lines": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Lead Lines"
+        },
+        "outcome": {
+          "enum": [
+            "early",
+            "late",
+            "missed",
+            "alarm_without_onset",
+            "quiet",
+            "false_alarm"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id",
+        "scenario",
+        "onset_seconds",
+        "first_alarm_seconds",
+        "lead_seconds",
+        "lead_lines",
+        "outcome"
+      ],
+      "title": "RunResult",
+      "type": "object"
+    },
+    "RuntimeSection": {
+      "additionalProperties": false,
+      "description": "Filled by the backend (Block 2); Block 1 always writes not_available.",
+      "properties": {
+        "status": {
+          "enum": [
+            "ok",
+            "not_available"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "sequential_ms": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sequential Ms"
+        },
+        "parallel_ms": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Parallel Ms"
+        },
+        "speedup_x": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Speedup X"
+        }
+      },
+      "required": [
+        "status",
+        "sequential_ms",
+        "parallel_ms",
+        "speedup_x"
+      ],
+      "title": "RuntimeSection",
+      "type": "object"
+    },
+    "ScenarioSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "scenario": {
+          "enum": [
+            "disk_full",
+            "machine_down",
+            "network_disconnection"
+          ],
+          "title": "Scenario",
+          "type": "string"
+        },
+        "runs": {
+          "title": "Runs",
+          "type": "integer"
+        },
+        "runs_with_onset": {
+          "title": "Runs With Onset",
+          "type": "integer"
+        },
+        "alarmed": {
+          "title": "Alarmed",
+          "type": "integer"
+        },
+        "early": {
+          "title": "Early",
+          "type": "integer"
+        },
+        "median_lead_minutes": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Median Lead Minutes"
+        },
+        "median_lead_lines": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Median Lead Lines"
+        }
+      },
+      "required": [
+        "scenario",
+        "runs",
+        "runs_with_onset",
+        "alarmed",
+        "early",
+        "median_lead_minutes",
+        "median_lead_lines"
+      ],
+      "title": "ScenarioSummary",
+      "type": "object"
+    },
+    "Spread": {
+      "additionalProperties": false,
+      "properties": {
+        "median": {
+          "title": "Median",
+          "type": "number"
+        },
+        "p25": {
+          "title": "P25",
+          "type": "number"
+        },
+        "p75": {
+          "title": "P75",
+          "type": "number"
+        },
+        "min": {
+          "title": "Min",
+          "type": "number"
+        },
+        "max": {
+          "title": "Max",
+          "type": "number"
+        }
+      },
+      "required": [
+        "median",
+        "p25",
+        "p75",
+        "min",
+        "max"
+      ],
+      "title": "Spread",
+      "type": "object"
+    },
+    "TTFSection": {
+      "additionalProperties": false,
+      "properties": {
+        "threshold": {
+          "title": "Threshold",
+          "type": "number"
+        },
+        "signal": {
+          "title": "Signal",
+          "type": "string"
+        },
+        "forecasts_before_onset": {
+          "title": "Forecasts Before Onset",
+          "type": "integer"
+        },
+        "windows_before_onset": {
+          "title": "Windows Before Onset",
+          "type": "integer"
+        },
+        "coverage": {
+          "title": "Coverage",
+          "type": "number"
+        },
+        "runs_with_forecast": {
+          "title": "Runs With Forecast",
+          "type": "integer"
+        },
+        "median_abs_error_seconds": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Median Abs Error Seconds"
+        },
+        "median_actual_seconds": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Median Actual Seconds"
+        },
+        "baseline_median_abs_error_seconds": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Baseline Median Abs Error Seconds"
+        },
+        "false_forecast_windows_normal": {
+          "$ref": "#/$defs/Rate"
+        }
+      },
+      "required": [
+        "threshold",
+        "signal",
+        "forecasts_before_onset",
+        "windows_before_onset",
+        "coverage",
+        "runs_with_forecast",
+        "median_abs_error_seconds",
+        "median_actual_seconds",
+        "baseline_median_abs_error_seconds",
+        "false_forecast_windows_normal"
+      ],
+      "title": "TTFSection",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "generated_at": {
+      "title": "Generated At",
+      "type": "string"
+    },
+    "is_mock": {
+      "title": "Is Mock",
+      "type": "boolean"
+    },
+    "window_seconds": {
+      "title": "Window Seconds",
+      "type": "integer"
+    },
+    "onset_definition": {
+      "title": "Onset Definition",
+      "type": "string"
+    },
+    "dataset": {
+      "$ref": "#/$defs/DatasetSection"
+    },
+    "classifier": {
+      "$ref": "#/$defs/ClassifierSection"
+    },
+    "early_warning": {
+      "$ref": "#/$defs/EarlyWarningSection"
+    },
+    "ttf": {
+      "$ref": "#/$defs/TTFSection"
+    },
+    "runtime": {
+      "$ref": "#/$defs/RuntimeSection"
+    },
+    "caveats": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Caveats",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "generated_at",
+    "is_mock",
+    "window_seconds",
+    "onset_definition",
+    "dataset",
+    "classifier",
+    "early_warning",
+    "ttf",
+    "runtime",
+    "caveats"
+  ],
+  "title": "EvaluationReport",
+  "type": "object"
+}

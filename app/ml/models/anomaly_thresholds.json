@@ -1,0 +1,10 @@
+{
+  "thresholds": {
+    "M0_novelty": 9.0,
+    "M1_pca": 135.44360198681878,
+    "M2_iforest": 0.6413307435047638,
+    "M3_deeplog": 15.0
+  },
+  "threshold_quantile": 0.95,
+  "job_min_flags": 2
+}
