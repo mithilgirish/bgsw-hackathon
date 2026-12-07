@@ -39,3 +39,11 @@ default models (`app/ml/models_holdout`), so run-wide results are not an estimat
 - **Alternative Rejected:** letting the LLM choose actions or numbers.
 - **Failure Mode:** claims in prose other than line ids are not verified (no Verifier agent yet).
 - **Measured:** not measured against a live provider.
+
+## Frontend to backend
+- **Choice:** the browser calls `/api` on the frontend server, which proxies to the backend. Progress streams over SSE
+  with `Cache-Control: no-transform`; the proxy timeout is 180 s.
+- **Alternative Rejected:** calling the backend directly, which needs CORS, a public API port and an address baked
+  into the browser bundle. Falling back to sample data when the backend is down, which would look like live results.
+- **Failure Mode:** the backend address is fixed when the frontend is built. With the backend down the page says so.
+- **Measured:** agent progress arrives as each agent finishes; a 35 s LLM reply passes (the default limit is 30 s).

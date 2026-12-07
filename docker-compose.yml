@@ -1,10 +1,19 @@
-# Data first:  docker compose run --rm backend python -m scripts.setup_data
-# Then:        docker compose up --build      -> http://localhost:3000
+# docker compose up --build      -> http://localhost:3000
+# The first start downloads the data (needs internet), then everything runs offline.
 services:
+  setup:   # one-off: dataset and evaluation report, skipped when already there
+    build: .
+    command: sh -c "python -m scripts.setup_data && (test -f data/artifacts/evaluation_report.json || python -m app.ml.evaluate_all)"
+    volumes:
+      - data:/srv/logpulse/data   # a named volume, so the non-root user can write to it
+
   backend:
     build: .
+    depends_on:
+      setup:
+        condition: service_completed_successfully
     ports:
-      - "127.0.0.1:8000:8000"   # local only: the API has no authentication
+      - "127.0.0.1:8000:8000"   # API docs at /docs; local only, the API has no authentication
     env_file:
       - path: .env
         required: false
@@ -13,7 +22,8 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
-      - data:/srv/logpulse/data   # a named volume, so the non-root user can write to it
+      - data:/srv/logpulse/data
+    restart: unless-stopped
 
   frontend:
     build: ./frontend
@@ -22,6 +32,7 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   data:

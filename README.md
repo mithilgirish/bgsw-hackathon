@@ -3,33 +3,39 @@
 Multi-agent analysis of Hadoop logs with LangGraph: anomalies, early warnings, an evidence graph, predictions and an
 Advisor that cites log lines. Design: [`plan.md`](plan.md) · decisions and measurements: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-## Run with Docker
+## Run it
+
+Needs Python 3.12 via [uv](https://docs.astral.sh/uv/) and Node 22. From the repository root:
 
 ```bash
-docker compose run --rm backend python -m scripts.setup_data   # once: downloads the data into a Docker volume
-docker compose run --rm backend python -m app.ml.evaluate_all  # once: report for the /evaluation page
-docker compose up --build                                      # http://localhost:3000
+./scripts/start.sh        # installs, downloads the data once, builds, and serves http://localhost:3000
 ```
 
-The build downloads PyTorch and needs a few GB of free memory. The images have not been built and tested yet.
+The first start needs internet. Ctrl+C stops both servers. Other ports: `PORT=3100 API_PORT=8100 ./scripts/start.sh`.
 
-## Run locally
-
-Needs Python 3.12, [uv](https://docs.astral.sh/uv/) and Node 22.
+### With Docker
 
 ```bash
-uv sync --extra cursor                  # --extra cursor only if you use the Cursor SDK
-uv run python -m scripts.setup_data     # once
-uv run python -m app.ml.evaluate_all    # once
+docker compose up --build   # http://localhost:3000
+```
+
+The build downloads PyTorch and needs a few GB of free memory. **The images have not been built and tested yet.**
+
+### While developing (two terminals)
+
+```bash
+uv sync --extra cursor && uv run python -m scripts.setup_data && uv run python -m app.ml.evaluate_all   # once
 uv run uvicorn app.main:app --port 8000
 
-cd frontend && npm ci
-echo "NEXT_PUBLIC_API_URL=http://localhost:8000" > .env.local   # leave out to see bundled sample data
-npm run dev
+cd frontend && npm ci && npm run dev
 ```
 
-LLM settings are optional; see [`.env.example`](.env.example). Without them the Advisor answers from templates.
-`LLM_MODE=local_only` keeps log lines on the machine.
+The browser talks only to the frontend, which forwards `/api` to the backend
+([other setups, including sample data](frontend/lib/logpulse/README.md)). Both listen on `127.0.0.1` only,
+because there is no authentication.
+
+LLM settings are optional; see [`.env.example`](.env.example). Without a working one the Advisor answers from
+templates, and the dashboard says why. `LLM_MODE=local_only` keeps log lines on the machine.
 
 ## Agents
 
