@@ -1,0 +1,1494 @@
+{
+  "run_id": "0c99757c0b2b461988bd44d052588ca9",
+  "scenario_id": "machine_down",
+  "application_id": "application_1445062781478_0013",
+  "execution_mode": "parallel",
+  "created_at": "2026-12-07T10:07:35.476+00:00",
+  "summary": {
+    "health": "degraded",
+    "total_events": 3840,
+    "error_count": 3,
+    "warn_count": 8,
+    "anomaly_count": 2,
+    "containers": 27,
+    "nodes": [
+      "04DN8IQ",
+      "MININT-75DGDAM1",
+      "MININT-FNANLI5",
+      "MSRA-SA-39",
+      "MSRA-SA-41"
+    ],
+    "services": [
+      "Application master",
+      "Hadoop common",
+      "IPC / network",
+      "Map/Reduce task",
+      "Resource manager link",
+      "Shuffle",
+      "YARN"
+    ],
+    "time_start": "2015-10-17T15:37:58.425",
+    "time_end": "2015-10-17T15:58:04.500",
+    "highest_risk_service": "IPC / network",
+    "highest_risk_node": "04DN8IQ",
+    "predicted_failure_type": "unclassified"
+  },
+  "timings": {
+    "agents": [
+      {
+        "agent": "ingestion",
+        "duration_ms": 165.3,
+        "status": "completed"
+      },
+      {
+        "agent": "anomaly",
+        "duration_ms": 283.8,
+        "status": "completed"
+      },
+      {
+        "agent": "correlation",
+        "duration_ms": 330.8,
+        "status": "completed"
+      },
+      {
+        "agent": "metrics",
+        "duration_ms": 208.1,
+        "status": "completed"
+      },
+      {
+        "agent": "prediction",
+        "duration_ms": 178.2,
+        "status": "completed"
+      },
+      {
+        "agent": "advisor",
+        "duration_ms": 10.4,
+        "status": "completed"
+      }
+    ],
+    "wall_ms": 694.3,
+    "sequential_ms": null,
+    "parallel_ms": 683.9,
+    "speedup_x": null
+  },
+  "metrics_series": {
+    "window_seconds": 30,
+    "points": [
+      {
+        "timestamp": "2015-10-17T15:37:30.000",
+        "total": 4,
+        "info": 4,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:38:00.000",
+        "total": 530,
+        "info": 527,
+        "warn": 0,
+        "error": 3,
+        "fatal": 0,
+        "anomalous": true
+      },
+      {
+        "timestamp": "2015-10-17T15:38:30.000",
+        "total": 131,
+        "info": 131,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:39:00.000",
+        "total": 157,
+        "info": 157,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:39:30.000",
+        "total": 138,
+        "info": 138,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:40:00.000",
+        "total": 155,
+        "info": 155,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:40:30.000",
+        "total": 96,
+        "info": 96,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:41:00.000",
+        "total": 19,
+        "info": 19,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:41:30.000",
+        "total": 21,
+        "info": 21,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:42:00.000",
+        "total": 27,
+        "info": 26,
+        "warn": 1,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:42:30.000",
+        "total": 22,
+        "info": 22,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:43:00.000",
+        "total": 18,
+        "info": 18,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:43:30.000",
+        "total": 24,
+        "info": 24,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:44:00.000",
+        "total": 13,
+        "info": 12,
+        "warn": 1,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:44:30.000",
+        "total": 14,
+        "info": 14,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:45:00.000",
+        "total": 10,
+        "info": 10,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:45:30.000",
+        "total": 14,
+        "info": 14,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:46:00.000",
+        "total": 10,
+        "info": 10,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:46:30.000",
+        "total": 14,
+        "info": 14,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:47:00.000",
+        "total": 10,
+        "info": 10,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:47:30.000",
+        "total": 14,
+        "info": 14,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:48:00.000",
+        "total": 10,
+        "info": 10,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:48:30.000",
+        "total": 14,
+        "info": 14,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:49:00.000",
+        "total": 10,
+        "info": 10,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:49:30.000",
+        "total": 14,
+        "info": 14,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:50:00.000",
+        "total": 10,
+        "info": 10,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:50:30.000",
+        "total": 14,
+        "info": 14,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:51:00.000",
+        "total": 10,
+        "info": 10,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:51:30.000",
+        "total": 14,
+        "info": 14,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:52:00.000",
+        "total": 10,
+        "info": 10,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:52:30.000",
+        "total": 14,
+        "info": 14,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:53:00.000",
+        "total": 70,
+        "info": 68,
+        "warn": 2,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:53:30.000",
+        "total": 521,
+        "info": 521,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:54:00.000",
+        "total": 209,
+        "info": 209,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:54:30.000",
+        "total": 340,
+        "info": 340,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:55:00.000",
+        "total": 358,
+        "info": 358,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:55:30.000",
+        "total": 318,
+        "info": 318,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:56:00.000",
+        "total": 255,
+        "info": 252,
+        "warn": 3,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": true
+      },
+      {
+        "timestamp": "2015-10-17T15:56:30.000",
+        "total": 103,
+        "info": 102,
+        "warn": 1,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:57:00.000",
+        "total": 46,
+        "info": 46,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:57:30.000",
+        "total": 10,
+        "info": 10,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-17T15:58:00.000",
+        "total": 49,
+        "info": 49,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      }
+    ],
+    "top_components": [
+      {
+        "name": "FileOutputCommitter",
+        "count": 5,
+        "problems": 4
+      },
+      {
+        "name": "RMContainerAllocator",
+        "count": 146,
+        "problems": 3
+      },
+      {
+        "name": "Task",
+        "count": 62,
+        "problems": 2
+      },
+      {
+        "name": "MRAppMaster",
+        "count": 24,
+        "problems": 2
+      },
+      {
+        "name": "TaskAttemptListenerImpl",
+        "count": 1261,
+        "problems": 0
+      },
+      {
+        "name": "MapTask",
+        "count": 1046,
+        "problems": 0
+      },
+      {
+        "name": "Client",
+        "count": 265,
+        "problems": 0
+      },
+      {
+        "name": "TaskAttemptImpl",
+        "count": 160,
+        "problems": 0
+      },
+      {
+        "name": "ContainerLauncherImpl",
+        "count": 107,
+        "problems": 0
+      },
+      {
+        "name": "YarnChild",
+        "count": 100,
+        "problems": 0
+      }
+    ],
+    "node_health": [
+      {
+        "name": "MININT-75DGDAM1",
+        "events": 1704,
+        "warns": 7,
+        "errors": 0,
+        "risk_level": "Medium"
+      },
+      {
+        "name": "04DN8IQ",
+        "events": 812,
+        "warns": 0,
+        "errors": 3,
+        "risk_level": "Low"
+      },
+      {
+        "name": "MININT-FNANLI5",
+        "events": 175,
+        "warns": 1,
+        "errors": 0,
+        "risk_level": "Low"
+      },
+      {
+        "name": "MSRA-SA-39",
+        "events": 978,
+        "warns": 0,
+        "errors": 0,
+        "risk_level": "Low"
+      },
+      {
+        "name": "MSRA-SA-41",
+        "events": 171,
+        "warns": 0,
+        "errors": 0,
+        "risk_level": "Low"
+      }
+    ],
+    "service_health": [
+      {
+        "name": "Map/Reduce task",
+        "events": 2527,
+        "warns": 6,
+        "errors": 0,
+        "risk_level": "Medium"
+      },
+      {
+        "name": "Resource manager link",
+        "events": 215,
+        "warns": 0,
+        "errors": 3,
+        "risk_level": "Low"
+      },
+      {
+        "name": "Application master",
+        "events": 441,
+        "warns": 2,
+        "errors": 0,
+        "risk_level": "Low"
+      },
+      {
+        "name": "Hadoop common",
+        "events": 175,
+        "warns": 0,
+        "errors": 0,
+        "risk_level": "Low"
+      },
+      {
+        "name": "IPC / network",
+        "events": 288,
+        "warns": 0,
+        "errors": 0,
+        "risk_level": "Low"
+      },
+      {
+        "name": "Shuffle",
+        "events": 64,
+        "warns": 0,
+        "errors": 0,
+        "risk_level": "Low"
+      },
+      {
+        "name": "YARN",
+        "events": 130,
+        "warns": 0,
+        "errors": 0,
+        "risk_level": "Low"
+      }
+    ]
+  },
+  "anomalies": [
+    {
+      "id": "A001",
+      "window_start": "2015-10-17T15:37:58.425",
+      "window_end": "2015-10-17T15:38:28.425",
+      "container_id": "container_1445062781478_0013_01_000001",
+      "node": "04DN8IQ",
+      "kind": "problem_burst",
+      "is_anomaly": true,
+      "severity": "Medium",
+      "score": 0.53,
+      "detectors": [
+        "error_rate_threshold"
+      ],
+      "evidence": [
+        "E000312",
+        "E000314",
+        "E000343"
+      ]
+    },
+    {
+      "id": "A002",
+      "window_start": "2015-10-17T15:55:58.425",
+      "window_end": "2015-10-17T15:56:28.425",
+      "container_id": "container_1445062781478_0013_02_000001",
+      "node": "MININT-75DGDAM1",
+      "kind": "problem_burst",
+      "is_anomaly": true,
+      "severity": "Medium",
+      "score": 0.53,
+      "detectors": [
+        "error_rate_threshold"
+      ],
+      "evidence": [
+        "E003478",
+        "E003480",
+        "E003504",
+        "E003506",
+        "E003590"
+      ]
+    }
+  ],
+  "classifier": {
+    "status": "not_available",
+    "model_file": null,
+    "predicted_label": null,
+    "probabilities": {},
+    "container_votes": {},
+    "note": "No classifier in app/ml/models yet."
+  },
+  "evidence_graph": {
+    "nodes": [
+      {
+        "id": "other_error@04DN8IQ",
+        "label": "other error on 04DN8IQ",
+        "type": "problem",
+        "signal": "other_error",
+        "node": "04DN8IQ",
+        "service": "Resource manager link",
+        "severity": "Medium",
+        "count": 3,
+        "first_seen": "2015-10-17T15:38:10.409",
+        "event_ids": [
+          "E000312",
+          "E000314",
+          "E000343"
+        ]
+      },
+      {
+        "id": "connection_reset@MSRA-SA-39",
+        "label": "connection reset on MSRA-SA-39",
+        "type": "fault",
+        "signal": "connection_reset",
+        "node": "MSRA-SA-39",
+        "service": "Map/Reduce task",
+        "severity": "Medium",
+        "count": 4,
+        "first_seen": "2015-10-17T15:40:46.358",
+        "event_ids": [
+          "E001195",
+          "E001202",
+          "E001203",
+          "E001204"
+        ]
+      },
+      {
+        "id": "connection_reset@MININT-75DGDAM1",
+        "label": "connection reset on MININT-75DGDAM1",
+        "type": "fault",
+        "signal": "connection_reset",
+        "node": "MININT-75DGDAM1",
+        "service": "Map/Reduce task",
+        "severity": "Medium",
+        "count": 7,
+        "first_seen": "2015-10-17T15:41:07.983",
+        "event_ids": [
+          "E001217",
+          "E001254",
+          "E001255",
+          "E003480",
+          "E003506",
+          "E003592"
+        ]
+      },
+      {
+        "id": "connect_retry@MSRA-SA-39",
+        "label": "connect retry on MSRA-SA-39",
+        "type": "fault",
+        "signal": "connect_retry",
+        "node": "MSRA-SA-39",
+        "service": "IPC / network",
+        "severity": "Medium",
+        "count": 144,
+        "first_seen": "2015-10-17T15:41:08.956",
+        "event_ids": [
+          "E001218",
+          "E001219",
+          "E001220",
+          "E001221",
+          "E001228",
+          "E001231"
+        ]
+      },
+      {
+        "id": "connect_retry@MININT-75DGDAM1",
+        "label": "connect retry on MININT-75DGDAM1",
+        "type": "fault",
+        "signal": "connect_retry",
+        "node": "MININT-75DGDAM1",
+        "service": "IPC / network",
+        "severity": "Medium",
+        "count": 67,
+        "first_seen": "2015-10-17T15:41:31.516",
+        "event_ids": [
+          "E001233",
+          "E001250",
+          "E001265",
+          "E001277",
+          "E001281",
+          "E001287"
+        ]
+      },
+      {
+        "id": "connection_reset@MININT-FNANLI5",
+        "label": "connection reset on MININT-FNANLI5",
+        "type": "fault",
+        "signal": "connection_reset",
+        "node": "MININT-FNANLI5",
+        "service": "Map/Reduce task",
+        "severity": "Medium",
+        "count": 3,
+        "first_seen": "2015-10-17T15:43:36.331",
+        "event_ids": [
+          "E001327",
+          "E001349",
+          "E001350"
+        ]
+      },
+      {
+        "id": "connect_retry@MININT-FNANLI5",
+        "label": "connect retry on MININT-FNANLI5",
+        "type": "fault",
+        "signal": "connect_retry",
+        "node": "MININT-FNANLI5",
+        "service": "IPC / network",
+        "severity": "Medium",
+        "count": 54,
+        "first_seen": "2015-10-17T15:43:56.020",
+        "event_ids": [
+          "E001342",
+          "E001351",
+          "E001360",
+          "E001361",
+          "E001368",
+          "E001369"
+        ]
+      },
+      {
+        "id": "other_warn@MININT-75DGDAM1",
+        "label": "other warn on MININT-75DGDAM1",
+        "type": "problem",
+        "signal": "other_warn",
+        "node": "MININT-75DGDAM1",
+        "service": "Application master",
+        "severity": "Low",
+        "count": 6,
+        "first_seen": "2015-10-17T15:53:28.241",
+        "event_ids": [
+          "E001583",
+          "E001586",
+          "E003478",
+          "E003504",
+          "E003590",
+          "E003703"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "source": "other_error@04DN8IQ",
+        "target": "connection_reset@MSRA-SA-39",
+        "relation": "references_node",
+        "weight": 0.25
+      },
+      {
+        "source": "other_error@04DN8IQ",
+        "target": "connection_reset@MININT-75DGDAM1",
+        "relation": "references_node",
+        "weight": 0.227
+      },
+      {
+        "source": "other_error@04DN8IQ",
+        "target": "connect_retry@MSRA-SA-39",
+        "relation": "references_node",
+        "weight": 0.226
+      },
+      {
+        "source": "connection_reset@MSRA-SA-39",
+        "target": "connection_reset@MININT-75DGDAM1",
+        "relation": "follows",
+        "weight": 0.294
+      },
+      {
+        "source": "connection_reset@MSRA-SA-39",
+        "target": "connect_retry@MSRA-SA-39",
+        "relation": "same_container",
+        "weight": 0.726
+      },
+      {
+        "source": "connection_reset@MSRA-SA-39",
+        "target": "connection_reset@MININT-FNANLI5",
+        "relation": "follows",
+        "weight": 0.104
+      },
+      {
+        "source": "connection_reset@MININT-75DGDAM1",
+        "target": "connect_retry@MININT-75DGDAM1",
+        "relation": "same_container",
+        "weight": 0.718
+      },
+      {
+        "source": "connection_reset@MININT-75DGDAM1",
+        "target": "connection_reset@MININT-FNANLI5",
+        "relation": "follows",
+        "weight": 0.115
+      },
+      {
+        "source": "connect_retry@MSRA-SA-39",
+        "target": "connect_retry@MININT-75DGDAM1",
+        "relation": "follows",
+        "weight": 0.291
+      },
+      {
+        "source": "connect_retry@MSRA-SA-39",
+        "target": "connect_retry@MININT-FNANLI5",
+        "relation": "follows",
+        "weight": 0.106
+      },
+      {
+        "source": "connect_retry@MININT-75DGDAM1",
+        "target": "connect_retry@MININT-FNANLI5",
+        "relation": "follows",
+        "weight": 0.117
+      },
+      {
+        "source": "connection_reset@MININT-FNANLI5",
+        "target": "connect_retry@MININT-FNANLI5",
+        "relation": "same_container",
+        "weight": 0.753
+      }
+    ],
+    "root_cause_node": "other_error@04DN8IQ"
+  },
+  "timeline": [
+    {
+      "timestamp": "2015-10-17T15:38:10.409",
+      "node": "04DN8IQ",
+      "service": "Resource manager link",
+      "signal": "other_error",
+      "count": 3,
+      "event_id": "E000312",
+      "message": "Container complete event for unknown container id container_1445062781478_0013_01_000013"
+    },
+    {
+      "timestamp": "2015-10-17T15:40:46.358",
+      "node": "MSRA-SA-39",
+      "service": "Map/Reduce task",
+      "signal": "connection_reset",
+      "count": 4,
+      "event_id": "E001195",
+      "message": "Communication exception: java.io.IOException: Failed on local exception: java.io.IOException: An existing connection was forcibly closed by the remote host; Host Details : local host is: \"MSRA-SA-39/172.22.149.145\"; destination host is: \"04dn8iq.fareast.corp.microsoft.com\":49470; "
+    },
+    {
+      "timestamp": "2015-10-17T15:41:07.983",
+      "node": "MININT-75DGDAM1",
+      "service": "Map/Reduce task",
+      "signal": "connection_reset",
+      "count": 7,
+      "event_id": "E001217",
+      "message": "Communication exception: java.io.IOException: Failed on local exception: java.io.IOException: An existing connection was forcibly closed by the remote host; Host Details : local host is: \"MININT-75DGDAM1/10.86.165.66\"; destination host is: \"04dn8iq.fareast.corp.microsoft.com\":49470; "
+    },
+    {
+      "timestamp": "2015-10-17T15:41:08.956",
+      "node": "MSRA-SA-39",
+      "service": "IPC / network",
+      "signal": "connect_retry",
+      "count": 144,
+      "event_id": "E001218",
+      "message": "Retrying connect to server: 04dn8iq.fareast.corp.microsoft.com/10.86.164.9:49470. Already tried 0 time(s); retry policy is RetryUpToMaximumCountWithFixedSleep(maxRetries=10, sleepTime=1000 MILLISECONDS)"
+    },
+    {
+      "timestamp": "2015-10-17T15:41:31.516",
+      "node": "MININT-75DGDAM1",
+      "service": "IPC / network",
+      "signal": "connect_retry",
+      "count": 67,
+      "event_id": "E001233",
+      "message": "Retrying connect to server: 04dn8iq.fareast.corp.microsoft.com/10.86.164.9:49470. Already tried 0 time(s); maxRetries=45"
+    },
+    {
+      "timestamp": "2015-10-17T15:43:36.331",
+      "node": "MININT-FNANLI5",
+      "service": "Map/Reduce task",
+      "signal": "connection_reset",
+      "count": 3,
+      "event_id": "E001327",
+      "message": "Communication exception: java.io.IOException: Failed on local exception: java.io.IOException: An existing connection was forcibly closed by the remote host; Host Details : local host is: \"MININT-FNANLI5/10.86.169.121\"; destination host is: \"04dn8iq.fareast.corp.microsoft.com\":49470; "
+    },
+    {
+      "timestamp": "2015-10-17T15:43:56.020",
+      "node": "MININT-FNANLI5",
+      "service": "IPC / network",
+      "signal": "connect_retry",
+      "count": 54,
+      "event_id": "E001342",
+      "message": "Retrying connect to server: 04dn8iq.fareast.corp.microsoft.com/10.86.164.9:49470. Already tried 0 time(s); maxRetries=45"
+    },
+    {
+      "timestamp": "2015-10-17T15:53:28.241",
+      "node": "MININT-75DGDAM1",
+      "service": "Application master",
+      "signal": "other_warn",
+      "count": 6,
+      "event_id": "E001583",
+      "message": "Unable to parse prior job history, aborting recovery"
+    }
+  ],
+  "root_cause": {
+    "failure_type": "unclassified",
+    "confidence": 0.0,
+    "suspect_node": null,
+    "graph_node_id": "other_error@04DN8IQ",
+    "explanation": "Some warnings were found, but nothing serious enough to name a failure type.",
+    "evidence": [
+      "E000312",
+      "E000314",
+      "E001195",
+      "E001202",
+      "E001217",
+      "E001254"
+    ]
+  },
+  "predictions": [
+    {
+      "id": "P01",
+      "target_type": "node",
+      "target": "04DN8IQ",
+      "failure_type": "unclassified",
+      "risk_level": "Medium",
+      "risk_score": 0.58,
+      "score_kind": "heuristic",
+      "ttf_seconds": null,
+      "ttf_status": "insufficient_data",
+      "ttf_confidence": 0.0,
+      "first_warning_at": "2015-10-17T15:38:28.425",
+      "onset_at": null,
+      "lead_seconds": null,
+      "evidence": [
+        "E000312",
+        "E000314",
+        "E000343"
+      ]
+    },
+    {
+      "id": "P02",
+      "target_type": "node",
+      "target": "MININT-75DGDAM1",
+      "failure_type": "unclassified",
+      "risk_level": "Medium",
+      "risk_score": 0.58,
+      "score_kind": "heuristic",
+      "ttf_seconds": null,
+      "ttf_status": "no_upward_trend",
+      "ttf_confidence": 0.0,
+      "first_warning_at": "2015-10-17T15:56:28.425",
+      "onset_at": null,
+      "lead_seconds": null,
+      "evidence": [
+        "E001217",
+        "E001233",
+        "E001250",
+        "E001254",
+        "E001255"
+      ]
+    },
+    {
+      "id": "P03",
+      "target_type": "service",
+      "target": "IPC / network",
+      "failure_type": "unclassified",
+      "risk_level": "Medium",
+      "risk_score": 0.58,
+      "score_kind": "heuristic",
+      "ttf_seconds": null,
+      "ttf_status": "no_upward_trend",
+      "ttf_confidence": 0.0,
+      "first_warning_at": "2015-10-17T15:56:28.425",
+      "onset_at": null,
+      "lead_seconds": null,
+      "evidence": [
+        "E001218",
+        "E001219",
+        "E001220",
+        "E001221",
+        "E001228"
+      ]
+    },
+    {
+      "id": "P04",
+      "target_type": "service",
+      "target": "Map/Reduce task",
+      "failure_type": "unclassified",
+      "risk_level": "Medium",
+      "risk_score": 0.58,
+      "score_kind": "heuristic",
+      "ttf_seconds": null,
+      "ttf_status": "no_upward_trend",
+      "ttf_confidence": 0.0,
+      "first_warning_at": "2015-10-17T15:56:28.425",
+      "onset_at": null,
+      "lead_seconds": null,
+      "evidence": [
+        "E001195",
+        "E001202",
+        "E001203",
+        "E001204",
+        "E001217"
+      ]
+    },
+    {
+      "id": "P05",
+      "target_type": "service",
+      "target": "Resource manager link",
+      "failure_type": "unclassified",
+      "risk_level": "Medium",
+      "risk_score": 0.58,
+      "score_kind": "heuristic",
+      "ttf_seconds": null,
+      "ttf_status": "insufficient_data",
+      "ttf_confidence": 0.0,
+      "first_warning_at": "2015-10-17T15:38:28.425",
+      "onset_at": null,
+      "lead_seconds": null,
+      "evidence": [
+        "E000312",
+        "E000314",
+        "E000343"
+      ]
+    }
+  ],
+  "recommendations": [
+    {
+      "id": "R1",
+      "rank": 1,
+      "title": "Review the timeline",
+      "action": "Inspect the flagged warnings and errors; no known fault type matched.",
+      "why": "Some warnings were found, but nothing serious enough to name a failure type.",
+      "expected_impact": "Finds an unclassified fault",
+      "est_recovery": "-",
+      "confidence": 0.0,
+      "evidence": [
+        "E000312",
+        "E000314",
+        "E001195",
+        "E001202"
+      ],
+      "decision": "pending"
+    }
+  ],
+  "advisor_summary": {
+    "text": "Medium risk of an unclassified problem on node 04DN8IQ. Some warnings were found, but nothing serious enough to name a failure type. Supporting lines: E000312, E000314, E001195.",
+    "provider_used": "template",
+    "fallback_used": true
+  },
+  "evidence_events": {
+    "E000312": {
+      "event_id": "E000312",
+      "timestamp": "2015-10-17T15:38:10.409",
+      "level": "ERROR",
+      "component": "org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator",
+      "node": "04DN8IQ",
+      "container_id": "container_1445062781478_0013_01_000001",
+      "raw_line": "2015-10-17 15:38:10,409 ERROR [RMCommunicator Allocator] org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator: Container complete event for unknown container id container_1445062781478_0013_01_000013",
+      "stack_trace": ""
+    },
+    "E000314": {
+      "event_id": "E000314",
+      "timestamp": "2015-10-17T15:38:10.409",
+      "level": "ERROR",
+      "component": "org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator",
+      "node": "04DN8IQ",
+      "container_id": "container_1445062781478_0013_01_000001",
+      "raw_line": "2015-10-17 15:38:10,409 ERROR [RMCommunicator Allocator] org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator: Container complete event for unknown container id container_1445062781478_0013_01_000012",
+      "stack_trace": ""
+    },
+    "E000343": {
+      "event_id": "E000343",
+      "timestamp": "2015-10-17T15:38:11.425",
+      "level": "ERROR",
+      "component": "org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator",
+      "node": "04DN8IQ",
+      "container_id": "container_1445062781478_0013_01_000001",
+      "raw_line": "2015-10-17 15:38:11,425 ERROR [RMCommunicator Allocator] org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator: Container complete event for unknown container id container_1445062781478_0013_01_000014",
+      "stack_trace": ""
+    },
+    "E001195": {
+      "event_id": "E001195",
+      "timestamp": "2015-10-17T15:40:46.358",
+      "level": "INFO",
+      "component": "org.apache.hadoop.mapred.Task",
+      "node": "MSRA-SA-39",
+      "container_id": "container_1445062781478_0013_01_000005",
+      "raw_line": "2015-10-17 15:40:46,358 INFO [communication thread] org.apache.hadoop.mapred.Task: Communication exception: java.io.IOException: Failed on local exception: java.io.IOException: An existing connection was forcibly closed by the remote host; Host Details : local host is: \"MSRA-SA-39/172.22.149.145\"; destination host is: \"04dn8iq.fareast.corp.microsoft.com\":49470; ",
+      "stack_trace": "\tat org.apache.hadoop.net.NetUtils.wrapException(NetUtils.java:772)\n\tat org.apache.hadoop.ipc.Client.call(Client.java:1472)\n\tat org.apache.hadoop.ipc.Client.call(Client.java:1399)\n\tat org.apache.hadoop.ipc.WritableRpcEngine$Invoker.invoke(WritableRpcEngine.java:244)\n\tat com.sun.proxy.$Proxy8.statusUpdate(Unknown Source)\n\tat org.apache.hadoop.mapred.Task$TaskReporter.run(Task.java:737)\n\tat java.lang.Thread.run(Thread.java:745)\nCaused by: java.io.IOException: An existing connection was forcibly closed by the remote host\n\tat sun.nio.ch.SocketDispatcher.read0(Native Method)\n\tat sun.nio.ch.SocketDispatcher.read(SocketDispatcher.java:43)\n\tat sun.nio.ch.IOUtil.readIntoNativeBuffer(IOUtil.java:223)\n\tat sun.nio.ch.IOUtil.read(IOUtil.java:197)\n\tat sun.nio.ch.SocketChannelImpl.read(SocketChannelImpl.java:380)\n\tat org.apache.hadoop.net.SocketInputStream$Reader.performIO(SocketInputStream.java:57)\n\tat org.apache.hadoop.net.SocketIOWithTimeout.doIO(SocketIOWithTimeout.java:142)\n\tat org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:161)\n\tat org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:131)\n\tat java.io.FilterInputStream.read(FilterInputStream.java:133)\n\tat java.io.FilterInputStream.read(FilterInputStream.java:133)\n\tat org.apache.hadoop.ipc.Client$Connection$PingInputStream.read(Client.java:513)\n\tat java.io.BufferedInputStream.fill(BufferedInputStream.java:246)\n\tat java.io.BufferedInputStream.read(BufferedInputStream.java:265)\n\tat java.io.DataInputStream.readInt(DataInputStream.java:387)\n\tat org.apache.hadoop.ipc.Client$Connection.receiveRpcResponse(Client.java:1071)\n\tat org.apache.hadoop.ipc.Client$Connection.run(Client.java:966)"
+    },
+    "E001202": {
+      "event_id": "E001202",
+      "timestamp": "2015-10-17T15:40:48.327",
+      "level": "INFO",
+      "component": "org.apache.hadoop.mapred.Task",
+      "node": "MSRA-SA-39",
+      "container_id": "container_1445062781478_0013_01_000003",
+      "raw_line": "2015-10-17 15:40:48,327 INFO [communication thread] org.apache.hadoop.mapred.Task: Communication exception: java.io.IOException: Failed on local exception: java.io.IOException: An existing connection was forcibly closed by the remote host; Host Details : local host is: \"MSRA-SA-39/172.22.149.145\"; destination host is: \"04dn8iq.fareast.corp.microsoft.com\":49470; ",
+      "stack_trace": "\tat org.apache.hadoop.net.NetUtils.wrapException(NetUtils.java:772)\n\tat org.apache.hadoop.ipc.Client.call(Client.java:1472)\n\tat org.apache.hadoop.ipc.Client.call(Client.java:1399)\n\tat org.apache.hadoop.ipc.WritableRpcEngine$Invoker.invoke(WritableRpcEngine.java:244)\n\tat com.sun.proxy.$Proxy8.statusUpdate(Unknown Source)\n\tat org.apache.hadoop.mapred.Task$TaskReporter.run(Task.java:737)\n\tat java.lang.Thread.run(Thread.java:745)\nCaused by: java.io.IOException: An existing connection was forcibly closed by the remote host\n\tat sun.nio.ch.SocketDispatcher.read0(Native Method)\n\tat sun.nio.ch.SocketDispatcher.read(SocketDispatcher.java:43)\n\tat sun.nio.ch.IOUtil.readIntoNativeBuffer(IOUtil.java:223)\n\tat sun.nio.ch.IOUtil.read(IOUtil.java:197)\n\tat sun.nio.ch.SocketChannelImpl.read(SocketChannelImpl.java:380)\n\tat org.apache.hadoop.net.SocketInputStream$Reader.performIO(SocketInputStream.java:57)\n\tat org.apache.hadoop.net.SocketIOWithTimeout.doIO(SocketIOWithTimeout.java:142)\n\tat org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:161)\n\tat org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:131)\n\tat java.io.FilterInputStream.read(FilterInputStream.java:133)\n\tat java.io.FilterInputStream.read(FilterInputStream.java:133)\n\tat org.apache.hadoop.ipc.Client$Connection$PingInputStream.read(Client.java:513)\n\tat java.io.BufferedInputStream.fill(BufferedInputStream.java:246)\n\tat java.io.BufferedInputStream.read(BufferedInputStream.java:265)\n\tat java.io.DataInputStream.readInt(DataInputStream.java:387)\n\tat org.apache.hadoop.ipc.Client$Connection.receiveRpcResponse(Client.java:1071)\n\tat org.apache.hadoop.ipc.Client$Connection.run(Client.java:966)"
+    },
+    "E001203": {
+      "event_id": "E001203",
+      "timestamp": "2015-10-17T15:40:48.327",
+      "level": "INFO",
+      "component": "org.apache.hadoop.mapred.Task",
+      "node": "MSRA-SA-39",
+      "container_id": "container_1445062781478_0013_01_000004",
+      "raw_line": "2015-10-17 15:40:48,327 INFO [communication thread] org.apache.hadoop.mapred.Task: Communication exception: java.io.IOException: Failed on local exception: java.io.IOException: An existing connection was forcibly closed by the remote host; Host Details : local host is: \"MSRA-SA-39/172.22.149.145\"; destination host is: \"04dn8iq.fareast.corp.microsoft.com\":49470; ",
+      "stack_trace": "\tat org.apache.hadoop.net.NetUtils.wrapException(NetUtils.java:772)\n\tat org.apache.hadoop.ipc.Client.call(Client.java:1472)\n\tat org.apache.hadoop.ipc.Client.call(Client.java:1399)\n\tat org.apache.hadoop.ipc.WritableRpcEngine$Invoker.invoke(WritableRpcEngine.java:244)\n\tat com.sun.proxy.$Proxy8.statusUpdate(Unknown Source)\n\tat org.apache.hadoop.mapred.Task$TaskReporter.run(Task.java:737)\n\tat java.lang.Thread.run(Thread.java:745)\nCaused by: java.io.IOException: An existing connection was forcibly closed by the remote host\n\tat sun.nio.ch.SocketDispatcher.read0(Native Method)\n\tat sun.nio.ch.SocketDispatcher.read(SocketDispatcher.java:43)\n\tat sun.nio.ch.IOUtil.readIntoNativeBuffer(IOUtil.java:223)\n\tat sun.nio.ch.IOUtil.read(IOUtil.java:197)\n\tat sun.nio.ch.SocketChannelImpl.read(SocketChannelImpl.java:380)\n\tat org.apache.hadoop.net.SocketInputStream$Reader.performIO(SocketInputStream.java:57)\n\tat org.apache.hadoop.net.SocketIOWithTimeout.doIO(SocketIOWithTimeout.java:142)\n\tat org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:161)\n\tat org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:131)\n\tat java.io.FilterInputStream.read(FilterInputStream.java:133)\n\tat java.io.FilterInputStream.read(FilterInputStream.java:133)\n\tat org.apache.hadoop.ipc.Client$Connection$PingInputStream.read(Client.java:513)\n\tat java.io.BufferedInputStream.fill(BufferedInputStream.java:246)\n\tat java.io.BufferedInputStream.read(BufferedInputStream.java:265)\n\tat java.io.DataInputStream.readInt(DataInputStream.java:387)\n\tat org.apache.hadoop.ipc.Client$Connection.receiveRpcResponse(Client.java:1071)\n\tat org.apache.hadoop.ipc.Client$Connection.run(Client.java:966)"
+    },
+    "E001204": {
+      "event_id": "E001204",
+      "timestamp": "2015-10-17T15:40:48.592",
+      "level": "INFO",
+      "component": "org.apache.hadoop.mapred.Task",
+      "node": "MSRA-SA-39",
+      "container_id": "container_1445062781478_0013_01_000002",
+      "raw_line": "2015-10-17 15:40:48,592 INFO [communication thread] org.apache.hadoop.mapred.Task: Communication exception: java.io.IOException: Failed on local exception: java.io.IOException: An existing connection was forcibly closed by the remote host; Host Details : local host is: \"MSRA-SA-39/172.22.149.145\"; destination host is: \"04dn8iq.fareast.corp.microsoft.com\":49470; ",
+      "stack_trace": "\tat org.apache.hadoop.net.NetUtils.wrapException(NetUtils.java:772)\n\tat org.apache.hadoop.ipc.Client.call(Client.java:1472)\n\tat org.apache.hadoop.ipc.Client.call(Client.java:1399)\n\tat org.apache.hadoop.ipc.WritableRpcEngine$Invoker.invoke(WritableRpcEngine.java:244)\n\tat com.sun.proxy.$Proxy8.statusUpdate(Unknown Source)\n\tat org.apache.hadoop.mapred.Task$TaskReporter.run(Task.java:737)\n\tat java.lang.Thread.run(Thread.java:745)\nCaused by: java.io.IOException: An existing connection was forcibly closed by the remote host\n\tat sun.nio.ch.SocketDispatcher.read0(Native Method)\n\tat sun.nio.ch.SocketDispatcher.read(SocketDispatcher.java:43)\n\tat sun.nio.ch.IOUtil.readIntoNativeBuffer(IOUtil.java:223)\n\tat sun.nio.ch.IOUtil.read(IOUtil.java:197)\n\tat sun.nio.ch.SocketChannelImpl.read(SocketChannelImpl.java:380)\n\tat org.apache.hadoop.net.SocketInputStream$Reader.performIO(SocketInputStream.java:57)\n\tat org.apache.hadoop.net.SocketIOWithTimeout.doIO(SocketIOWithTimeout.java:142)\n\tat org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:161)\n\tat org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:131)\n\tat java.io.FilterInputStream.read(FilterInputStream.java:133)\n\tat java.io.FilterInputStream.read(FilterInputStream.java:133)\n\tat org.apache.hadoop.ipc.Client$Connection$PingInputStream.read(Client.java:513)\n\tat java.io.BufferedInputStream.fill(BufferedInputStream.java:246)\n\tat java.io.BufferedInputStream.read(BufferedInputStream.java:265)\n\tat java.io.DataInputStream.readInt(DataInputStream.java:387)\n\tat org.apache.hadoop.ipc.Client$Connection.receiveRpcResponse(Client.java:1071)\n\tat org.apache.hadoop.ipc.Client$Connection.run(Client.java:966)"
+    },
+    "E001217": {
+      "event_id": "E001217",
+      "timestamp": "2015-10-17T15:41:07.983",
+      "level": "INFO",
+      "component": "org.apache.hadoop.mapred.Task",
+      "node": "MININT-75DGDAM1",
+      "container_id": "container_1445062781478_0013_01_000007",
+      "raw_line": "2015-10-17 15:41:07,983 INFO [communication thread] org.apache.hadoop.mapred.Task: Communication exception: java.io.IOException: Failed on local exception: java.io.IOException: An existing connection was forcibly closed by the remote host; Host Details : local host is: \"MININT-75DGDAM1/10.86.165.66\"; destination host is: \"04dn8iq.fareast.corp.microsoft.com\":49470; ",
+      "stack_trace": "\tat org.apache.hadoop.net.NetUtils.wrapException(NetUtils.java:772)\n\tat org.apache.hadoop.ipc.Client.call(Client.java:1472)\n\tat org.apache.hadoop.ipc.Client.call(Client.java:1399)\n\tat org.apache.hadoop.ipc.WritableRpcEngine$Invoker.invoke(WritableRpcEngine.java:244)\n\tat com.sun.proxy.$Proxy9.statusUpdate(Unknown Source)\n\tat org.apache.hadoop.mapred.Task$TaskReporter.run(Task.java:737)\n\tat java.lang.Thread.run(Thread.java:724)\nCaused by: java.io.IOException: An existing connection was forcibly closed by the remote host\n\tat sun.nio.ch.SocketDispatcher.read0(Native Method)\n\tat sun.nio.ch.SocketDispatcher.read(SocketDispatcher.java:43)\n\tat sun.nio.ch.IOUtil.readIntoNativeBuffer(IOUtil.java:223)\n\tat sun.nio.ch.IOUtil.read(IOUtil.java:197)\n\tat sun.nio.ch.SocketChannelImpl.read(SocketChannelImpl.java:379)\n\tat org.apache.hadoop.net.SocketInputStream$Reader.performIO(SocketInputStream.java:57)\n\tat org.apache.hadoop.net.SocketIOWithTimeout.doIO(SocketIOWithTimeout.java:142)\n\tat org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:161)\n\tat org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:131)\n\tat java.io.FilterInputStream.read(FilterInputStream.java:133)\n\tat java.io.FilterInputStream.read(FilterInputStream.java:133)\n\tat org.apache.hadoop.ipc.Client$Connection$PingInputStream.read(Client.java:513)\n\tat java.io.BufferedInputStream.fill(BufferedInputStream.java:235)\n\tat java.io.BufferedInputStream.read(BufferedInputStream.java:254)\n\tat java.io.DataInputStream.readInt(DataInputStream.java:387)\n\tat org.apache.hadoop.ipc.Client$Connection.receiveRpcResponse(Client.java:1071)\n\tat org.apache.hadoop.ipc.Client$Connection.run(Client.java:966)"
+    },
+    "E001218": {
+      "event_id": "E001218",
+      "timestamp": "2015-10-17T15:41:08.956",
+      "level": "INFO",
+      "component": "org.apache.hadoop.ipc.Client",
+      "node": "MSRA-SA-39",
+      "container_id": "container_1445062781478_0013_01_000005",
+      "raw_line": "2015-10-17 15:41:08,956 INFO [communication thread] org.apache.hadoop.ipc.Client: Retrying connect to server: 04dn8iq.fareast.corp.microsoft.com/10.86.164.9:49470. Already tried 0 time(s); retry policy is RetryUpToMaximumCountWithFixedSleep(maxRetries=10, sleepTime=1000 MILLISECONDS)",
+      "stack_trace": ""
+    },
+    "E001219": {
+      "event_id": "E001219",
+      "timestamp": "2015-10-17T15:41:11.347",
+      "level": "INFO",
+      "component": "org.apache.hadoop.ipc.Client",
+      "node": "MSRA-SA-39",
+      "container_id": "container_1445062781478_0013_01_000003",
+      "raw_line": "2015-10-17 15:41:11,347 INFO [communication thread] org.apache.hadoop.ipc.Client: Retrying connect to server: 04dn8iq.fareast.corp.microsoft.com/10.86.164.9:49470. Already tried 0 time(s); maxRetries=45",
+      "stack_trace": ""
+    },
+    "E001220": {
+      "event_id": "E001220",
+      "timestamp": "2015-10-17T15:41:11.347",
+      "level": "INFO",
+      "component": "org.apache.hadoop.ipc.Client",
+      "node": "MSRA-SA-39",
+      "container_id": "container_1445062781478_0013_01_000004",
+      "raw_line": "2015-10-17 15:41:11,347 INFO [communication thread] org.apache.hadoop.ipc.Client: Retrying connect to server: 04dn8iq.fareast.corp.microsoft.com/10.86.164.9:49470. Already tried 0 time(s); maxRetries=45",
+      "stack_trace": ""
+    },
+    "E001221": {
+      "event_id": "E001221",
+      "timestamp": "2015-10-17T15:41:11.613",
+      "level": "INFO",
+      "component": "org.apache.hadoop.ipc.Client",
+      "node": "MSRA-SA-39",
+      "container_id": "container_1445062781478_0013_01_000002",
+      "raw_line": "2015-10-17 15:41:11,613 INFO [communication thread] org.apache.hadoop.ipc.Client: Retrying connect to server: 04dn8iq.fareast.corp.microsoft.com/10.86.164.9:49470. Already tried 0 time(s); maxRetries=45",
+      "stack_trace": ""
+    },
+    "E001228": {
+      "event_id": "E001228",
+      "timestamp": "2015-10-17T15:41:28.961",
+      "level": "INFO",
+      "component": "org.apache.hadoop.ipc.Client",
+      "node": "MSRA-SA-39",
+      "container_id": "container_1445062781478_0013_01_000005",
+      "raw_line": "2015-10-17 15:41:28,961 INFO [communication thread] org.apache.hadoop.ipc.Client: Retrying connect to server: 04dn8iq.fareast.corp.microsoft.com/10.86.164.9:49470. Already tried 0 time(s); maxRetries=45",
+      "stack_trace": ""
+    },
+    "E001231": {
+      "event_id": "E001231",
+      "timestamp": "2015-10-17T15:41:31.352",
+      "level": "INFO",
+      "component": "org.apache.hadoop.ipc.Client",
+      "node": "MSRA-SA-39",
+      "container_id": "container_1445062781478_0013_01_000003",
+      "raw_line": "2015-10-17 15:41:31,352 INFO [communication thread] org.apache.hadoop.ipc.Client: Retrying connect to server: 04dn8iq.fareast.corp.microsoft.com/10.86.164.9:49470. Already tried 1 time(s); maxRetries=45",
+      "stack_trace": ""
+    },
+    "E001233": {
+      "event_id": "E001233",
+      "timestamp": "2015-10-17T15:41:31.516",
+      "level": "INFO",
+      "component": "org.apache.hadoop.ipc.Client",
+      "node": "MININT-75DGDAM1",
+      "container_id": "container_1445062781478_0013_01_000007",
+      "raw_line": "2015-10-17 15:41:31,516 INFO [communication thread] org.apache.hadoop.ipc.Client: Retrying connect to server: 04dn8iq.fareast.corp.microsoft.com/10.86.164.9:49470. Already tried 0 time(s); maxRetries=45",
+      "stack_trace": ""
+    },
+    "E001250": {
+      "event_id": "E001250",
+      "timestamp": "2015-10-17T15:41:51.548",
+      "level": "INFO",
+      "component": "org.apache.hadoop.ipc.Client",
+      "node": "MININT-75DGDAM1",
+      "container_id": "container_1445062781478_0013_01_000007",
+      "raw_line": "2015-10-17 15:41:51,548 INFO [communication thread] org.apache.hadoop.ipc.Client: Retrying connect to server: 04dn8iq.fareast.corp.microsoft.com/10.86.164.9:49470. Already tried 1 time(s); maxRetries=45",
+      "stack_trace": ""
+    },
+    "E001254": {
+      "event_id": "E001254",
+      "timestamp": "2015-10-17T15:42:04.767",
+      "level": "WARN",
+      "component": "org.apache.hadoop.mapred.Task",
+      "node": "MININT-75DGDAM1",
+      "container_id": "container_1445062781478_0013_01_000011",
+      "raw_line": "2015-10-17 15:42:04,767 WARN [main] org.apache.hadoop.mapred.Task: Failure sending status update: java.io.IOException: Failed on local exception: java.io.IOException: An existing connection was forcibly closed by the remote host; Host Details : local host is: \"MININT-75DGDAM1/10.86.165.66\"; destination host is: \"04dn8iq.fareast.corp.microsoft.com\":49470; ",
+      "stack_trace": "\tat org.apache.hadoop.net.NetUtils.wrapException(NetUtils.java:772)\n\tat org.apache.hadoop.ipc.Client.call(Client.java:1472)\n\tat org.apache.hadoop.ipc.Client.call(Client.java:1399)\n\tat org.apache.hadoop.ipc.WritableRpcEngine$Invoker.invoke(WritableRpcEngine.java:244)\n\tat com.sun.proxy.$Proxy9.statusUpdate(Unknown Source)\n\tat org.apache.hadoop.mapred.Task.statusUpdate(Task.java:1063)\n\tat org.apache.hadoop.mapred.MapTask.runNewMapper(MapTask.java:787)\n\tat org.apache.hadoop.mapred.MapTask.run(MapTask.java:341)\n\tat org.apache.hadoop.mapred.YarnChild$2.run(YarnChild.java:163)\n\tat java.security.AccessController.doPrivileged(Native Method)\n\tat javax.security.auth.Subject.doAs(Subject.java:415)\n\tat org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1628)\n\tat org.apache.hadoop.mapred.YarnChild.main(YarnChild.java:158)\nCaused by: java.io.IOException: An existing connection was forcibly closed by the remote host\n\tat sun.nio.ch.SocketDispatcher.read0(Native Method)\n\tat sun.nio.ch.SocketDispatcher.read(SocketDispatcher.java:43)\n\tat sun.nio.ch.IOUtil.readIntoNativeBuffer(IOUtil.java:223)\n\tat sun.nio.ch.IOUtil.read(IOUtil.java:197)\n\tat sun.nio.ch.SocketChannelImpl.read(SocketChannelImpl.java:379)\n\tat org.apache.hadoop.net.SocketInputStream$Reader.performIO(SocketInputStream.java:57)\n\tat org.apache.hadoop.net.SocketIOWithTimeout.doIO(SocketIOWithTimeout.java:142)\n\tat org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:161)\n\tat org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:131)\n\tat java.io.FilterInputStream.read(FilterInputStream.java:133)\n\tat java.io.FilterInputStream.read(FilterInputStream.java:133)\n\tat org.apache.hadoop.ipc.Client$Connection$PingInputStream.read(Client.java:513)\n\tat java.io.BufferedInputStream.fill(BufferedInputStream.java:235)\n\tat java.io.BufferedInputStream.read(BufferedInputStream.java:254)\n\tat java.io.DataInputStream.readInt(DataInputStream.java:387)\n\tat org.apache.hadoop.ipc.Client$Connection.receiveRpcResponse(Client.java:1071)\n\tat org.apache.hadoop.ipc.Client$Connection.run(Client.java:966)"
+    },
+    "E001255": {
+      "event_id": "E001255",
+      "timestamp": "2015-10-17T15:42:04.767",
+      "level": "INFO",
+      "component": "org.apache.hadoop.mapred.Task",
+      "node": "MININT-75DGDAM1",
+      "container_id": "container_1445062781478_0013_01_000011",
+      "raw_line": "2015-10-17 15:42:04,767 INFO [communication thread] org.apache.hadoop.mapred.Task: Communication exception: java.io.IOException: Failed on local exception: java.io.IOException: An existing connection was forcibly closed by the remote host; Host Details : local host is: \"MININT-75DGDAM1/10.86.165.66\"; destination host is: \"04dn8iq.fareast.corp.microsoft.com\":49470; ",
+      "stack_trace": "\tat org.apache.hadoop.net.NetUtils.wrapException(NetUtils.java:772)\n\tat org.apache.hadoop.ipc.Client.call(Client.java:1472)\n\tat org.apache.hadoop.ipc.Client.call(Client.java:1399)\n\tat org.apache.hadoop.ipc.WritableRpcEngine$Invoker.invoke(WritableRpcEngine.java:244)\n\tat com.sun.proxy.$Proxy9.statusUpdate(Unknown Source)\n\tat org.apache.hadoop.mapred.Task$TaskReporter.run(Task.java:737)\n\tat java.lang.Thread.run(Thread.java:724)\nCaused by: java.io.IOException: An existing connection was forcibly closed by the remote host\n\tat sun.nio.ch.SocketDispatcher.read0(Native Method)\n\tat sun.nio.ch.SocketDispatcher.read(SocketDispatcher.java:43)\n\tat sun.nio.ch.IOUtil.readIntoNativeBuffer(IOUtil.java:223)\n\tat sun.nio.ch.IOUtil.read(IOUtil.java:197)\n\tat sun.nio.ch.SocketChannelImpl.read(SocketChannelImpl.java:379)\n\tat org.apache.hadoop.net.SocketInputStream$Reader.performIO(SocketInputStream.java:57)\n\tat org.apache.hadoop.net.SocketIOWithTimeout.doIO(SocketIOWithTimeout.java:142)\n\tat org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:161)\n\tat org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:131)\n\tat java.io.FilterInputStream.read(FilterInputStream.java:133)\n\tat java.io.FilterInputStream.read(FilterInputStream.java:133)\n\tat org.apache.hadoop.ipc.Client$Connection$PingInputStream.read(Client.java:513)\n\tat java.io.BufferedInputStream.fill(BufferedInputStream.java:235)\n\tat java.io.BufferedInputStream.read(BufferedInputStream.java:254)\n\tat java.io.DataInputStream.readInt(DataInputStream.java:387)\n\tat org.apache.hadoop.ipc.Client$Connection.receiveRpcResponse(Client.java:1071)\n\tat org.apache.hadoop.ipc.Client$Connection.run(Client.java:966)"
+    },
+    "E001265": {
+      "event_id": "E001265",
+      "timestamp": "2015-10-17T15:42:11.549",
+      "level": "INFO",
+      "component": "org.apache.hadoop.ipc.Client",
+      "node": "MININT-75DGDAM1",
+      "container_id": "container_1445062781478_0013_01_000007",
+      "raw_line": "2015-10-17 15:42:11,549 INFO [communication thread] org.apache.hadoop.ipc.Client: Retrying connect to server: 04dn8iq.fareast.corp.microsoft.com/10.86.164.9:49470. Already tried 2 time(s); maxRetries=45",
+      "stack_trace": ""
+    },
+    "E001277": {
+      "event_id": "E001277",
+      "timestamp": "2015-10-17T15:42:24.784",
+      "level": "INFO",
+      "component": "org.apache.hadoop.ipc.Client",
+      "node": "MININT-75DGDAM1",
+      "container_id": "container_1445062781478_0013_01_000011",
+      "raw_line": "2015-10-17 15:42:24,784 INFO [main] org.apache.hadoop.ipc.Client: Retrying connect to server: 04dn8iq.fareast.corp.microsoft.com/10.86.164.9:49470. Already tried 0 time(s); maxRetries=45",
+      "stack_trace": ""
+    },
+    "E001281": {
+      "event_id": "E001281",
+      "timestamp": "2015-10-17T15:42:31.550",
+      "level": "INFO",
+      "component": "org.apache.hadoop.ipc.Client",
+      "node": "MININT-75DGDAM1",
+      "container_id": "container_1445062781478_0013_01_000007",
+      "raw_line": "2015-10-17 15:42:31,550 INFO [communication thread] org.apache.hadoop.ipc.Client: Retrying connect to server: 04dn8iq.fareast.corp.microsoft.com/10.86.164.9:49470. Already tried 3 time(s); maxRetries=45",
+      "stack_trace": ""
+    },
+    "E001287": {
+      "event_id": "E001287",
+      "timestamp": "2015-10-17T15:42:44.784",
+      "level": "INFO",
+      "component": "org.apache.hadoop.ipc.Client",
+      "node": "MININT-75DGDAM1",
+      "container_id": "container_1445062781478_0013_01_000011",
+      "raw_line": "2015-10-17 15:42:44,784 INFO [main] org.apache.hadoop.ipc.Client: Retrying connect to server: 04dn8iq.fareast.corp.microsoft.com/10.86.164.9:49470. Already tried 1 time(s); maxRetries=45",
+      "stack_trace": ""
+    },
+    "E001327": {
+      "event_id": "E001327",
+      "timestamp": "2015-10-17T15:43:36.331",
+      "level": "INFO",
+      "component": "org.apache.hadoop.mapred.Task",
+      "node": "MININT-FNANLI5",
+      "container_id": "container_1445062781478_0013_01_000009",
+      "raw_line": "2015-10-17 15:43:36,331 INFO [communication thread] org.apache.hadoop.mapred.Task: Communication exception: java.io.IOException: Failed on local exception: java.io.IOException: An existing connection was forcibly closed by the remote host; Host Details : local host is: \"MININT-FNANLI5/10.86.169.121\"; destination host is: \"04dn8iq.fareast.corp.microsoft.com\":49470; ",
+      "stack_trace": "\tat org.apache.hadoop.net.NetUtils.wrapException(NetUtils.java:772)\n\tat org.apache.hadoop.ipc.Client.call(Client.java:1472)\n\tat org.apache.hadoop.ipc.Client.call(Client.java:1399)\n\tat org.apache.hadoop.ipc.WritableRpcEngine$Invoker.invoke(WritableRpcEngine.java:244)\n\tat com.sun.proxy.$Proxy9.statusUpdate(Unknown Source)\n\tat org.apache.hadoop.mapred.Task$TaskReporter.run(Task.java:737)\n\tat java.lang.Thread.run(Thread.java:724)\nCaused by: java.io.IOException: An existing connection was forcibly closed by the remote host\n\tat sun.nio.ch.SocketDispatcher.read0(Native Method)\n\tat sun.nio.ch.SocketDispatcher.read(SocketDispatcher.java:43)\n\tat sun.nio.ch.IOUtil.readIntoNativeBuffer(IOUtil.java:223)\n\tat sun.nio.ch.IOUtil.read(IOUtil.java:197)\n\tat sun.nio.ch.SocketChannelImpl.read(SocketChannelImpl.java:379)\n\tat org.apache.hadoop.net.SocketInputStream$Reader.performIO(SocketInputStream.java:57)\n\tat org.apache.hadoop.net.SocketIOWithTimeout.doIO(SocketIOWithTimeout.java:142)\n\tat org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:161)\n\tat org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:131)\n\tat java.io.FilterInputStream.read(FilterInputStream.java:133)\n\tat java.io.FilterInputStream.read(FilterInputStream.java:133)\n\tat org.apache.hadoop.ipc.Client$Connection$PingInputStream.read(Client.java:513)\n\tat java.io.BufferedInputStream.fill(BufferedInputStream.java:235)\n\tat java.io.BufferedInputStream.read(BufferedInputStream.java:254)\n\tat java.io.DataInputStream.readInt(DataInputStream.java:387)\n\tat org.apache.hadoop.ipc.Client$Connection.receiveRpcResponse(Client.java:1071)\n\tat org.apache.hadoop.ipc.Client$Connection.run(Client.java:966)"
+    },
+    "E001342": {
+      "event_id": "E001342",
+      "timestamp": "2015-10-17T15:43:56.020",
+      "level": "INFO",
+      "component": "org.apache.hadoop.ipc.Client",
+      "node": "MININT-FNANLI5",
+      "container_id": "container_1445062781478_0013_01_000009",
+      "raw_line": "2015-10-17 15:43:56,020 INFO [main] org.apache.hadoop.ipc.Client: Retrying connect to server: 04dn8iq.fareast.corp.microsoft.com/10.86.164.9:49470. Already tried 0 time(s); maxRetries=45",
+      "stack_trace": ""
+    },
+    "E001349": {
+      "event_id": "E001349",
+      "timestamp": "2015-10-17T15:44:14.708",
+      "level": "INFO",
+      "component": "org.apache.hadoop.mapred.Task",
+      "node": "MININT-FNANLI5",
+      "container_id": "container_1445062781478_0013_01_000008",
+      "raw_line": "2015-10-17 15:44:14,708 INFO [communication thread] org.apache.hadoop.mapred.Task: Communication exception: java.io.IOException: Failed on local exception: java.io.IOException: An existing connection was forcibly closed by the remote host; Host Details : local host is: \"MININT-FNANLI5/10.86.169.121\"; destination host is: \"04dn8iq.fareast.corp.microsoft.com\":49470; ",
+      "stack_trace": "\tat org.apache.hadoop.net.NetUtils.wrapException(NetUtils.java:772)\n\tat org.apache.hadoop.ipc.Client.call(Client.java:1472)\n\tat org.apache.hadoop.ipc.Client.call(Client.java:1399)\n\tat org.apache.hadoop.ipc.WritableRpcEngine$Invoker.invoke(WritableRpcEngine.java:244)\n\tat com.sun.proxy.$Proxy9.statusUpdate(Unknown Source)\n\tat org.apache.hadoop.mapred.Task$TaskReporter.run(Task.java:737)\n\tat java.lang.Thread.run(Thread.java:724)\nCaused by: java.io.IOException: An existing connection was forcibly closed by the remote host\n\tat sun.nio.ch.SocketDispatcher.read0(Native Method)\n\tat sun.nio.ch.SocketDispatcher.read(SocketDispatcher.java:43)\n\tat sun.nio.ch.IOUtil.readIntoNativeBuffer(IOUtil.java:223)\n\tat sun.nio.ch.IOUtil.read(IOUtil.java:197)\n\tat sun.nio.ch.SocketChannelImpl.read(SocketChannelImpl.java:379)\n\tat org.apache.hadoop.net.SocketInputStream$Reader.performIO(SocketInputStream.java:57)\n\tat org.apache.hadoop.net.SocketIOWithTimeout.doIO(SocketIOWithTimeout.java:142)\n\tat org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:161)\n\tat org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:131)\n\tat java.io.FilterInputStream.read(FilterInputStream.java:133)\n\tat java.io.FilterInputStream.read(FilterInputStream.java:133)\n\tat org.apache.hadoop.ipc.Client$Connection$PingInputStream.read(Client.java:513)\n\tat java.io.BufferedInputStream.fill(BufferedInputStream.java:235)\n\tat java.io.BufferedInputStream.read(BufferedInputStream.java:254)\n\tat java.io.DataInputStream.readInt(DataInputStream.java:387)\n\tat org.apache.hadoop.ipc.Client$Connection.receiveRpcResponse(Client.java:1071)\n\tat org.apache.hadoop.ipc.Client$Connection.run(Client.java:966)"
+    },
+    "E001350": {
+      "event_id": "E001350",
+      "timestamp": "2015-10-17T15:44:14.708",
+      "level": "WARN",
+      "component": "org.apache.hadoop.mapred.Task",
+      "node": "MININT-FNANLI5",
+      "container_id": "container_1445062781478_0013_01_000008",
+      "raw_line": "2015-10-17 15:44:14,708 WARN [main] org.apache.hadoop.mapred.Task: Failure sending status update: java.io.IOException: Failed on local exception: java.io.IOException: An existing connection was forcibly closed by the remote host; Host Details : local host is: \"MININT-FNANLI5/10.86.169.121\"; destination host is: \"04dn8iq.fareast.corp.microsoft.com\":49470; ",
+      "stack_trace": "\tat org.apache.hadoop.net.NetUtils.wrapException(NetUtils.java:772)\n\tat org.apache.hadoop.ipc.Client.call(Client.java:1472)\n\tat org.apache.hadoop.ipc.Client.call(Client.java:1399)\n\tat org.apache.hadoop.ipc.WritableRpcEngine$Invoker.invoke(WritableRpcEngine.java:244)\n\tat com.sun.proxy.$Proxy9.statusUpdate(Unknown Source)\n\tat org.apache.hadoop.mapred.Task.statusUpdate(Task.java:1063)\n\tat org.apache.hadoop.mapred.MapTask.runNewMapper(MapTask.java:787)\n\tat org.apache.hadoop.mapred.MapTask.run(MapTask.java:341)\n\tat org.apache.hadoop.mapred.YarnChild$2.run(YarnChild.java:163)\n\tat java.security.AccessController.doPrivileged(Native Method)\n\tat javax.security.auth.Subject.doAs(Subject.java:415)\n\tat org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1628)\n\tat org.apache.hadoop.mapred.YarnChild.main(YarnChild.java:158)\nCaused by: java.io.IOException: An existing connection was forcibly closed by the remote host\n\tat sun.nio.ch.SocketDispatcher.read0(Native Method)\n\tat sun.nio.ch.SocketDispatcher.read(SocketDispatcher.java:43)\n\tat sun.nio.ch.IOUtil.readIntoNativeBuffer(IOUtil.java:223)\n\tat sun.nio.ch.IOUtil.read(IOUtil.java:197)\n\tat sun.nio.ch.SocketChannelImpl.read(SocketChannelImpl.java:379)\n\tat org.apache.hadoop.net.SocketInputStream$Reader.performIO(SocketInputStream.java:57)\n\tat org.apache.hadoop.net.SocketIOWithTimeout.doIO(SocketIOWithTimeout.java:142)\n\tat org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:161)\n\tat org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:131)\n\tat java.io.FilterInputStream.read(FilterInputStream.java:133)\n\tat java.io.FilterInputStream.read(FilterInputStream.java:133)\n\tat org.apache.hadoop.ipc.Client$Connection$PingInputStream.read(Client.java:513)\n\tat java.io.BufferedInputStream.fill(BufferedInputStream.java:235)\n\tat java.io.BufferedInputStream.read(BufferedInputStream.java:254)\n\tat java.io.DataInputStream.readInt(DataInputStream.java:387)\n\tat org.apache.hadoop.ipc.Client$Connection.receiveRpcResponse(Client.java:1071)\n\tat org.apache.hadoop.ipc.Client$Connection.run(Client.java:966)"
+    },
+    "E001351": {
+      "event_id": "E001351",
+      "timestamp": "2015-10-17T15:44:16.021",
+      "level": "INFO",
+      "component": "org.apache.hadoop.ipc.Client",
+      "node": "MININT-FNANLI5",
+      "container_id": "container_1445062781478_0013_01_000009",
+      "raw_line": "2015-10-17 15:44:16,021 INFO [main] org.apache.hadoop.ipc.Client: Retrying connect to server: 04dn8iq.fareast.corp.microsoft.com/10.86.164.9:49470. Already tried 1 time(s); maxRetries=45",
+      "stack_trace": ""
+    },
+    "E001360": {
+      "event_id": "E001360",
+      "timestamp": "2015-10-17T15:44:34.709",
+      "level": "INFO",
+      "component": "org.apache.hadoop.ipc.Client",
+      "node": "MININT-FNANLI5",
+      "container_id": "container_1445062781478_0013_01_000008",
+      "raw_line": "2015-10-17 15:44:34,709 INFO [main] org.apache.hadoop.ipc.Client: Retrying connect to server: 04dn8iq.fareast.corp.microsoft.com/10.86.164.9:49470. Already tried 0 time(s); maxRetries=45",
+      "stack_trace": ""
+    },
+    "E001361": {
+      "event_id": "E001361",
+      "timestamp": "2015-10-17T15:44:36.022",
+      "level": "INFO",
+      "component": "org.apache.hadoop.ipc.Client",
+      "node": "MININT-FNANLI5",
+      "container_id": "container_1445062781478_0013_01_000009",
+      "raw_line": "2015-10-17 15:44:36,022 INFO [main] org.apache.hadoop.ipc.Client: Retrying connect to server: 04dn8iq.fareast.corp.microsoft.com/10.86.164.9:49470. Already tried 2 time(s); maxRetries=45",
+      "stack_trace": ""
+    },
+    "E001368": {
+      "event_id": "E001368",
+      "timestamp": "2015-10-17T15:44:54.710",
+      "level": "INFO",
+      "component": "org.apache.hadoop.ipc.Client",
+      "node": "MININT-FNANLI5",
+      "container_id": "container_1445062781478_0013_01_000008",
+      "raw_line": "2015-10-17 15:44:54,710 INFO [main] org.apache.hadoop.ipc.Client: Retrying connect to server: 04dn8iq.fareast.corp.microsoft.com/10.86.164.9:49470. Already tried 1 time(s); maxRetries=45",
+      "stack_trace": ""
+    },
+    "E001369": {
+      "event_id": "E001369",
+      "timestamp": "2015-10-17T15:44:56.023",
+      "level": "INFO",
+      "component": "org.apache.hadoop.ipc.Client",
+      "node": "MININT-FNANLI5",
+      "container_id": "container_1445062781478_0013_01_000009",
+      "raw_line": "2015-10-17 15:44:56,023 INFO [main] org.apache.hadoop.ipc.Client: Retrying connect to server: 04dn8iq.fareast.corp.microsoft.com/10.86.164.9:49470. Already tried 3 time(s); maxRetries=45",
+      "stack_trace": ""
+    },
+    "E001583": {
+      "event_id": "E001583",
+      "timestamp": "2015-10-17T15:53:28.241",
+      "level": "WARN",
+      "component": "org.apache.hadoop.mapreduce.v2.app.MRAppMaster",
+      "node": "MININT-75DGDAM1",
+      "container_id": "container_1445062781478_0013_02_000001",
+      "raw_line": "2015-10-17 15:53:28,241 WARN [main] org.apache.hadoop.mapreduce.v2.app.MRAppMaster: Unable to parse prior job history, aborting recovery",
+      "stack_trace": "java.io.IOException: Incompatible event log version: null\n\tat org.apache.hadoop.mapreduce.jobhistory.EventReader.<init>(EventReader.java:71)\n\tat org.apache.hadoop.mapreduce.jobhistory.JobHistoryParser.parse(JobHistoryParser.java:139)\n\tat org.apache.hadoop.mapreduce.v2.app.MRAppMaster.parsePreviousJobHistory(MRAppMaster.java:1183)\n\tat org.apache.hadoop.mapreduce.v2.app.MRAppMaster.processRecovery(MRAppMaster.java:1152)\n\tat org.apache.hadoop.mapreduce.v2.app.MRAppMaster.serviceStart(MRAppMaster.java:1016)\n\tat org.apache.hadoop.service.AbstractService.start(AbstractService.java:193)\n\tat org.apache.hadoop.mapreduce.v2.app.MRAppMaster$4.run(MRAppMaster.java:1500)\n\tat java.security.AccessController.doPrivileged(Native Method)\n\tat javax.security.auth.Subject.doAs(Subject.java:415)\n\tat org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1628)\n\tat org.apache.hadoop.mapreduce.v2.app.MRAppMaster.initAndStartAppMaster(MRAppMaster.java:1496)\n\tat org.apache.hadoop.mapreduce.v2.app.MRAppMaster.main(MRAppMaster.java:1429)"
+    },
+    "E001586": {
+      "event_id": "E001586",
+      "timestamp": "2015-10-17T15:53:28.272",
+      "level": "WARN",
+      "component": "org.apache.hadoop.mapreduce.v2.app.MRAppMaster",
+      "node": "MININT-75DGDAM1",
+      "container_id": "container_1445062781478_0013_02_000001",
+      "raw_line": "2015-10-17 15:53:28,272 WARN [main] org.apache.hadoop.mapreduce.v2.app.MRAppMaster: Could not parse the old history file. Will not have old AMinfos ",
+      "stack_trace": "java.io.IOException: Incompatible event log version: null\n\tat org.apache.hadoop.mapreduce.jobhistory.EventReader.<init>(EventReader.java:71)\n\tat org.apache.hadoop.mapreduce.v2.app.MRAppMaster.readJustAMInfos(MRAppMaster.java:1229)\n\tat org.apache.hadoop.mapreduce.v2.app.MRAppMaster.processRecovery(MRAppMaster.java:1156)\n\tat org.apache.hadoop.mapreduce.v2.app.MRAppMaster.serviceStart(MRAppMaster.java:1016)\n\tat org.apache.hadoop.service.AbstractService.start(AbstractService.java:193)\n\tat org.apache.hadoop.mapreduce.v2.app.MRAppMaster$4.run(MRAppMaster.java:1500)\n\tat java.security.AccessController.doPrivileged(Native Method)\n\tat javax.security.auth.Subject.doAs(Subject.java:415)\n\tat org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1628)\n\tat org.apache.hadoop.mapreduce.v2.app.MRAppMaster.initAndStartAppMaster(MRAppMaster.java:1496)\n\tat org.apache.hadoop.mapreduce.v2.app.MRAppMaster.main(MRAppMaster.java:1429)"
+    },
+    "E003478": {
+      "event_id": "E003478",
+      "timestamp": "2015-10-17T15:56:06.121",
+      "level": "WARN",
+      "component": "org.apache.hadoop.mapreduce.lib.output.FileOutputCommitter",
+      "node": "MININT-75DGDAM1",
+      "container_id": "container_1445062781478_0013_02_000001",
+      "raw_line": "2015-10-17 15:56:06,121 WARN [CommitterEvent Processor #1] org.apache.hadoop.mapreduce.lib.output.FileOutputCommitter: Could not delete hdfs://msra-sa-41:9000/pageout/out3/_temporary/2/_temporary/attempt_1445062781478_0013_m_000000_1001",
+      "stack_trace": ""
+    },
+    "E003480": {
+      "event_id": "E003480",
+      "timestamp": "2015-10-17T15:56:06.121",
+      "level": "INFO",
+      "component": "org.apache.hadoop.ipc.Server",
+      "node": "MININT-75DGDAM1",
+      "container_id": "container_1445062781478_0013_02_000001",
+      "raw_line": "2015-10-17 15:56:06,121 INFO [Socket Reader #1 for port 52881] org.apache.hadoop.ipc.Server: Socket Reader #1 for port 52881: readAndProcess from client 10.190.173.170 threw exception [java.io.IOException: An existing connection was forcibly closed by the remote host]",
+      "stack_trace": "java.io.IOException: An existing connection was forcibly closed by the remote host\n\tat sun.nio.ch.SocketDispatcher.read0(Native Method)\n\tat sun.nio.ch.SocketDispatcher.read(SocketDispatcher.java:43)\n\tat sun.nio.ch.IOUtil.readIntoNativeBuffer(IOUtil.java:223)\n\tat sun.nio.ch.IOUtil.read(IOUtil.java:197)\n\tat sun.nio.ch.SocketChannelImpl.read(SocketChannelImpl.java:379)\n\tat org.apache.hadoop.ipc.Server.channelRead(Server.java:2593)\n\tat org.apache.hadoop.ipc.Server.access$2800(Server.java:135)\n\tat org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:1471)\n\tat org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:762)\n\tat org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:636)\n\tat org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:607)"
+    },
+    "E003504": {
+      "event_id": "E003504",
+      "timestamp": "2015-10-17T15:56:06.652",
+      "level": "WARN",
+      "component": "org.apache.hadoop.mapreduce.lib.output.FileOutputCommitter",
+      "node": "MININT-75DGDAM1",
+      "container_id": "container_1445062781478_0013_02_000001",
+      "raw_line": "2015-10-17 15:56:06,652 WARN [CommitterEvent Processor #2] org.apache.hadoop.mapreduce.lib.output.FileOutputCommitter: Could not delete hdfs://msra-sa-41:9000/pageout/out3/_temporary/2/_temporary/attempt_1445062781478_0013_m_000003_1001",
+      "stack_trace": ""
+    },
+    "E003506": {
+      "event_id": "E003506",
+      "timestamp": "2015-10-17T15:56:06.730",
+      "level": "INFO",
+      "component": "org.apache.hadoop.ipc.Server",
+      "node": "MININT-75DGDAM1",
+      "container_id": "container_1445062781478_0013_02_000001",
+      "raw_line": "2015-10-17 15:56:06,730 INFO [Socket Reader #1 for port 52881] org.apache.hadoop.ipc.Server: Socket Reader #1 for port 52881: readAndProcess from client 10.86.165.66 threw exception [java.io.IOException: An existing connection was forcibly closed by the remote host]",
+      "stack_trace": "java.io.IOException: An existing connection was forcibly closed by the remote host\n\tat sun.nio.ch.SocketDispatcher.read0(Native Method)\n\tat sun.nio.ch.SocketDispatcher.read(SocketDispatcher.java:43)\n\tat sun.nio.ch.IOUtil.readIntoNativeBuffer(IOUtil.java:223)\n\tat sun.nio.ch.IOUtil.read(IOUtil.java:197)\n\tat sun.nio.ch.SocketChannelImpl.read(SocketChannelImpl.java:379)\n\tat org.apache.hadoop.ipc.Server.channelRead(Server.java:2593)\n\tat org.apache.hadoop.ipc.Server.access$2800(Server.java:135)\n\tat org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:1471)\n\tat org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:762)\n\tat org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:636)\n\tat org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:607)"
+    },
+    "E003590": {
+      "event_id": "E003590",
+      "timestamp": "2015-10-17T15:56:16.637",
+      "level": "WARN",
+      "component": "org.apache.hadoop.mapreduce.lib.output.FileOutputCommitter",
+      "node": "MININT-75DGDAM1",
+      "container_id": "container_1445062781478_0013_02_000001",
+      "raw_line": "2015-10-17 15:56:16,637 WARN [CommitterEvent Processor #3] org.apache.hadoop.mapreduce.lib.output.FileOutputCommitter: Could not delete hdfs://msra-sa-41:9000/pageout/out3/_temporary/2/_temporary/attempt_1445062781478_0013_m_000005_1001",
+      "stack_trace": ""
+    },
+    "E003592": {
+      "event_id": "E003592",
+      "timestamp": "2015-10-17T15:56:16.668",
+      "level": "INFO",
+      "component": "org.apache.hadoop.ipc.Server",
+      "node": "MININT-75DGDAM1",
+      "container_id": "container_1445062781478_0013_02_000001",
+      "raw_line": "2015-10-17 15:56:16,668 INFO [Socket Reader #1 for port 52881] org.apache.hadoop.ipc.Server: Socket Reader #1 for port 52881: readAndProcess from client 10.190.173.170 threw exception [java.io.IOException: An existing connection was forcibly closed by the remote host]",
+      "stack_trace": "java.io.IOException: An existing connection was forcibly closed by the remote host\n\tat sun.nio.ch.SocketDispatcher.read0(Native Method)\n\tat sun.nio.ch.SocketDispatcher.read(SocketDispatcher.java:43)\n\tat sun.nio.ch.IOUtil.readIntoNativeBuffer(IOUtil.java:223)\n\tat sun.nio.ch.IOUtil.read(IOUtil.java:197)\n\tat sun.nio.ch.SocketChannelImpl.read(SocketChannelImpl.java:379)\n\tat org.apache.hadoop.ipc.Server.channelRead(Server.java:2593)\n\tat org.apache.hadoop.ipc.Server.access$2800(Server.java:135)\n\tat org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:1471)\n\tat org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:762)\n\tat org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:636)\n\tat org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:607)"
+    },
+    "E003703": {
+      "event_id": "E003703",
+      "timestamp": "2015-10-17T15:56:47.169",
+      "level": "WARN",
+      "component": "org.apache.hadoop.mapreduce.lib.output.FileOutputCommitter",
+      "node": "MININT-75DGDAM1",
+      "container_id": "container_1445062781478_0013_02_000001",
+      "raw_line": "2015-10-17 15:56:47,169 WARN [CommitterEvent Processor #4] org.apache.hadoop.mapreduce.lib.output.FileOutputCommitter: Could not delete hdfs://msra-sa-41:9000/pageout/out3/_temporary/2/_temporary/attempt_1445062781478_0013_m_000008_1001",
+      "stack_trace": ""
+    }
+  },
+  "errors": []
+}

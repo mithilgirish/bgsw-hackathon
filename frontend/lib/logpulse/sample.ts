@@ -2,25 +2,44 @@
 import type { ResultPayload, Scenario } from "@/types/contracts";
 import type { LogPulseApi } from "./api";
 
-const SAMPLES = {
-  disk_full: () => import("./samples/disk_full.json"),
-  normal: () => import("./samples/normal.json"),
-};
+type Loader = () => Promise<{ default: unknown }>;
 
-const SCENARIOS: Scenario[] = [
+/** Real backend outputs, one per case. The first application of a scenario is its default. */
+const SAMPLES: { id: Scenario["id"]; label: string; applications: [string, Loader][] }[] = [
   {
     id: "disk_full",
     label: "Disk full",
-    default_application_id: "application_1445182159119_0004",
-    application_ids: ["application_1445182159119_0004"],
+    applications: [["application_1445182159119_0004", () => import("./samples/disk_full.json")]],
+  },
+  {
+    id: "machine_down",
+    label: "Machine down",
+    applications: [
+      ["application_1445087491445_0004", () => import("./samples/machine_down.json")],
+      // The backend could not classify this one: the "degraded" state.
+      ["application_1445062781478_0013", () => import("./samples/unclassified.json")],
+    ],
+  },
+  {
+    id: "network_disconnection",
+    label: "Network disconnection",
+    applications: [
+      ["application_1445144423722_0023", () => import("./samples/network_disconnection.json")],
+    ],
   },
   {
     id: "normal",
     label: "Normal operation",
-    default_application_id: "application_1445182159119_0012",
-    application_ids: ["application_1445182159119_0012"],
+    applications: [["application_1445182159119_0012", () => import("./samples/normal.json")]],
   },
 ];
+
+const SCENARIOS: Scenario[] = SAMPLES.map(({ id, label, applications }) => ({
+  id,
+  label,
+  default_application_id: applications[0][0],
+  application_ids: applications.map(([application]) => application),
+}));
 
 let current: ResultPayload | null = null;
 
@@ -28,8 +47,10 @@ export const sampleApi: LogPulseApi = {
   mode: "sample",
   scenarios: async () => SCENARIOS,
   async run(request, onStatus, signal) {
-    const load = SAMPLES[request.scenario_id as keyof typeof SAMPLES];
-    if (!load) throw new Error("There is no sample for this scenario. Connect the backend to run it.");
+    const applications = SAMPLES.find((s) => s.id === request.scenario_id)?.applications;
+    const wanted = request.application_id ?? applications?.[0][0];
+    const load = applications?.find(([application]) => application === wanted)?.[1];
+    if (!load) throw new Error("There is no sample for this case. Connect the backend to run it.");
     const result = structuredClone((await load()).default) as unknown as ResultPayload;
     signal.throwIfAborted();
     for (const timing of result.timings.agents) {

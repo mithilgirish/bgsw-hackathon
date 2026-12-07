@@ -3,6 +3,7 @@ const NAMES: Record<string, string> = {
   machine_down: "Machine down",
   network_disconnection: "Network disconnection",
   none: "No failure",
+  unclassified: "Unclassified problem",
 };
 
 const TTF_REASONS: Record<string, string> = {
