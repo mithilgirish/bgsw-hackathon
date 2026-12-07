@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { api } from "@/lib/logpulse/api";
 
 const PAGES = [
-  { href: "/", label: "Control Tower" },
+  { href: "/", label: "Dashboard" },
   { href: "/evaluation", label: "Evaluation" },
 ] as const;
 

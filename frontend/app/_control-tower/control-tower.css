@@ -133,6 +133,7 @@
 .ct-dot-healthy { background: var(--ct-green); }
 .ct-dot-degraded { background: var(--ct-amber); }
 .ct-dot-critical { background: var(--ct-red); }
+.ct-dot-unknown { background: var(--ct-ink-3); }
 .ct-verdict h1 { margin: 12px 0 16px; font-size: 2.75rem; line-height: 1.08; letter-spacing: -0.03em; overflow-wrap: anywhere; }
 .ct-verdict-text { max-width: 68ch; font-size: 1.0625rem; color: var(--ct-ink-2); }
 .ct-verdict-meta { margin-top: 16px !important; font-size: 0.8125rem; color: var(--ct-ink-3); }

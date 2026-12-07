@@ -11,6 +11,7 @@ const TTF_REASONS: Record<string, string> = {
   insufficient_data: "Not enough data to forecast",
   threshold_exceeded: "Already past the failure threshold",
   forecast: "Forecast from the error trend",
+  task_timeout: "From the warning until Hadoop times the silent task out",
 };
 
 export function humanize(value: string): string {
@@ -28,6 +29,13 @@ export function duration(seconds: number): string {
   const rest = Math.round(seconds % 60);
   return rest ? `${minutes} min ${rest} s` : `${minutes} min`;
 }
+
+const WARNING_SOURCES: Record<string, string> = {
+  silent_task: "A task went silent",
+  model: "Early-warning model",
+  baseline: "Rise in warnings and errors",
+};
+export const warningSource = (source: string | null) => (source ? (WARNING_SOURCES[source] ?? humanize(source)) : "");
 
 /** Positive means the warning came before the failure started. */
 export function warningLead(seconds: number | null) {

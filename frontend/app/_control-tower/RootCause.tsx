@@ -43,7 +43,7 @@ function layout(result: ResultPayload): { nodes: Node[]; edges: Edge[]; hidden: 
         id: `${parent.source}->${node.id}`,
         source: parent.source,
         target: node.id,
-        style: { stroke: color, strokeWidth: fromRoot ? 1.5 : 1 },
+        style: { stroke: color, strokeWidth: fromRoot ? 1.5 : 1, strokeDasharray: parent.dependency ? "5 3" : undefined },
         markerEnd: { type: MarkerType.ArrowClosed, color },
       });
     }
@@ -105,7 +105,7 @@ export function RootCause({ result, onEvidence }: { result: ResultPayload; onEvi
           </div>
           <p className="ct-muted">
             Select a card to read its log lines. Arrows show order and shared containers or machines,
-            not proven cause.
+            not proven cause. Dashed arrows follow a known service dependency.
             {graph.hidden > 0 && ` ${graph.hidden} weaker links are not drawn.`}
           </p>
         </div>

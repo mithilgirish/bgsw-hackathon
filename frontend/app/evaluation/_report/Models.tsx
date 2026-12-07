@@ -188,7 +188,7 @@ export function Runtime({ data, invented }: { data: RuntimeSection; invented: bo
         <div className="ct-empty">
           <p>No runtime has been measured yet.</p>
           <p>
-            Choose “Compare both” on the <Link href="/" className="ct-link">Control Tower</Link> and run an analysis.
+            Choose “Compare both” on the <Link href="/" className="ct-link">Dashboard</Link> and run an analysis.
           </p>
         </div>
       </Section>

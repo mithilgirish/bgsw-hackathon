@@ -3,7 +3,7 @@ import { ControlTower } from "./_control-tower/ControlTower";
 import "./_control-tower/control-tower.css";
 
 export const metadata: Metadata = {
-  title: "LogPulse · Control Tower",
+  title: "LogPulse · Dashboard",
   description: "Predictive incident intelligence for Hadoop cluster logs",
 };
 

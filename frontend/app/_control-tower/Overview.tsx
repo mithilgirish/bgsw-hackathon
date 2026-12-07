@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { AgentTiming, Recommendation, ResultPayload } from "@/types/contracts";
-import { clock, count, day, humanize, milliseconds, percent, timeToFailure } from "./format";
+import { clock, count, day, humanize, milliseconds, percent, timeToFailure, warningLead } from "./format";
 import type { AgentStates } from "./useRun";
 import { Evidence, Icon, RiskBadge } from "./ui";
 
@@ -21,6 +21,7 @@ export function Verdict({
 }) {
   const { summary, root_cause, predictions, recommendations, advisor_summary } = result;
   const healthy = summary.health === "healthy";
+  const incomplete = summary.health === "unknown"; // a step failed: neither healthy nor an incident
   const top = predictions[0];
   // The top-ranked prediction may lack a forecast while another target has one.
   const forecast = predictions.find((p) => p.ttf_seconds !== null && p.risk_level === "High") ?? top;
@@ -40,16 +41,27 @@ export function Verdict({
         <h1>
           {healthy
             ? "No incident detected"
-            : `${humanize(summary.predicted_failure_type)}${atRisk ? ` on node ${atRisk}` : ""}`}
+            : incomplete
+              ? "Analysis incomplete"
+              : `${humanize(summary.predicted_failure_type)}${atRisk ? ` on node ${atRisk}` : ""}`}
         </h1>
         <p className="ct-verdict-text">{advisor_summary.text}</p>
+        {top?.first_warning_at && (
+          <p className="ct-verdict-meta">
+            First warning at {clock(top.first_warning_at)}
+            {top.lead_seconds !== null && ` (${warningLead(top.lead_seconds)})`}
+            {" · "}
+            <Evidence ids={top.warning_evidence} onOpen={onEvidence} label="Lines logged by the first warning" />
+            {" · "}Failure type is diagnosed from the complete log
+          </p>
+        )}
         <p className="ct-verdict-meta">
           Written by {advisor_summary.provider_used}
           {advisor_summary.fallback_used && " (fallback)"}
-          {!healthy && (
+          {!healthy && !incomplete && (
             <>
               {origin && ` · Suspected origin: node ${origin}`}
-              {" · "}Root-cause confidence {percent(root_cause.confidence)}
+              {root_cause.confidence > 0 && ` · Root-cause confidence ${percent(root_cause.confidence)}`}
               {" · "}
               <Evidence ids={root_cause.evidence} onOpen={onEvidence} label="Root cause evidence" />
             </>

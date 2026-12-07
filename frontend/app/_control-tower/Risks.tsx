@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { HealthRow, ResultPayload } from "@/types/contracts";
-import { clock, count, humanize, percent, timeToFailure, warningLead } from "./format";
+import { clock, count, humanize, percent, timeToFailure, warningLead, warningSource } from "./format";
 import { DecisionButtons, type Decide, type OpenEvidence } from "./Overview";
 import { Evidence, RiskBadge, Section } from "./ui";
 
@@ -17,13 +17,16 @@ export function Predictions({ result, onEvidence }: { result: ResultPayload; onE
     );
   }
   return (
-    <Section title="Predictions" note="Ranked by the prediction agent. Scores marked heuristic are not probabilities.">
+    <Section
+      title="Predictions"
+      note="Failure type, risk and evidence are judged from the complete log; the early warning shows what had been logged at the time. Scores marked heuristic are not probabilities."
+    >
       <div className="ct-scroll">
         <table className="ct-table-wide">
           <thead>
             <tr>
               <th>Target</th><th>Likely failure</th><th>Risk</th><th>Score</th>
-              <th>Time to failure</th><th>Warning lead</th><th>Evidence</th>
+              <th>Time to failure</th><th>Early warning</th><th>Evidence</th>
             </tr>
           </thead>
           <tbody>
@@ -45,7 +48,20 @@ export function Predictions({ result, onEvidence }: { result: ResultPayload; onE
                     {ttf.value}
                     <span className="ct-sub">{ttf.reason}</span>
                   </td>
-                  <td>{warningLead(p.lead_seconds)}</td>
+                  <td>
+                    {p.first_warning_at ? clock(p.first_warning_at) : "None"}
+                    {p.first_warning_at && (
+                      <>
+                        <span className="ct-sub">
+                          {warningSource(p.warning_source)}
+                          {p.lead_seconds !== null && ` · ${warningLead(p.lead_seconds)}`}
+                        </span>
+                        <span className="ct-sub">
+                          <Evidence ids={p.warning_evidence} onOpen={onEvidence} label={`${p.target}: known at the warning`} />
+                        </span>
+                      </>
+                    )}
+                  </td>
                   <td><Evidence ids={p.evidence} onOpen={onEvidence} label={`${p.target}: ${humanize(p.failure_type)}`} /></td>
                 </tr>
               );

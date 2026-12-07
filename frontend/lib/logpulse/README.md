@@ -1,4 +1,4 @@
-# Connecting the Control Tower to the backend
+# Connecting the Dashboard to the backend
 
 Create `frontend/.env.local`:
 
