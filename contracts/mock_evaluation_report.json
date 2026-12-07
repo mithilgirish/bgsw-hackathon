@@ -1,0 +1,656 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-07T08:11:59+00:00",
+  "is_mock": true,
+  "window_seconds": 30,
+  "onset_definition": "First log line in a run that is FATAL, or an ERROR (except 'Container complete event for unknown container id'), or reports a task attempt failing or a lost node.",
+  "dataset": {
+    "runs": 55,
+    "normal_runs": 11,
+    "abnormal_runs": 44,
+    "containers": 978,
+    "log_lines": 180896,
+    "train_containers": 17,
+    "test_normal_containers": 150
+  },
+  "classifier": {
+    "status": "ok",
+    "note": "MOCK numbers for layout only.",
+    "labels": [
+      "normal",
+      "disk_full",
+      "machine_down",
+      "network_disconnection"
+    ],
+    "confusion_matrix": [
+      [
+        8,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        6,
+        1,
+        1
+      ],
+      [
+        2,
+        2,
+        22,
+        2
+      ],
+      [
+        1,
+        1,
+        1,
+        4
+      ]
+    ],
+    "accuracy": 0.7273,
+    "macro_precision": 0.6614,
+    "macro_recall": 0.6852,
+    "macro_f1": 0.6702,
+    "pr_auc": 0.71,
+    "samples": 55
+  },
+  "early_warning": {
+    "source": "baseline_threshold",
+    "model_file": null,
+    "in_sample": false,
+    "alarm_threshold": 2.0,
+    "horizon_windows": 4,
+    "lead_time_minutes": {
+      "median": 5.08,
+      "p25": 0.28,
+      "p75": 8.5,
+      "min": 0.12,
+      "max": 11.47
+    },
+    "lead_time_lines": {
+      "median": 271.5,
+      "p25": 71.0,
+      "p75": 450.5,
+      "min": 20.0,
+      "max": 1084.0
+    },
+    "runs_with_onset": 22,
+    "early": 8,
+    "late": 13,
+    "missed": 1,
+    "fpr_normal_containers": {
+      "flagged": 5,
+      "total": 150,
+      "rate": 0.0333
+    },
+    "fpr_normal_runs": {
+      "flagged": 4,
+      "total": 11,
+      "rate": 0.3636
+    },
+    "detection_rate_abnormal_runs": {
+      "flagged": 32,
+      "total": 44,
+      "rate": 0.7273
+    },
+    "window_pr_auc": 0.0983,
+    "window_positive_rate": 0.0947,
+    "by_scenario": [
+      {
+        "scenario": "disk_full",
+        "runs": 9,
+        "runs_with_onset": 5,
+        "alarmed": 6,
+        "early": 0,
+        "median_lead_minutes": null,
+        "median_lead_lines": null
+      },
+      {
+        "scenario": "machine_down",
+        "runs": 28,
+        "runs_with_onset": 13,
+        "alarmed": 19,
+        "early": 4,
+        "median_lead_minutes": 7.08,
+        "median_lead_lines": 350.0
+      },
+      {
+        "scenario": "network_disconnection",
+        "runs": 7,
+        "runs_with_onset": 4,
+        "alarmed": 7,
+        "early": 4,
+        "median_lead_minutes": 0.27,
+        "median_lead_lines": 70.0
+      }
+    ],
+    "runs": [
+      {
+        "run_id": "application_1445062781478_0011",
+        "scenario": "normal",
+        "onset_seconds": null,
+        "first_alarm_seconds": null,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "quiet"
+      },
+      {
+        "run_id": "application_1445062781478_0012",
+        "scenario": "machine_down",
+        "onset_seconds": 904.82,
+        "first_alarm_seconds": 510.0,
+        "lead_seconds": 394.82,
+        "lead_lines": 336,
+        "outcome": "early"
+      },
+      {
+        "run_id": "application_1445062781478_0013",
+        "scenario": "machine_down",
+        "onset_seconds": null,
+        "first_alarm_seconds": 30.0,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "alarm_without_onset"
+      },
+      {
+        "run_id": "application_1445062781478_0014",
+        "scenario": "machine_down",
+        "onset_seconds": null,
+        "first_alarm_seconds": null,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "missed"
+      },
+      {
+        "run_id": "application_1445062781478_0015",
+        "scenario": "machine_down",
+        "onset_seconds": null,
+        "first_alarm_seconds": null,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "missed"
+      },
+      {
+        "run_id": "application_1445062781478_0016",
+        "scenario": "normal",
+        "onset_seconds": null,
+        "first_alarm_seconds": null,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "quiet"
+      },
+      {
+        "run_id": "application_1445062781478_0017",
+        "scenario": "machine_down",
+        "onset_seconds": 964.59,
+        "first_alarm_seconds": 510.0,
+        "lead_seconds": 454.59,
+        "lead_lines": 710,
+        "outcome": "early"
+      },
+      {
+        "run_id": "application_1445062781478_0018",
+        "scenario": "machine_down",
+        "onset_seconds": null,
+        "first_alarm_seconds": 300.0,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "alarm_without_onset"
+      },
+      {
+        "run_id": "application_1445062781478_0019",
+        "scenario": "normal",
+        "onset_seconds": null,
+        "first_alarm_seconds": 150.0,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "false_alarm"
+      },
+      {
+        "run_id": "application_1445062781478_0020",
+        "scenario": "machine_down",
+        "onset_seconds": null,
+        "first_alarm_seconds": 150.0,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "alarm_without_onset"
+      },
+      {
+        "run_id": "application_1445076437777_0001",
+        "scenario": "machine_down",
+        "onset_seconds": null,
+        "first_alarm_seconds": null,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "missed"
+      },
+      {
+        "run_id": "application_1445076437777_0002",
+        "scenario": "normal",
+        "onset_seconds": null,
+        "first_alarm_seconds": null,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "quiet"
+      },
+      {
+        "run_id": "application_1445076437777_0003",
+        "scenario": "machine_down",
+        "onset_seconds": 1078.1,
+        "first_alarm_seconds": 390.0,
+        "lead_seconds": 688.1,
+        "lead_lines": 207,
+        "outcome": "early"
+      },
+      {
+        "run_id": "application_1445076437777_0004",
+        "scenario": "machine_down",
+        "onset_seconds": 904.75,
+        "first_alarm_seconds": 930.0,
+        "lead_seconds": -25.25,
+        "lead_lines": null,
+        "outcome": "late"
+      },
+      {
+        "run_id": "application_1445076437777_0005",
+        "scenario": "normal",
+        "onset_seconds": null,
+        "first_alarm_seconds": 30.0,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "false_alarm"
+      },
+      {
+        "run_id": "application_1445087491445_0001",
+        "scenario": "machine_down",
+        "onset_seconds": null,
+        "first_alarm_seconds": 1050.0,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "alarm_without_onset"
+      },
+      {
+        "run_id": "application_1445087491445_0002",
+        "scenario": "machine_down",
+        "onset_seconds": 177.54,
+        "first_alarm_seconds": 1050.0,
+        "lead_seconds": -872.46,
+        "lead_lines": null,
+        "outcome": "late"
+      },
+      {
+        "run_id": "application_1445087491445_0003",
+        "scenario": "machine_down",
+        "onset_seconds": null,
+        "first_alarm_seconds": 1050.0,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "alarm_without_onset"
+      },
+      {
+        "run_id": "application_1445087491445_0004",
+        "scenario": "machine_down",
+        "onset_seconds": 179.41,
+        "first_alarm_seconds": 210.0,
+        "lead_seconds": -30.59,
+        "lead_lines": null,
+        "outcome": "late"
+      },
+      {
+        "run_id": "application_1445087491445_0005",
+        "scenario": "normal",
+        "onset_seconds": 203.78,
+        "first_alarm_seconds": 150.0,
+        "lead_seconds": 53.78,
+        "lead_lines": 546,
+        "outcome": "false_alarm"
+      },
+      {
+        "run_id": "application_1445087491445_0006",
+        "scenario": "machine_down",
+        "onset_seconds": null,
+        "first_alarm_seconds": null,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "missed"
+      },
+      {
+        "run_id": "application_1445087491445_0007",
+        "scenario": "normal",
+        "onset_seconds": 148.75,
+        "first_alarm_seconds": null,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "quiet"
+      },
+      {
+        "run_id": "application_1445087491445_0008",
+        "scenario": "machine_down",
+        "onset_seconds": null,
+        "first_alarm_seconds": null,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "missed"
+      },
+      {
+        "run_id": "application_1445087491445_0009",
+        "scenario": "machine_down",
+        "onset_seconds": 151.9,
+        "first_alarm_seconds": 180.0,
+        "lead_seconds": -28.1,
+        "lead_lines": null,
+        "outcome": "late"
+      },
+      {
+        "run_id": "application_1445087491445_0010",
+        "scenario": "machine_down",
+        "onset_seconds": 149.61,
+        "first_alarm_seconds": 180.0,
+        "lead_seconds": -30.39,
+        "lead_lines": null,
+        "outcome": "late"
+      },
+      {
+        "run_id": "application_1445094324383_0001",
+        "scenario": "machine_down",
+        "onset_seconds": null,
+        "first_alarm_seconds": null,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "missed"
+      },
+      {
+        "run_id": "application_1445094324383_0002",
+        "scenario": "machine_down",
+        "onset_seconds": 868.95,
+        "first_alarm_seconds": null,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "missed"
+      },
+      {
+        "run_id": "application_1445094324383_0003",
+        "scenario": "machine_down",
+        "onset_seconds": 259.8,
+        "first_alarm_seconds": 270.0,
+        "lead_seconds": -10.2,
+        "lead_lines": null,
+        "outcome": "late"
+      },
+      {
+        "run_id": "application_1445094324383_0004",
+        "scenario": "machine_down",
+        "onset_seconds": 257.41,
+        "first_alarm_seconds": 270.0,
+        "lead_seconds": -12.59,
+        "lead_lines": null,
+        "outcome": "late"
+      },
+      {
+        "run_id": "application_1445094324383_0005",
+        "scenario": "machine_down",
+        "onset_seconds": 259.75,
+        "first_alarm_seconds": 270.0,
+        "lead_seconds": -10.25,
+        "lead_lines": null,
+        "outcome": "late"
+      },
+      {
+        "run_id": "application_1445144423722_0020",
+        "scenario": "network_disconnection",
+        "onset_seconds": 253.86,
+        "first_alarm_seconds": 240.0,
+        "lead_seconds": 13.86,
+        "lead_lines": 72,
+        "outcome": "early"
+      },
+      {
+        "run_id": "application_1445144423722_0021",
+        "scenario": "normal",
+        "onset_seconds": null,
+        "first_alarm_seconds": 240.0,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "false_alarm"
+      },
+      {
+        "run_id": "application_1445144423722_0022",
+        "scenario": "network_disconnection",
+        "onset_seconds": 915.05,
+        "first_alarm_seconds": 240.0,
+        "lead_seconds": 675.05,
+        "lead_lines": 1084,
+        "outcome": "early"
+      },
+      {
+        "run_id": "application_1445144423722_0023",
+        "scenario": "network_disconnection",
+        "onset_seconds": 228.16,
+        "first_alarm_seconds": 210.0,
+        "lead_seconds": 18.16,
+        "lead_lines": 68,
+        "outcome": "early"
+      },
+      {
+        "run_id": "application_1445144423722_0024",
+        "scenario": "normal",
+        "onset_seconds": null,
+        "first_alarm_seconds": null,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "quiet"
+      },
+      {
+        "run_id": "application_1445175094696_0001",
+        "scenario": "network_disconnection",
+        "onset_seconds": null,
+        "first_alarm_seconds": 420.0,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "alarm_without_onset"
+      },
+      {
+        "run_id": "application_1445175094696_0002",
+        "scenario": "network_disconnection",
+        "onset_seconds": null,
+        "first_alarm_seconds": 420.0,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "alarm_without_onset"
+      },
+      {
+        "run_id": "application_1445175094696_0003",
+        "scenario": "network_disconnection",
+        "onset_seconds": 397.15,
+        "first_alarm_seconds": 390.0,
+        "lead_seconds": 7.15,
+        "lead_lines": 20,
+        "outcome": "early"
+      },
+      {
+        "run_id": "application_1445175094696_0004",
+        "scenario": "network_disconnection",
+        "onset_seconds": null,
+        "first_alarm_seconds": 240.0,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "alarm_without_onset"
+      },
+      {
+        "run_id": "application_1445175094696_0005",
+        "scenario": "normal",
+        "onset_seconds": null,
+        "first_alarm_seconds": null,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "quiet"
+      },
+      {
+        "run_id": "application_1445182159119_0001",
+        "scenario": "disk_full",
+        "onset_seconds": null,
+        "first_alarm_seconds": null,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "missed"
+      },
+      {
+        "run_id": "application_1445182159119_0002",
+        "scenario": "disk_full",
+        "onset_seconds": 295.38,
+        "first_alarm_seconds": 300.0,
+        "lead_seconds": -4.62,
+        "lead_lines": null,
+        "outcome": "late"
+      },
+      {
+        "run_id": "application_1445182159119_0003",
+        "scenario": "disk_full",
+        "onset_seconds": 308.94,
+        "first_alarm_seconds": 330.0,
+        "lead_seconds": -21.06,
+        "lead_lines": null,
+        "outcome": "late"
+      },
+      {
+        "run_id": "application_1445182159119_0004",
+        "scenario": "disk_full",
+        "onset_seconds": 306.18,
+        "first_alarm_seconds": 330.0,
+        "lead_seconds": -23.82,
+        "lead_lines": null,
+        "outcome": "late"
+      },
+      {
+        "run_id": "application_1445182159119_0005",
+        "scenario": "disk_full",
+        "onset_seconds": null,
+        "first_alarm_seconds": null,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "missed"
+      },
+      {
+        "run_id": "application_1445182159119_0011",
+        "scenario": "disk_full",
+        "onset_seconds": null,
+        "first_alarm_seconds": 360.0,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "alarm_without_onset"
+      },
+      {
+        "run_id": "application_1445182159119_0012",
+        "scenario": "normal",
+        "onset_seconds": null,
+        "first_alarm_seconds": null,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "quiet"
+      },
+      {
+        "run_id": "application_1445182159119_0013",
+        "scenario": "disk_full",
+        "onset_seconds": null,
+        "first_alarm_seconds": null,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "missed"
+      },
+      {
+        "run_id": "application_1445182159119_0014",
+        "scenario": "disk_full",
+        "onset_seconds": 448.21,
+        "first_alarm_seconds": 450.0,
+        "lead_seconds": -1.79,
+        "lead_lines": null,
+        "outcome": "late"
+      },
+      {
+        "run_id": "application_1445182159119_0015",
+        "scenario": "disk_full",
+        "onset_seconds": 111.24,
+        "first_alarm_seconds": 120.0,
+        "lead_seconds": -8.76,
+        "lead_lines": null,
+        "outcome": "late"
+      },
+      {
+        "run_id": "application_1445182159119_0016",
+        "scenario": "machine_down",
+        "onset_seconds": 754.97,
+        "first_alarm_seconds": 540.0,
+        "lead_seconds": 214.97,
+        "lead_lines": 364,
+        "outcome": "early"
+      },
+      {
+        "run_id": "application_1445182159119_0017",
+        "scenario": "machine_down",
+        "onset_seconds": null,
+        "first_alarm_seconds": null,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "missed"
+      },
+      {
+        "run_id": "application_1445182159119_0018",
+        "scenario": "machine_down",
+        "onset_seconds": null,
+        "first_alarm_seconds": null,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "missed"
+      },
+      {
+        "run_id": "application_1445182159119_0019",
+        "scenario": "machine_down",
+        "onset_seconds": null,
+        "first_alarm_seconds": 990.0,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "alarm_without_onset"
+      },
+      {
+        "run_id": "application_1445182159119_0020",
+        "scenario": "machine_down",
+        "onset_seconds": null,
+        "first_alarm_seconds": 60.0,
+        "lead_seconds": null,
+        "lead_lines": null,
+        "outcome": "alarm_without_onset"
+      }
+    ]
+  },
+  "ttf": {
+    "threshold": 0.0246,
+    "signal": "share of WARN/ERROR/FATAL lines per 30s window, whole run",
+    "forecasts_before_onset": 25,
+    "windows_before_onset": 327,
+    "coverage": 0.0765,
+    "runs_with_forecast": 9,
+    "median_abs_error_seconds": 329.7,
+    "median_actual_seconds": 364.8,
+    "baseline_median_abs_error_seconds": 243.2,
+    "false_forecast_windows_normal": {
+      "flagged": 17,
+      "total": 167,
+      "rate": 0.1018
+    }
+  },
+  "runtime": {
+    "status": "ok",
+    "sequential_ms": 4200.0,
+    "parallel_ms": 2100.0,
+    "speedup_x": 2.0
+  },
+  "caveats": [
+    "MOCK DATA: classifier and runtime numbers are invented.",
+    "Early-warning figures are for a simple threshold baseline; no trained Agent 4 model yet.",
+    "Almost every run, faulty ones included, still ends with the job succeeding. Onset means the first serious fault line, not a crashed job.",
+    "Only 11 normal and 44 abnormal runs: treat every figure as indicative.",
+    "hadoop_train and hadoop_test_normal are split by container, so they share runs.",
+    "TTF confidence is a fit-quality heuristic, not a probability."
+  ]
+}
