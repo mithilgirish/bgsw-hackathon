@@ -76,6 +76,9 @@ export function Verdict({
             <p className="ct-ttf-value">{timeToFailure(forecast.ttf_seconds, forecast.ttf_status).value}</p>
             <p>
               {timeToFailure(forecast.ttf_seconds, forecast.ttf_status).reason} · for {forecast.target}
+              {forecast.ttf_status === "task_timeout" &&
+                forecast.first_warning_at &&
+                `, counted from ${clock(forecast.first_warning_at)}`}
               {forecast.ttf_status === "forecast" && ` · ${percent(forecast.ttf_confidence)} confidence`}
             </p>
           </div>

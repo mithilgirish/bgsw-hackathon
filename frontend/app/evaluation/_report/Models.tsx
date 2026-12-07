@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { count, duration, humanize, milliseconds, percent } from "@/app/_control-tower/format";
 import { Section } from "@/app/_control-tower/ui";
-import type { ClassifierSection, RuntimeSection, TTFSection } from "@/types/evaluation";
+import type { ClassifierSection, RuntimeSection, TrainedModelSection, TTFSection } from "@/types/evaluation";
 
 /** Marks numbers that exist only to lay the page out. */
 function Title({ text, invented }: { text: string; invented?: boolean }) {
@@ -95,6 +95,55 @@ export function TimeToFailure({ data }: { data: TTFSection }) {
 }
 
 const ratio = (value: number | null) => (value === null ? "Not measurable" : percent(value));
+
+export function TrainedModels({ data }: { data: TrainedModelSection }) {
+  const facts = [
+    ["Failure type correct", `${percent(data.failure_type_accuracy)} ± ${percent(data.failure_type_accuracy_std)}`],
+    ["Always guessing one type", percent(data.majority_baseline)],
+    ["Job failure ROC-AUC", `${data.job_detector_roc_auc.toFixed(2)} ± ${data.job_detector_roc_auc_std.toFixed(2)}`],
+    ["Jobs", count(data.jobs)],
+    ["Normal jobs", count(data.normal_jobs)],
+  ];
+  const note =
+    "Measured by the training run with 5-fold cross-validation grouped by job" +
+    (data.held_out_jobs ? `; ${count(data.held_out_jobs)} demo jobs were kept out of training entirely.` : ".");
+  return (
+    <Section title="Trained models the dashboard uses" note={note}>
+      <dl className="ct-facts">
+        {facts.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <h3 className="ev-subhead">Early-warning model on a partial log</h3>
+      <div className="ct-scroll">
+        <table className="ct-table-wide ev-partial">
+          <thead>
+            <tr>
+              <th>Share of log seen</th><th>Faulty containers at High risk</th>
+              <th>Normal containers at High risk</th><th>ROC-AUC</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.early_warning.map((row) => (
+              <tr key={row.log_seen_percent}>
+                <th scope="row">{row.log_seen_percent}%</th>
+                <td>{percent(row.caught_at_high)}</td>
+                <td>{percent(row.false_alarms_at_high)}</td>
+                <td>{row.roc_auc.toFixed(2)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="ct-muted ev-settings">
+        Faulty containers that look exactly like normal ones are left out of the first and last column.
+      </p>
+    </Section>
+  );
+}
 const share = (part: number, whole: number) => (whole ? part / whole : null);
 
 export function Classifier({ data, invented }: { data: ClassifierSection; invented: boolean }) {

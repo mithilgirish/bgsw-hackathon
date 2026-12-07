@@ -1,14 +1,16 @@
 /**
  * The only place the UI talks to the backend.
  *
- * NEXT_PUBLIC_API_URL=http://localhost:8000  -> live backend
- * unset, or NEXT_PUBLIC_USE_MOCKS=true       -> bundled sample data
+ * default                      -> live backend, through this server's /api proxy (see next.config.ts)
+ * NEXT_PUBLIC_API_URL=<url>    -> live backend, called directly (the backend must allow this origin in CORS)
+ * NEXT_PUBLIC_USE_MOCKS=true   -> bundled sample data, no backend needed
  */
 import type {
   ChatRequest,
   ChatResponse,
   DecisionRequest,
   DecisionResponse,
+  Health,
   ResultPayload,
   RunRequest,
   RunResponse,
@@ -19,8 +21,11 @@ import type {
 import type { EvaluationReport } from "@/types/evaluation";
 import { sampleApi } from "./sample";
 
+export type BackendStatus = "ready" | "no_data" | "offline";
+
 export interface LogPulseApi {
   mode: "live" | "sample";
+  status(signal?: AbortSignal): Promise<BackendStatus>;
   scenarios(signal?: AbortSignal): Promise<Scenario[]>;
   run(
     request: RunRequest,
@@ -33,8 +38,9 @@ export interface LogPulseApi {
 }
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
-const MOCKS = process.env.NEXT_PUBLIC_USE_MOCKS;
-const USE_SAMPLE = MOCKS === "true" || (MOCKS !== "false" && !API_URL);
+const USE_SAMPLE = process.env.NEXT_PUBLIC_USE_MOCKS === "true";
+const UNREACHABLE =
+  "The backend did not respond. Start it with `uv run uvicorn app.main:app --port 8000`, then try again.";
 
 const REQUEST_TIMEOUT_MS = 20_000;
 const CHAT_TIMEOUT_MS = 60_000;
@@ -51,11 +57,11 @@ async function call<T>(path: string, init: RequestInit = {}, timeout = REQUEST_T
     response = await fetch(`${API_URL}/api${path}`, { ...init, signal: AbortSignal.any(signals) });
   } catch (error) {
     if (init.signal?.aborted) throw error;
-    throw new ApiError(
-      `The backend at ${API_URL || "this address"} did not respond. Check that it is running and allows this origin.`,
-    );
+    throw new ApiError(UNREACHABLE);
   }
   const body = await response.json().catch(() => null);
+  // The proxy answers with a plain-text 5xx when nothing is listening behind it.
+  if (!response.ok && response.status >= 500 && body === null) throw new ApiError(UNREACHABLE);
   if (!response.ok) {
     // FastAPI sends `detail` as a string, or a list for validation errors.
     const detail = Array.isArray(body?.detail) ? body.detail[0]?.msg : body?.detail;
@@ -156,6 +162,14 @@ function assertReport(value: EvaluationReport): EvaluationReport {
 
 const liveApi: LogPulseApi = {
   mode: "live",
+  async status(signal) {
+    try {
+      const health = await call<Health>("/health", { signal }, 5_000);
+      return health.data_available ? "ready" : "no_data";
+    } catch {
+      return "offline";
+    }
+  },
   async scenarios(signal) {
     const list = await call<Scenario[]>("/scenarios", { signal });
     if (!Array.isArray(list)) throw new ApiError("The backend did not return a list of scenarios.");

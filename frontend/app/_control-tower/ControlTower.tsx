@@ -55,7 +55,7 @@ export function ControlTower() {
         loaded.current = true;
         setScenarios(list);
         const first = list.find((s) => s.id === "disk_full") ?? list[0];
-        if (!first) return fail("The backend has no scenarios. Check that its data folder is in place.");
+        if (!first) return fail("The backend has no data yet. Run `uv run python -m scripts.setup_data`, then try again.");
         setScenarioId(first.id);
         run(first.id, null, "parallel");
       },

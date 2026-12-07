@@ -72,6 +72,9 @@
 .ct-source::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ct-green); }
 .ct-source-sample { padding: 3px 10px; border-radius: 999px; background: var(--ct-amber-wash); color: var(--ct-amber-ink); }
 .ct-source-sample::before { background: var(--ct-amber); }
+.ct-source-checking::before { background: var(--ct-ink-3); }
+.ct-source-no_data::before { background: var(--ct-amber); }
+.ct-source-offline::before { background: var(--ct-red); }
 
 /* Controls */
 .ct-button, .ct-button-quiet {

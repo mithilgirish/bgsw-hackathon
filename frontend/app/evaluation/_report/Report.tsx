@@ -7,7 +7,7 @@ import { Icon, Section } from "@/app/_control-tower/ui";
 import { api } from "@/lib/logpulse/api";
 import type { EvaluationReport, Rate } from "@/types/evaluation";
 import { EarlyWarning, Runs } from "./EarlyWarning";
-import { Classifier, Runtime, TimeToFailure } from "./Models";
+import { Classifier, Runtime, TimeToFailure, TrainedModels } from "./Models";
 
 const outOf = (rate: Rate) => (rate.total ? `${count(rate.flagged)} of ${count(rate.total)}` : "Not measurable");
 
@@ -26,7 +26,7 @@ function Summary({ report }: { report: EvaluationReport }) {
           {warning.source === "baseline_threshold" ? (
             <span className="ct-risk ct-risk-medium">
               <Icon name="medium" size={14} />
-              Baseline threshold, not a trained model
+              Simple baseline rule, not the trained models
             </span>
           ) : (
             <span className="ct-risk ct-risk-low">
@@ -172,9 +172,12 @@ export function Report() {
                 </ul>
               </aside>
             )}
+            {report.trained_models && <TrainedModels data={report.trained_models} />}
             <EarlyWarning data={report.early_warning} />
             <TimeToFailure data={report.ttf} />
-            <Classifier data={report.classifier} invented={report.is_mock} />
+            {(report.classifier.status === "ok" || !report.trained_models) && (
+              <Classifier data={report.classifier} invented={report.is_mock} />
+            )}
             <Runtime data={report.runtime} invented={report.is_mock} />
             <Runs runs={report.early_warning.runs} />
             <Dataset report={report} />

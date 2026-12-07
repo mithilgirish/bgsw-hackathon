@@ -1,13 +1,48 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { api } from "@/lib/logpulse/api";
+import { useEffect, useState, type ReactNode } from "react";
+import { api, type BackendStatus } from "@/lib/logpulse/api";
 
 const PAGES = [
   { href: "/", label: "Dashboard" },
   { href: "/evaluation", label: "Evaluation" },
 ] as const;
+
+const SOURCES: Record<BackendStatus | "checking", string> = {
+  checking: "Connecting",
+  ready: "Live backend",
+  no_data: "Backend has no data",
+  offline: "Backend offline",
+};
+const CHECK_EVERY_MS = 15_000;
+
+/** What the page is showing: sample data, or the live backend and whether it can be reached. */
+function Source() {
+  const [status, setStatus] = useState<BackendStatus | "checking">("checking");
+
+  useEffect(() => {
+    if (api.mode === "sample") return;
+    const controller = new AbortController();
+    const check = () =>
+      void api.status(controller.signal).then((next) => {
+        if (!controller.signal.aborted) setStatus(next);
+      });
+    check();
+    const timer = setInterval(check, CHECK_EVERY_MS);
+    return () => {
+      controller.abort();
+      clearInterval(timer);
+    };
+  }, []);
+
+  if (api.mode === "sample") return <span className="ct-source ct-source-sample">Sample data</span>;
+  return (
+    <span className={`ct-source ct-source-${status}`} role="status">
+      {SOURCES[status]}
+    </span>
+  );
+}
 
 export function TopBar({
   current,
@@ -31,9 +66,7 @@ export function TopBar({
               </Link>
             ))}
           </nav>
-          <span className={`ct-source ct-source-${api.mode}`}>
-            {api.mode === "live" ? "Live backend" : "Sample data"}
-          </span>
+          <Source />
           {children}
         </div>
       </header>

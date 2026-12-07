@@ -1,23 +1,17 @@
-# Connecting the Dashboard to the backend
+# How the Dashboard reaches the backend
 
-Create `frontend/.env.local`:
-
-```
-NEXT_PUBLIC_API_URL=http://localhost:8000
-```
-
-Restart `npm run dev` (these values are fixed at build time). The badge in the top bar
-changes from "Sample data" to "Live backend".
+The browser calls `/api/...` on the frontend server, which forwards to the backend (`next.config.ts`).
+There is nothing to configure when the backend runs on `127.0.0.1:8000`.
 
 | Setting | Result |
 |---|---|
-| no `NEXT_PUBLIC_API_URL` | bundled sample data |
-| `NEXT_PUBLIC_API_URL` set | live backend |
-| `NEXT_PUBLIC_USE_MOCKS=true` | sample data, even with a URL |
-| `NEXT_PUBLIC_USE_MOCKS=false` and no URL | live, same origin (`/api/...` behind a reverse proxy) |
+| nothing | live backend at `http://127.0.0.1:8000` |
+| `BACKEND_URL=<url>` | live backend somewhere else (read at build time) |
+| `NEXT_PUBLIC_API_URL=<url>` | the browser calls the backend directly; add this origin to `CORS_ORIGINS` |
+| `NEXT_PUBLIC_USE_MOCKS=true` | bundled sample data, no backend needed |
 
-The backend must allow the frontend's origin in CORS (`localhost:3000` is allowed by default).
+Restart `npm run dev`, or rebuild, after changing any of these.
 
 - All requests are in `api.ts`. No component calls `fetch` directly.
-- Types are copied from `contracts/api.ts`. After a contract change run
-  `npm run sync:contracts`, then `npm run typecheck`.
+- Types are copied from `contracts/`. After a contract change run `npm run sync:contracts`,
+  then `npm run typecheck`.

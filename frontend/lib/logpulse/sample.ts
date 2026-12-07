@@ -48,6 +48,7 @@ let current: ResultPayload | null = null;
 
 export const sampleApi: LogPulseApi = {
   mode: "sample",
+  status: async () => "ready",
   scenarios: async () => SCENARIOS,
   async run(request, onStatus, signal) {
     const applications = SAMPLES.find((s) => s.id === request.scenario_id)?.applications;

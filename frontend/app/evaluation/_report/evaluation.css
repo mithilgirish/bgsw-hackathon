@@ -42,6 +42,8 @@
 
 .ct .ev-subhead { margin: 24px 0 8px; }
 .ct .ev-matrix { max-width: 860px; }
+.ct .ev-partial { max-width: 860px; }
+.ct .ev-partial tbody th { position: static; border-bottom: 1px solid var(--ct-line); font-weight: 500; }
 .ct .ev-matrix tbody th { position: static; border-bottom: 1px solid var(--ct-line); font-weight: 500; }
 .ct .ev-matrix td { padding-left: 12px; border: 1px solid #fff; border-bottom-color: var(--ct-line); }
 .ct .ev-matrix tbody tr:hover { background: none; }
