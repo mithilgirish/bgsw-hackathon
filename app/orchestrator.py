@@ -7,6 +7,7 @@ from __future__ import annotations
 import asyncio
 import multiprocessing
 import time
+import uuid
 from collections.abc import Awaitable, Callable
 from concurrent.futures import ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
@@ -21,7 +22,7 @@ from app.config import Settings
 from app.llm import client
 from app.ml import loader, suite
 from app.state import PipelineState
-from app.utils import cache, metrics, scenarios
+from app.utils import cache, metrics, progress, scenarios
 from contracts.schemas import ResultPayload
 
 PIPELINE_VERSION = "10"  # bump when agent logic changes, so old cached results are ignored
@@ -35,14 +36,19 @@ def now() -> str:
 
 
 _pool: ProcessPoolExecutor | None = None
+_progress_queue = None
 
 
 def process_pool() -> ProcessPoolExecutor:
     """One long-lived pool: threads cannot run these CPU-bound agents at the same time."""
-    global _pool
+    global _pool, _progress_queue
     if _pool is None:
         # "spawn" on every OS: forking a process that already runs threads can deadlock.
-        _pool = ProcessPoolExecutor(max_workers=len(PARALLEL), mp_context=multiprocessing.get_context("spawn"))
+        context = multiprocessing.get_context("spawn")
+        _progress_queue = context.Queue()
+        progress.listen(_progress_queue)
+        _pool = ProcessPoolExecutor(max_workers=len(PARALLEL), mp_context=context,
+                                    initializer=progress.connect, initargs=(_progress_queue,))
     return _pool
 
 
@@ -66,10 +72,13 @@ def warm_up(settings: Settings) -> None:
 
 
 def shutdown() -> None:
-    global _pool
+    global _pool, _progress_queue
     if _pool is not None:
         _pool.shutdown(cancel_futures=True)
         _pool = None
+    if _progress_queue is not None:
+        _progress_queue.put(None)  # ends the listener thread
+        _progress_queue = None
 
 
 def empty_outputs(settings: Settings) -> dict:
@@ -89,19 +98,63 @@ def empty_outputs(settings: Settings) -> dict:
     }
 
 
+def findings(agent: str, update: dict) -> dict[str, int | str]:
+    """What a finished agent measured, for the live view. Read from its output, so it cannot differ from it."""
+    if agent == "ingestion":
+        found = update["ingestion"]
+        return {"Log events": found["total_events"], "Containers": found["containers"], "Errors": found["error_count"],
+                "Warnings": found["warn_count"], "Templates": found["templates"]}
+    if agent == "anomaly":
+        found = update["anomalies"]
+        values = {"Anomalous windows": found["anomaly_count"], "Silent tasks": len(found["silent"])}
+        if model := found.get("model"):
+            values["Containers flagged"] = model["deeplog"]["containers_flagged"]
+            values["Job failure probability"] = f"{model['job']['failure_probability']:.0%}"
+        return values
+    if agent == "correlation":
+        found = update["correlation"]
+        return {"Event groups": len(found["graph"]["nodes"]), "Links": len(found["graph"]["edges"]),
+                "Likely cause": found["root_cause"]["failure_type"].replace("_", " ")}
+    if agent == "metrics":
+        found = update["metrics"]
+        return {"Time windows": len(found["points"]), "Machines": len(found["node_health"]),
+                "Services": len(found["service_health"])}
+    if agent == "prediction":
+        items = update["predictions"]["items"]
+        values = {"Targets at risk": len(items), "High risk": sum(p["risk_level"] == "High" for p in items)}
+        if items:
+            values["Top target"] = items[0]["target"]
+        return values
+    found = update["advice"]
+    return {"Actions": len(found["recommendations"]), "Written by": found["provider_used"]}
+
+
 def build_graph(mode: str, settings: Settings, emit: Emit):
     """Compile a graph for one run. `mode` is "parallel" or "sequential"."""
 
-    def guarded(name: str, key: str, work: Callable[[PipelineState], Awaitable[dict]], fallback):
-        """Per-agent timeout, retry with backoff, graceful fallback, live status."""
+    def guarded(name: str, key: str, work: Callable[[PipelineState, progress.Sink], Awaitable[dict]], fallback):
+        """Per-agent timeout, retry with backoff, graceful fallback, live status and progress."""
         async def node(state: PipelineState) -> dict:
             emit({"agent": name, "state": "running", "at": now()})
+            loop, measured, running = asyncio.get_running_loop(), {}, [True]
+
+            def forward(update: dict) -> None:
+                if running[0]:  # a late message must not turn a finished agent back into a running one
+                    measured.update(update["facts"])
+                    emit({"agent": name, "state": "running", "at": now(), "step": update["step"],
+                          "done": update["done"], "total": update["total"], "facts": dict(measured)})
+
+            def sink(update: dict) -> None:  # called from worker threads and from the listener thread
+                loop.call_soon_threadsafe(forward, update)
+
             started, failure = time.perf_counter(), ""
             for attempt in range(settings.agent_retries + 1):
                 try:
-                    update = await asyncio.wait_for(work(state), settings.agent_timeout)
+                    update = await asyncio.wait_for(work(state, sink), settings.agent_timeout)
                     duration = round((time.perf_counter() - started) * 1000, 1)
-                    emit({"agent": name, "state": "completed", "duration_ms": duration, "at": now()})
+                    running[0] = False
+                    emit({"agent": name, "state": "completed", "duration_ms": duration, "at": now(),
+                          "facts": {**measured, **findings(name, update)}})
                     return {**update, "timings": [{"agent": name, "duration_ms": duration, "status": "completed"}]}
                 except TimeoutError:
                     # The work cannot be cancelled once it is running, so a retry would only run beside it.
@@ -112,6 +165,7 @@ def build_graph(mode: str, settings: Settings, emit: Emit):
                     if attempt < settings.agent_retries:
                         await asyncio.sleep(0.2 * 2 ** attempt)
             duration = round((time.perf_counter() - started) * 1000, 1)
+            running[0] = False
             emit({"agent": name, "state": "failed", "duration_ms": duration, "message": failure, "at": now()})
             if fallback is None:
                 raise RuntimeError(failure)
@@ -119,38 +173,42 @@ def build_graph(mode: str, settings: Settings, emit: Emit):
                     "timings": [{"agent": name, "duration_ms": duration, "status": "failed"}]}
         return node
 
-    async def in_thread(function, *args):
-        return await asyncio.get_running_loop().run_in_executor(None, function, *args)
+    async def in_thread(sink, function, *args):
+        return await asyncio.get_running_loop().run_in_executor(None, progress.run_here, sink, function, *args)
 
-    async def in_worker(function, *args):
+    async def in_worker(sink, function, *args):
         """For the three parallel agents: a worker process, or a thread if processes are unavailable."""
         if settings.agent_executor != "process":
-            return await in_thread(function, *args)
+            return await in_thread(sink, function, *args)
         try:
-            return await asyncio.get_running_loop().run_in_executor(process_pool(), function, *args)
+            pool, token = process_pool(), uuid.uuid4().hex
+            with progress.listening(token, sink):
+                return await asyncio.get_running_loop().run_in_executor(
+                    pool, progress.run_in_worker, token, function, *args)
         except BrokenProcessPool:
             shutdown()
-            return await in_thread(function, *args)
+            return await in_thread(sink, function, *args)
 
-    async def ingest(state):
-        events, summary = await in_thread(ingestion.run, [Path(f) for f in state.files], Path(state.processed_file))
+    async def ingest(state, sink):
+        events, summary = await in_thread(sink, ingestion.run, [Path(f) for f in state.files], Path(state.processed_file))
         return {"events": events, "ingestion": summary}
 
-    async def detect(state):
-        return {"anomalies": await in_worker(anomaly.run, state.events, settings)}
+    async def detect(state, sink):
+        return {"anomalies": await in_worker(sink, anomaly.run, state.events, settings)}
 
-    async def correlate(state):
-        return {"correlation": await in_worker(correlation.run, state.events)}
+    async def correlate(state, sink):
+        return {"correlation": await in_worker(sink, correlation.run, state.events)}
 
-    async def measure(state):
-        return {"metrics": await in_worker(metrics.compute, state.events, settings.window_seconds)}
+    async def measure(state, sink):
+        return {"metrics": await in_worker(sink, metrics.compute, state.events, settings.window_seconds)}
 
-    async def predict(state):
+    async def predict(state, sink):
         return {"predictions": await in_thread(
-            prediction.run, state.events, state.anomalies, state.correlation, settings)}
+            sink, prediction.run, state.events, state.anomalies, state.correlation, settings)}
 
-    async def advise(state):
-        return {"advice": await advisor.run(assemble(state), state.events, settings)}
+    async def advise(state, sink):
+        with progress.reporting_to(sink):
+            return {"advice": await advisor.run(assemble(state), state.events, settings)}
 
     fallback = empty_outputs(settings)
     graph = StateGraph(PipelineState)
@@ -302,7 +360,9 @@ async def run_pipeline(run_id: str, scenario_id: str, application_id: str | None
     if mode == "benchmark":  # warm-up first so neither measured run pays one-off import costs
         # These two only measure the other agents, so they must not spend LLM calls.
         silent = replace(settings, llm_mode="template_only")
+        emit({"agent": "ingestion", "state": "queued", "at": now(), "step": "Warm-up pass, 1 of 3"})
         await execute("parallel", initial(), silent, lambda event: None)
+        emit({"agent": "ingestion", "state": "queued", "at": now(), "step": "Timing a sequential run, 2 of 3"})
         baseline, wall = await execute("sequential", initial(), silent, lambda event: None)
         record_timing(settings, key, "sequential", agents_only(baseline, wall))
     graph_mode = "sequential" if mode == "sequential" else "parallel"

@@ -9,6 +9,7 @@ from app.config import Settings
 from app.llm import jev_client
 from app.ml import classifier, early_warning, features, isoforest, suite
 from app.utils.metrics import stamp
+from app.utils.progress import report
 from app.utils.signals import WEIGHTS
 from app.utils.silence import silent_tasks
 
@@ -45,7 +46,9 @@ def spikes(values: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 def run(events: pd.DataFrame, settings: Settings) -> dict:
     size = settings.window_seconds
+    report("Cutting time windows")
     table = features.windows(events, size, "container")
+    report("Looking for outlier windows", facts={"Time windows": len(table)})
     problem = early_warning.precursor_score(table)
     alarm_threshold, _ = early_warning.thresholds(settings)
     outliers = isoforest.outlier_windows(events, settings)
@@ -69,6 +72,8 @@ def run(events: pd.DataFrame, settings: Settings) -> dict:
 
     found = []
     for i, row in enumerate(table.itertuples(index=False)):
+        if i % 50 == 0:
+            report("Judging time windows", i, len(table), {"Anomalous windows": sum(a["is_anomaly"] for a in found)})
         lines = by_window.get((row.container, row.window))
         if lines is None:
             continue
@@ -107,6 +112,7 @@ def run(events: pd.DataFrame, settings: Settings) -> dict:
             "score": round(float(score), 3), "detectors": detectors, "evidence": evidence,
         })
 
+    report("Looking for silent tasks", facts={"Anomalous windows": sum(a["is_anomaly"] for a in found)})
     silent = silent_tasks(events)
     for task in silent:
         found.append({

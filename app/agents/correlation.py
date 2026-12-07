@@ -8,6 +8,7 @@ import networkx as nx
 import pandas as pd
 
 from app.utils.metrics import stamp
+from app.utils.progress import report
 from app.utils.signals import CAUSES, WEIGHTS, rank_causes
 
 LINK_SECONDS = 180  # an effect must start within this long of its cause
@@ -106,8 +107,11 @@ def suspect_node(events: pd.DataFrame, root: dict, failure_type: str) -> tuple[s
 
 
 def run(events: pd.DataFrame) -> dict:
+    report("Grouping problem events")
     groups = group_problems(events)
+    report("Linking event groups", facts={"Event groups": len(groups)})
     graph = build_graph(groups)
+    report("Ranking likely causes", facts={"Links": graph.number_of_edges()})
     root = pick_root(groups, graph)
     counts = events["signal"].value_counts().to_dict()
     ranking = rank_causes(counts)

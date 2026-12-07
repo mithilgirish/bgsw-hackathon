@@ -16,6 +16,7 @@ import httpx
 from openai import AsyncOpenAI
 
 from app.config import Settings
+from app.utils.progress import report
 
 log = logging.getLogger("logpulse.llm")
 _semaphores: WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Semaphore] = WeakKeyDictionary()
@@ -82,6 +83,7 @@ async def complete_json(system: str, user: str, settings: Settings) -> Reply:
             continue
         try:
             async with semaphore:
+                report(f"Waiting for {model}")
                 if name == "cursor":
                     from app.llm import cursor_client  # imported lazily: optional provider
 

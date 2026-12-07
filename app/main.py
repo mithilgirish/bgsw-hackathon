@@ -38,6 +38,7 @@ from contracts.schemas import (
     RunRequest,
     RunResponse,
     Scenario,
+    StatusEvent,
     StatusResponse,
 )
 
@@ -144,12 +145,18 @@ async def start_run(request: RunRequest):
     slots = _slots.setdefault(asyncio.get_running_loop(), asyncio.Semaphore(settings.max_concurrent_runs))
     LATEST[:] = [run_id]
 
+    def publish(event: dict) -> None:  # the stream sends these as they are, so fill in every contract field
+        record["events"].append(StatusEvent.model_validate(event).model_dump())
+
     async def work() -> None:
+        if slots.locked():  # say why nothing is happening yet
+            publish({"agent": "ingestion", "state": "queued", "step": "Waiting for an earlier run to finish",
+                     "at": orchestrator.now()})
         try:
             async with slots:  # extra runs wait their turn instead of competing for the workers
                 result, record["cached"] = await orchestrator.run_pipeline(
                     run_id, request.scenario_id, request.application_id, request.execution_mode,
-                    request.use_cache, settings, record["events"].append)
+                    request.use_cache, settings, publish)
             cache.write_json(result_path(run_id), result)
             prune_results(orchestrator.cache_dir(settings))
             record["state"] = "completed"

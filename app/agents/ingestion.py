@@ -8,6 +8,7 @@ import pandas as pd
 from app.utils.cache import write_atomic
 from app.utils.metrics import stamp
 from app.utils.parsers import parse_files
+from app.utils.progress import report
 
 PARQUET_COLUMNS = [
     "event_id", "ts", "level", "component", "service", "host_node", "app_id", "container_id", "template_id",
@@ -18,6 +19,7 @@ PARQUET_COLUMNS = [
 
 def run(files: list[Path], processed_file: Path) -> tuple[pd.DataFrame, dict]:
     events = parse_files(files)
+    report("Saving events")
     table = events[PARQUET_COLUMNS].rename(columns={"ts": "timestamp"})
     write_atomic(processed_file, lambda temporary: table.to_parquet(temporary, index=False))
     summary = {

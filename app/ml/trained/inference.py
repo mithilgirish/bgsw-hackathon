@@ -165,11 +165,15 @@ class LogPulsePredictor:
             "notes": notes,
         }
 
-    def analyze_job(self, app_id, containers: dict, partial=False):
+    def analyze_job(self, app_id, containers: dict, partial=False, on_container=None):
         """containers: {container_id: [event ids]} for one job (application)."""
         if not containers:
             raise ValueError("containers must be a non-empty dict")
-        results = [self.analyze_container(cid, ev, partial) for cid, ev in containers.items()]
+        results = []
+        for cid, ev in containers.items():
+            if on_container:  # live progress only
+                on_container(len(results) + 1, len(containers))
+            results.append(self.analyze_container(cid, ev, partial))
 
         sums = np.zeros(self.n_events)
         present = np.zeros(self.n_events)

@@ -10,6 +10,7 @@ import pandas as pd
 
 from app.config import Settings
 from app.llm import client
+from app.utils.progress import report
 
 SYSTEM = (
     "You are the LogPulse Advisor for Hadoop operators. Use only the facts and log lines provided. "
@@ -218,6 +219,7 @@ async def ask(prompt: str, settings: Settings, budget: float) -> client.Reply:
 
 
 async def run(result: dict, events: pd.DataFrame, settings: Settings) -> dict:
+    report("Choosing runbook actions")
     drafts = template_recommendations(result)
     template = {"summary": template_summary(result), "recommendations": drafts, "provider_used": "template"}
     if not result["predictions"]:  # healthy or incomplete: nothing for a language model to explain

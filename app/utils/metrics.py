@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import pandas as pd
 
+from app.utils.progress import report
+
 
 def stamp(value) -> str:
     return pd.Timestamp(value).isoformat(timespec="milliseconds")
@@ -19,6 +21,7 @@ def health_rows(events: pd.DataFrame, column: str) -> list[dict]:
 
 
 def compute(events: pd.DataFrame, window_seconds: int) -> dict:
+    report("Counting lines per window")
     bucket = events["ts"].dt.floor(f"{window_seconds}s")
     counts = pd.crosstab(bucket, events["level"])
     span = pd.date_range(counts.index.min(), counts.index.max(), freq=f"{window_seconds}s")
@@ -27,6 +30,7 @@ def compute(events: pd.DataFrame, window_seconds: int) -> dict:
     for moment, row in counts.iterrows():
         points.append({"timestamp": stamp(moment), "total": int(row.sum()), "anomalous": False,
                        **{name: int(row.get(name.upper(), 0)) for name in ("info", "warn", "error", "fatal")}})
+    report("Checking machine health", facts={"Time windows": len(points)})
     problem = events["is_warn"] | events["is_error"]
     components = (events.assign(problem=problem, name=events["component"].str.rsplit(".", n=1).str[-1])
                   .groupby("name").agg(count=("problem", "size"), problems=("problem", "sum"))

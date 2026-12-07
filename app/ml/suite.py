@@ -14,6 +14,7 @@ import pandas as pd
 from app.config import Settings
 from app.utils.event_ids import load_matcher
 from app.utils.metrics import stamp
+from app.utils.progress import report
 
 FILES = (
     "deeplog.pt", "deeplog_config.json", "anomaly_thresholds.json", "novelty.json", "prediction_config.json",
@@ -59,7 +60,9 @@ def sequences(events: pd.DataFrame, templates: Path) -> dict[str, tuple[list[int
     if matcher is None:
         raise ValueError(f"Missing {templates.name} in data/hadoop_loghub.")
     found = {}
-    for container, group in events.groupby("container_id", sort=True):
+    containers = events["container_id"].nunique()
+    for number_of_container, (container, group) in enumerate(events.groupby("container_id", sort=True), 1):
+        report("Matching event templates", number_of_container, containers)
         ids, owners = [], []
         group = group.sort_values("line_no")  # file order, not timestamp order
         for event_id, lines in zip(group["event_id"], group["physical_lines"]):
@@ -129,6 +132,7 @@ def analyze(events: pd.DataFrame, settings: Settings) -> dict | None:
         raise RuntimeError(state)
     from app.ml.trained.common import deeplog_predict
 
+    report("Loading the trained models")
     model = predictor(settings)
     per_container = sequences(events, templates_file(settings))
     if not per_container:
@@ -137,12 +141,15 @@ def analyze(events: pd.DataFrame, settings: Settings) -> dict | None:
     rows = {event_id: {"ts": ts, "problem": bool(bad), "node": node}
             for event_id, ts, bad, node in zip(events["event_id"], events["ts"], problem, events["host_node"])}
     app_id = str(events["app_id"].iloc[0])
-    job = model.analyze_job(app_id, {name: ids for name, (ids, _) in per_container.items()})
+    job = model.analyze_job(app_id, {name: ids for name, (ids, _) in per_container.items()},
+                            on_container=lambda done, total: report("Scoring containers", done, total))
 
     history, top_g = model.dl_cfg["h"], model.dl_cfg["g"]
     alarm_above = model.anomaly_thr["M3_deeplog"]
     containers, miss_lines = [], {}
-    for verdict in job["containers"]:
+    for number, verdict in enumerate(job["containers"], 1):
+        report("Checking event order", number, len(job["containers"]),
+               {"Containers flagged": len(miss_lines), "Job failure probability": f"{job['job_p_failure']:.0%}"})
         name = verdict["container_id"]
         ids, owners = per_container[name]
         count, misses, top = deeplog_predict(model.deeplog, ids, history, top_g)

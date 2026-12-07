@@ -12,6 +12,7 @@ from app.config import Settings
 from app.ml import early_warning, features
 from app.ml.ttf_forecaster import forecast_ttf
 from app.utils.metrics import stamp
+from app.utils.progress import report
 from app.utils.silence import HADOOP_TIMEOUT_SECONDS, THRESHOLD_SECONDS
 
 RANK = {"Low": 0, "Medium": 1, "High": 2}
@@ -36,6 +37,7 @@ def lines_known_by(rows: pd.DataFrame, moment_seconds: float) -> list[str]:
 
 
 def run(events: pd.DataFrame, anomalies: dict, correlation: dict, settings: Settings) -> dict:
+    report("Scoring time windows")
     scored = early_warning.score_windows(events, settings)
     table, size = scored["table"], scored["window_seconds"]
     _, ttf_threshold = early_warning.thresholds(settings)
@@ -57,8 +59,11 @@ def run(events: pd.DataFrame, anomalies: dict, correlation: dict, settings: Sett
             anomaly_score[key] = max(anomaly_score.get(key, 0.0), window["score"])
 
     predictions = []
+    targets, assessed = events["host_node"].nunique() + events["service"].nunique(), 0
     for target_type, column in (("node", "host_node"), ("service", "service")):
         for target, rows in events.groupby(column):
+            assessed += 1
+            report("Assessing targets", assessed, targets, {"Targets at risk": len(predictions)})
             containers = set(rows["container_id"])
             if scored["unit"] == "container" and target_type == "node":
                 windows = table[table["container"].isin(containers)]

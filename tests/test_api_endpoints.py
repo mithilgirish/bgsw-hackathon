@@ -1,4 +1,5 @@
 """The HTTP contract the frontend relies on."""
+import json
 import os
 import time
 
@@ -69,3 +70,23 @@ def test_progress_stream_cannot_be_held_back_by_a_proxy(data_dir):
         wait(client, run_id)
         headers = client.get(f"/api/status/{run_id}?stream=true").headers
         assert "no-transform" in headers["cache-control"]
+
+
+def test_progress_reports_real_steps_and_figures(data_dir):
+    with TestClient(create_app()) as client:
+        run_id = client.post("/api/run", json={"scenario_id": "disk_full", "use_cache": False}).json()["run_id"]
+        wait(client, run_id)
+        stream = client.get(f"/api/status/{run_id}?stream=true").text
+        summary = client.get(f"/api/results/{run_id}").json()["summary"]
+    events = [json.loads(line[len("data: "):]) for block in stream.split("\n\n") if block.startswith("event: agent")
+              for line in block.splitlines() if line.startswith("data: ")]
+    # the stream sends events as stored, so each one must already carry every contract field
+    assert all(set(event) == set(schemas.StatusEvent.model_fields) for event in events)
+    steps = {(event["agent"], event["step"]) for event in events if event["state"] == "running"}
+    assert {("ingestion", "Reading log files"), ("correlation", "Linking event groups"),
+            ("prediction", "Assessing targets")} <= steps
+    done = {event["agent"]: event["facts"] for event in events if event["state"] == "completed"}
+    assert done["ingestion"]["Log events"] == summary["total_events"]
+    assert done["ingestion"]["Errors"] == summary["error_count"]
+    assert done["anomaly"]["Anomalous windows"] == summary["anomaly_count"]
+

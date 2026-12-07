@@ -10,6 +10,7 @@ from drain3 import TemplateMiner
 from drain3.template_miner_config import TemplateMinerConfig
 
 from app.ml.features import add_flags
+from app.utils.progress import report
 from app.utils.signals import primary_signal
 
 LINE_RE = re.compile(
@@ -57,8 +58,14 @@ def parse_file(path: Path) -> list[dict]:
 
 def parse_files(paths: list[Path], workers: int = 8) -> pd.DataFrame:
     """Parse files in parallel threads, then enrich and template-mine in one pass."""
+    rows, errors, warnings = [], 0, 0
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        rows = [row for chunk in pool.map(parse_file, paths) for row in chunk]
+        for number, chunk in enumerate(pool.map(parse_file, paths), 1):
+            rows += chunk
+            errors += sum(row["level"] in ("ERROR", "FATAL") for row in chunk)
+            warnings += sum(row["level"] == "WARN" for row in chunk)
+            report("Reading log files", number, len(paths),
+                   {"Log events": len(rows), "Errors": errors, "Warnings": warnings})
     if not rows:
         raise ValueError("No parsable Hadoop log lines in the selected files.")
     rows.sort(key=lambda r: (r["ts"], r["container_id"]))
@@ -81,6 +88,8 @@ def parse_files(paths: list[Path], workers: int = 8) -> pd.DataFrame:
         row["host_node"] = nodes.get(row["container_id"], "unknown")
         row["service"] = service_of(row["component"])
         row["physical_lines"] = [row["raw_line"], *row["trace_lines"]]
+        if number % 200 == 0 or number == len(rows):
+            report("Grouping templates", number, len(rows), {"Templates": len(miner.drain.clusters)})
 
     # Templates generalise as more lines arrive, so read the final text after the pass.
     templates = {c.cluster_id: c.get_template() for c in miner.drain.clusters}
