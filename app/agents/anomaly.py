@@ -1,5 +1,5 @@
-"""Agent 2 - Anomaly Detection: the trained M3 DeepLog model (plus the rest of the suite), statistics and
-fault signatures. A custom classifier in app/ml/models still works, and Isolation Forest / Jev are optional."""
+"""Agent 2 - Anomaly Detection: silent-task watchdog, the trained M3 DeepLog model (plus the rest of the suite),
+statistics and fault signatures. A custom classifier in app/ml/models still works, and Isolation Forest / Jev are optional."""
 from __future__ import annotations
 
 import numpy as np
@@ -10,6 +10,7 @@ from app.llm import jev_client
 from app.ml import classifier, early_warning, features, isoforest, suite
 from app.utils.metrics import stamp
 from app.utils.signals import WEIGHTS
+from app.utils.silence import silent_tasks
 
 MAX_ANOMALIES = 200
 MIN_SURPRISES = 3  # DeepLog surprises needed in one window to report it on its own
@@ -33,12 +34,13 @@ def deeplog_windows(analysis: dict | None, events: pd.DataFrame, window_index: p
 
 
 def spikes(values: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """(z-score against the previous 10 windows, IQR upper-fence breach). No look-ahead in the z-score."""
+    """(z-score against the previous 10 windows, IQR upper-fence breach). Both use earlier windows only."""
     series = pd.Series(values, dtype=float)
     history = series.shift(1).rolling(10, min_periods=3)
     z = ((series - history.mean()) / history.std().clip(lower=1.0)).fillna(0.0)
-    q1, q3 = series.quantile([0.25, 0.75])
-    return z.to_numpy(), (series > q3 + 1.5 * max(q3 - q1, 1.0)).to_numpy()
+    earlier = series.shift(1).expanding(min_periods=3)
+    q1, q3 = earlier.quantile(0.25), earlier.quantile(0.75)
+    return z.to_numpy(), (series > q3 + 1.5 * (q3 - q1).clip(lower=1.0)).to_numpy()
 
 
 def run(events: pd.DataFrame, settings: Settings) -> dict:
@@ -105,7 +107,16 @@ def run(events: pd.DataFrame, settings: Settings) -> dict:
             "score": round(float(score), 3), "detectors": detectors, "evidence": evidence,
         })
 
-    if settings.use_jev:
+    silent = silent_tasks(events)
+    for task in silent:
+        found.append({
+            "window_start": stamp(task["alarm_at"]),
+            "window_end": stamp(task["alarm_at"] + pd.Timedelta(seconds=size)),
+            "container_id": str(task["container_id"]), "node": task["node"], "kind": "silent_task", "is_anomaly": True,
+            "severity": "High", "score": 0.85, "detectors": ["silent_task_watchdog"], "evidence": [task["event_id"]],
+        })
+
+    if settings.use_jev and settings.llm_mode == "auto":  # Jev is an outside service
         found, note = jev_client.prefilter(found, events, settings)
         notes.append(note)
     order = {"High": 0, "Medium": 1, "Low": 2}
@@ -119,4 +130,5 @@ def run(events: pd.DataFrame, settings: Settings) -> dict:
         label = suite.verdict(analysis)
     if analysis:
         del analysis["miss_lines"]
-    return {"windows": found, "anomaly_count": int(total), "classifier": label, "model": analysis, "notes": notes}
+    return {"windows": found, "anomaly_count": int(total), "classifier": label, "model": analysis, "notes": notes,
+            "silent": silent}

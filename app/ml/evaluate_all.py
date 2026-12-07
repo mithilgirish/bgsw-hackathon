@@ -13,20 +13,19 @@ from __future__ import annotations
 import argparse
 import json
 from dataclasses import replace
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import (accuracy_score, average_precision_score, confusion_matrix,
-                             precision_recall_fscore_support)
+from sklearn.metrics import accuracy_score, average_precision_score, confusion_matrix, precision_recall_fscore_support
 
 from app.config import get_settings
 from app.ml import classifier, features, loader
 from app.ml import early_warning as early_warning_wrapper
 from app.ml.ttf_forecaster import forecast_ttf
 from app.utils import parsers
-from app.utils.scenarios import split_ids
+from app.utils.scenarios import raw_dir, split_ids
 from contracts.evaluation_schema import SCHEMA_VERSION, ClassifierSection, EvaluationReport
 
 CLASSES = ["normal", "disk_full", "machine_down", "network_disconnection"]
@@ -141,7 +140,9 @@ def run_result(run_id: str, scenario: str, onset: float | None, alarm: float | N
         outcome = "missed"
     else:
         outcome = "early" if lead > 0 else "late"
-    clean = lambda v: None if v is None else round(float(v), 2)
+    def clean(v):
+        return None if v is None else round(float(v), 2)
+
     return {"run_id": run_id, "scenario": scenario, "onset_seconds": clean(onset),
             "first_alarm_seconds": clean(alarm), "lead_seconds": clean(lead), "lead_lines": lines,
             "outcome": outcome}
@@ -244,7 +245,9 @@ def ttf_benchmark(logs: pd.DataFrame, labels: dict, window_seconds: int) -> dict
                     actuals.append(onset - end)
                     errors.append(abs(result["ttf_seconds"] - (onset - end)))
                     leave_one_out_guess.append(abs(typical - (onset - end)))
-    median = lambda v: round(float(np.median(v)), 1) if v else None
+    def median(v):
+        return round(float(np.median(v)), 1) if v else None
+
     return {
         "threshold": round(float(np.median(list(at_onset.values()))), 4),
         "signal": f"share of WARN/ERROR/FATAL lines per {window_seconds}s window, whole run",
@@ -263,7 +266,7 @@ def build_report(data_dir: Path, artifacts: Path, models_dir: Path | None = None
     settings = replace(get_settings(), data_dir=data_dir)
     if models_dir is not None:
         settings = replace(settings, models_dir=models_dir)
-    raw = data_dir / "raw" / "Hadoop"
+    raw = raw_dir(data_dir)
     logs = features.read_logs(raw)
     labels = features.read_labels(raw / "abnormal_label.txt")
     unknown = set(logs["run_id"]) - set(labels)
@@ -303,7 +306,7 @@ def build_report(data_dir: Path, artifacts: Path, models_dir: Path | None = None
 
     report = {
         "schema_version": SCHEMA_VERSION,
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "is_mock": False,
         "window_seconds": info["window_seconds"],
         "onset_definition": features.ONSET_DEFINITION,

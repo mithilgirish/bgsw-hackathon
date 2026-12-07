@@ -1,14 +1,15 @@
 """Agent 5 - Advisor: the only LLM user. Grounded in Agents 1-4, cites log lines, falls back to templates."""
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 import time
 
 import pandas as pd
 
-from app.llm import client
 from app.config import Settings
+from app.llm import client
 
 SYSTEM = (
     "You are the LogPulse Advisor for Hadoop operators. Use only the facts and log lines provided. "
@@ -51,7 +52,7 @@ def log_lines(events: pd.DataFrame, ids: list[str]) -> list[dict]:
 
 
 def evidence_block(lines: list[dict]) -> str:
-    body = "\n".join(f"[{l['event_id']}] {l['raw_line'][:400]}".replace("<", "&lt;") for l in lines)
+    body = "\n".join(f"[{line['event_id']}] {line['raw_line'][:400]}".replace("<", "&lt;") for line in lines)
     return f"<log_evidence>\n{body}\n</log_evidence>"
 
 
@@ -87,12 +88,13 @@ def facts(result: dict) -> dict:
     root = result["root_cause"]
     return {
         "trained_models": model_facts(result),
-        "scenario_selected_by_user": result["scenario_id"], "application": result["application_id"],
+        # The scenario picked in the UI is the true label, so the model must not be told it.
+        "application": result["application_id"],
         "root_cause": {k: root[k] for k in ("failure_type", "confidence", "suspect_node", "explanation", "evidence")},
         "classifier": {k: result["classifier"][k] for k in ("status", "predicted_label", "container_votes")},
         "anomaly_windows": sum(a["is_anomaly"] for a in result["anomalies"]),
         "predictions": [{k: p[k] for k in ("target_type", "target", "failure_type", "risk_level", "risk_score",
-                                           "score_kind", "ttf_status", "ttf_seconds", "lead_seconds", "evidence")}
+                                           "score_kind", "ttf_status", "ttf_seconds", "lead_seconds", "warning_source", "evidence")}
                         for p in result["predictions"][:6]],
         "timeline": [{k: t[k] for k in ("timestamp", "signal", "node", "count", "event_id")}
                      for t in result["timeline"][:15]],
@@ -105,6 +107,32 @@ def referenced_ids(result: dict) -> list[str]:
         ids += prediction["evidence"][:2]
     ids += [t["event_id"] for t in result["timeline"][:10]]
     return list(dict.fromkeys(ids))[:30]
+
+
+SIGNATURE_TYPES = set(PLAYBOOK)
+
+
+def disagreement(from_signatures: str, from_model: str) -> str | None:
+    if from_signatures == from_model or not {from_signatures, from_model} <= SIGNATURE_TYPES:
+        return None
+    return (f"The cause is uncertain: the trained model identifies {from_model.replace('_', ' ')}, "
+            f"while log signatures alone point to {from_signatures.replace('_', ' ')}.")
+
+
+def timing_sentence(top: dict) -> str:
+    """Separates what was known at the warning from what is concluded from the whole log."""
+    if not top.get("first_warning_at"):
+        return ""
+    at = top["first_warning_at"][11:19]
+    what = {"silent_task": "a task had gone silent", "model": "the early-warning model raised an alarm"}.get(
+        top["warning_source"], "warnings and errors rose")
+    lead = top["lead_seconds"]
+    ahead = f", {lead:.0f} s before the first failure line" if lead is not None and lead > 0 else ""
+    return f"First warning at {at}{ahead}: {what}. The failure type is diagnosed from the complete log."
+
+
+def is_incomplete(result: dict) -> bool:
+    return result["summary"]["health"] == "unknown"
 
 
 # ------------------------------------------------------------------ deterministic fallback
@@ -121,20 +149,28 @@ def model_sentence(result: dict) -> str:
 
 
 def template_recommendations(result: dict) -> list[dict]:
-    root = result["root_cause"]
-    failure = result["predictions"][0]["failure_type"] if result["predictions"] else root["failure_type"]
-    node = root["suspect_node"] or "the affected node"
-    if failure not in PLAYBOOK or not result["predictions"]:
-        if result["predictions"]:
-            steps = [("Review the timeline", "Inspect the flagged warnings and errors; no known fault type matched.",
-                      "Finds an unclassified fault", "-")]
-        else:
-            steps = [("Keep monitoring", "No preventive action is needed for this run.", "None", "-")]
-    else:
+    root, predictions = result["root_cause"], result["predictions"]
+    top = predictions[0] if predictions else None
+    failure = top["failure_type"] if top else root["failure_type"]
+    node = root["suspect_node"] or result["summary"]["highest_risk_node"] or "the affected node"
+    if is_incomplete(result):
+        steps = [("Re-run the analysis", "A step failed, so this run has not been assessed. Fix the error and run again.",
+                  "A complete assessment", "-")]
+    elif top and failure in PLAYBOOK:
         steps = PLAYBOOK[failure]
-    evidence = root["evidence"] or (result["predictions"][0]["evidence"] if result["predictions"] else [])
-    why = " ".join(filter(None, (model_sentence(result), root["explanation"])))
-    confidence = round(root["confidence"], 2)
+    elif top:
+        steps = [("Review the timeline", "Inspect the flagged warnings and errors; no known fault type matched.",
+                  "Finds an unclassified fault", "-")]
+    else:
+        steps = [("Keep monitoring", "No preventive action is needed for this run.", "None", "-")]
+
+    note = disagreement(root["failure_type"], failure) if top and root["failure_type"] in PLAYBOOK else None
+    if note:  # support the diagnosis being acted on, not the one it disagrees with
+        evidence, confidence = top["evidence"], result["classifier"]["probabilities"].get(failure, root["confidence"])
+        why = " ".join(filter(None, (model_sentence(result), note)))
+    else:
+        evidence = root["evidence"] or (top["evidence"] if top else [])
+        confidence, why = root["confidence"], " ".join(filter(None, (model_sentence(result), root["explanation"])))
     return [{"id": f"R{i}", "rank": i, "title": title, "action": action.format(node=node), "why": why,
              "expected_impact": impact, "est_recovery": eta, "confidence": round(confidence * (1 - 0.15 * (i - 1)), 2),
              "evidence": evidence[:4], "decision": "pending"}
@@ -143,6 +179,9 @@ def template_recommendations(result: dict) -> list[dict]:
 
 def template_summary(result: dict) -> str:
     root, predictions = result["root_cause"], result["predictions"]
+    if is_incomplete(result):
+        return (f"Analysis incomplete for {result['application_id']}: a step failed, so LogPulse cannot say whether "
+                "this run is healthy.")
     if not predictions:
         healthy = f"{result['application_id']} looks healthy: nothing reached Medium risk."
         return " ".join(filter(None, (healthy, model_sentence(result))))
@@ -150,37 +189,61 @@ def template_summary(result: dict) -> str:
     kind = {"unclassified": "an unclassified problem", "none": "an unclassified problem"}.get(
         top["failure_type"], top["failure_type"].replace("_", " "))
     text = " ".join(filter(None, (f"{top['risk_level']} risk of {kind} on {top['target_type']} {top['target']}.",
-                                   model_sentence(result), root["explanation"])))
-    if root["evidence"]:
+                                   timing_sentence(top), model_sentence(result), root["explanation"])))
+    if root["evidence"] and not root["explanation"].startswith("The cause is"):
         text += f" Supporting lines: {', '.join(root['evidence'][:3])}."
     return text
 
 
 # ------------------------------------------------------------------ batch advice
 
+def as_list(value) -> list:
+    """LLM replies are untrusted: a field we expect to be a list may be anything."""
+    return value if isinstance(value, list) else []
+
+
+def scrub(text: str, offered: set[str]) -> str:
+    """Remove log-line ids the model was never given."""
+    return re.sub(r"\[?\bE\d{6}\b\]?", lambda m: m[0] if m[0].strip("[]") in offered else "", text)
+
+
+async def ask(prompt: str, settings: Settings, budget: float) -> client.Reply:
+    """The LLM call may never take the pipeline down or hold it past `budget` seconds."""
+    try:
+        return await asyncio.wait_for(client.complete_json(SYSTEM, prompt, settings), budget)
+    except TimeoutError:
+        return client.Reply(None, error=f"LLM did not answer within {budget:g} s")
+    except Exception as error:
+        return client.Reply(None, error=f"LLM call failed: {type(error).__name__}")
+
+
 async def run(result: dict, events: pd.DataFrame, settings: Settings) -> dict:
     drafts = template_recommendations(result)
+    template = {"summary": template_summary(result), "recommendations": drafts, "provider_used": "template"}
+    if not result["predictions"]:  # healthy or incomplete: nothing for a language model to explain
+        return {**template, "fallback_used": is_incomplete(result), "note": None}
+    offered_ids = referenced_ids(result)
     prompt = (
         f"Facts:\n{json.dumps(facts(result))}\n\nDraft actions:\n"
         f"{json.dumps([{k: d[k] for k in ('id', 'title', 'action')} for d in drafts])}\n\n"
-        f"{evidence_block(log_lines(events, referenced_ids(result)))}\n\n"
+        f"{evidence_block(log_lines(events, offered_ids))}\n\n"
         'Return {"summary": "why this is happening and what to do next, 2-4 sentences", "recommendations": '
         '[{"id": "R1", "why": "...", "cited_event_ids": ["E000001"]}]} with one entry per draft action.'
     )
-    reply = await client.complete_json(SYSTEM, prompt, settings)
+    reply = await ask(prompt, settings, settings.llm_budget)
     if reply.data is None or not isinstance(reply.data.get("summary"), str):
-        return {"summary": template_summary(result), "recommendations": drafts, "provider_used": "template",
-                "fallback_used": True, "note": reply.error}
-    valid = set(events["event_id"])
-    improved = {r.get("id"): r for r in reply.data.get("recommendations", []) if isinstance(r, dict)}
+        return {**template, "fallback_used": True, "note": reply.error}
+    offered = set(offered_ids)
+    improved = {r["id"]: r for r in as_list(reply.data.get("recommendations"))
+                if isinstance(r, dict) and isinstance(r.get("id"), str)}
     for draft in drafts:  # the actions stay as reviewed in PLAYBOOK; the model only explains them
         update = improved.get(draft["id"], {})
         if isinstance(update.get("why"), str) and update["why"].strip():
-            draft["why"] = update["why"].strip()[:800]
-        cited = [c for c in update.get("cited_event_ids", []) if c in valid]
+            draft["why"] = scrub(update["why"].strip(), offered)[:800]
+        cited = [c for c in as_list(update.get("cited_event_ids")) if isinstance(c, str) and c in offered]
         if cited:
             draft["evidence"] = cited[:5]
-    return {"summary": reply.data["summary"].strip()[:1500], "recommendations": drafts,
+    return {"summary": scrub(reply.data["summary"].strip(), offered)[:1500], "recommendations": drafts,
             "provider_used": reply.provider, "fallback_used": reply.fallback_used, "note": reply.error}
 
 
@@ -213,7 +276,7 @@ def template_chat(question: str, result: dict, lines: list[dict]) -> tuple[str, 
         parts.append("These Hadoop logs contain no CPU, memory-usage or request-latency metrics, "
                      "so I cannot answer that from them. What they do show:")
     if re.search(r"\b(show|find|search|list|mention|contain)", q):
-        cited = [l["event_id"] for l in lines[:6]]
+        cited = [line["event_id"] for line in lines[:6]]
         parts.append("Matching log lines are cited below." if cited else "No matching log lines.")
     elif re.search(r"what should|what do|fix|action|recommend|next|prevent", q):
         parts += [f"{r['rank']}. {r['title']}: {r['action']} (expected: {r['expected_impact']}; "
@@ -234,13 +297,11 @@ async def chat(message: str, history: list[dict], result: dict, events: pd.DataF
         f"{evidence_block(lines)}\n\nRecent conversation:\n{json.dumps(history[-6:])}\n\nQuestion: {message}\n\n"
         'Return {"answer": "...", "cited_event_ids": ["E000001"]}.'
     )
-    reply = await client.complete_json(SYSTEM, prompt, settings)
+    reply = await ask(prompt, settings, settings.llm_chat_budget)
     if reply.data and isinstance(reply.data.get("answer"), str):
-        offered = {l["event_id"] for l in lines}
-        cited = [c for c in reply.data.get("cited_event_ids", []) if c in offered]
-        answer = reply.data["answer"].strip()
-        # Drop ids the model made up from the prose too.
-        answer = re.sub(r"\[?\bE\d{6}\b\]?", lambda m: m[0] if m[0].strip("[]") in offered else "", answer)
+        offered = {line["event_id"] for line in lines}
+        cited = [c for c in as_list(reply.data.get("cited_event_ids")) if isinstance(c, str) and c in offered]
+        answer = scrub(reply.data["answer"].strip(), offered)  # drop made-up ids from the prose too
         provider, fallback = reply.provider, reply.fallback_used
     else:
         answer, cited = template_chat(message, result, lines)

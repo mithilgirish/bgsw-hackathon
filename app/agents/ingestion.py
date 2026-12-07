@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from app.utils.cache import write_atomic
 from app.utils.metrics import stamp
 from app.utils.parsers import parse_files
 
@@ -17,8 +18,8 @@ PARQUET_COLUMNS = [
 
 def run(files: list[Path], processed_file: Path) -> tuple[pd.DataFrame, dict]:
     events = parse_files(files)
-    processed_file.parent.mkdir(parents=True, exist_ok=True)
-    events[PARQUET_COLUMNS].rename(columns={"ts": "timestamp"}).to_parquet(processed_file, index=False)
+    table = events[PARQUET_COLUMNS].rename(columns={"ts": "timestamp"})
+    write_atomic(processed_file, lambda temporary: table.to_parquet(temporary, index=False))
     summary = {
         "total_events": len(events),
         "containers": int(events["container_id"].nunique()),

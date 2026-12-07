@@ -18,7 +18,7 @@ from openai import AsyncOpenAI
 from app.config import Settings
 
 log = logging.getLogger("logpulse.llm")
-_semaphores: "WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Semaphore]" = WeakKeyDictionary()
+_semaphores: WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Semaphore] = WeakKeyDictionary()
 
 
 @dataclass
@@ -32,7 +32,9 @@ class Reply:
 def providers(settings: Settings) -> list[tuple[str, str, str, str]]:
     """(name, base_url, api_key, model) in the order they are tried."""
     chain = []
-    if settings.llm_api_key:
+    if settings.llm_mode == "template_only":
+        return chain
+    if settings.llm_api_key and settings.llm_mode == "auto":  # local_only sends nothing outside
         chain.append((settings.llm_provider_name, settings.llm_base_url, settings.llm_api_key, settings.llm_model))
     if settings.ollama_base_url:
         chain.append(("ollama", settings.ollama_base_url, "ollama", settings.ollama_model))

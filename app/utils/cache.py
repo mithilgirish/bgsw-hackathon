@@ -3,6 +3,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import tempfile
+import time
+from collections.abc import Callable
 from pathlib import Path
 
 
@@ -23,8 +27,25 @@ def read_json(path: Path, default=None):
         return default
 
 
-def write_json(path: Path, value) -> None:
+def write_atomic(path: Path, write: Callable[[Path], object]) -> None:
+    """Write to a private temporary file, then swap it in: readers never see a half-written file."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(".tmp")
-    temporary.write_text(json.dumps(value, default=str), encoding="utf-8")
-    temporary.replace(path)
+    handle, name = tempfile.mkstemp(dir=path.parent, prefix=path.stem, suffix=".tmp")
+    os.close(handle)
+    temporary = Path(name)
+    try:
+        write(temporary)
+        for attempt in range(10):
+            try:
+                os.replace(temporary, path)
+                return
+            except PermissionError:  # Windows: another thread has the target open
+                if attempt == 9:
+                    raise
+                time.sleep(0.02)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def write_json(path: Path, value) -> None:
+    write_atomic(path, lambda temporary: temporary.write_text(json.dumps(value, default=str), encoding="utf-8"))

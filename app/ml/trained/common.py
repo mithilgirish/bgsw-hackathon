@@ -34,7 +34,8 @@ ERROR_PAT = re.compile(
 
 def load_templates(path) -> list[str]:
     """Line i (1-based) of the template file = event i."""
-    return [l.rstrip("\n").rstrip(" ") for l in open(path, encoding="utf-8")]
+    with open(path, encoding="utf-8") as handle:
+        return [line.rstrip("\n").rstrip(" ") for line in handle]
 
 
 def error_event_ids(templates: list[str]) -> set[int]:

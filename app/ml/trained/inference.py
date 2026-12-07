@@ -14,8 +14,15 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .common import (NoveltyDetector, build_deeplog, deeplog_predict, error_event_ids,
-                     load_json, load_templates, seq_features)
+from .common import (
+    NoveltyDetector,
+    build_deeplog,
+    deeplog_predict,
+    error_event_ids,
+    load_json,
+    load_templates,
+    seq_features,
+)
 
 MAX_EVENTS = 200_000          # input guard: reject absurdly long sequences
 
@@ -166,7 +173,7 @@ class LogPulsePredictor:
 
         sums = np.zeros(self.n_events)
         present = np.zeros(self.n_events)
-        for cid, ev in containers.items():
+        for ev in containers.values():
             c = np.bincount(np.asarray(self._validate(ev)), minlength=self.n_events + 1)[1:]
             sums += c
             present += c > 0

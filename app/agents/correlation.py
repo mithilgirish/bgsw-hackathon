@@ -1,6 +1,9 @@
 """Agent 3 - Correlation & Enrichment: timeline, cause->effect evidence graph, root cause."""
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import networkx as nx
 import pandas as pd
 
@@ -9,6 +12,8 @@ from app.utils.signals import CAUSES, WEIGHTS, rank_causes
 
 LINK_SECONDS = 180  # an effect must start within this long of its cause
 MAX_NODES = 25
+TOPOLOGY = Path(__file__).resolve().parents[2] / "contracts" / "service_topology.json"
+DEPENDS_ON: dict[str, list[str]] = json.loads(TOPOLOGY.read_text(encoding="utf-8"))["depends_on"]
 
 
 def group_problems(events: pd.DataFrame) -> list[dict]:
@@ -51,7 +56,8 @@ def build_graph(groups: list[dict]) -> nx.DiGraph:
                 relation, strength = "follows", 0.4
             else:
                 continue
-            graph.add_edge(cause["id"], effect["id"], relation=relation, weight=round(strength / (1 + gap / 60), 3))
+            graph.add_edge(cause["id"], effect["id"], relation=relation, weight=round(strength / (1 + gap / 60), 3),
+                           dependency=cause["service"] in DEPENDS_ON.get(effect["service"], []))
     return graph
 
 
@@ -112,7 +118,7 @@ def run(events: pd.DataFrame) -> dict:
         "service": g["service"], "severity": {3: "High", 2: "Medium", 1: "Low"}[g["weight"]],
         "count": g["count"], "first_seen": stamp(g["first"]), "event_ids": g["event_ids"],
     } for g in groups]
-    edges = [{"source": a, "target": b, "relation": d["relation"], "weight": d["weight"]}
+    edges = [{"source": a, "target": b, "relation": d["relation"], "weight": d["weight"], "dependency": d["dependency"]}
              for a, b, d in graph.edges(data=True)]
     timeline = [{"timestamp": stamp(g["first"]), "node": g["node"], "service": g["service"], "signal": g["signal"],
                  "count": g["count"], "event_id": g["event_ids"][0], "message": g["message"][:300]} for g in groups]

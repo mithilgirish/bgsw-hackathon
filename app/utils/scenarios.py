@@ -21,7 +21,10 @@ def split_ids(path: Path) -> set[tuple[str, str]]:
 
 
 def raw_dir(data_dir: Path) -> Path:
-    return data_dir / "raw" / "Hadoop"
+    """data/raw/Hadoop, or data/raw/hadoop_loghub as AGENTS.md names it."""
+    other = data_dir / "raw" / "hadoop_loghub"
+    default = data_dir / "raw" / "Hadoop"
+    return other if other.is_dir() and not default.is_dir() else default
 
 
 def catalogue(data_dir: Path) -> list[dict]:

@@ -1,0 +1,11 @@
+{
+  "about": "Which service depends on which, for a Hadoop MapReduce job. Names match app/utils/parsers.SERVICE_RULES.",
+  "depends_on": {
+    "Application master": ["Resource manager link", "Map/Reduce task", "HDFS client", "IPC / network"],
+    "Map/Reduce task": ["Application master", "HDFS client", "Shuffle", "YARN"],
+    "Shuffle": ["Map/Reduce task", "IPC / network"],
+    "HDFS client": ["IPC / network"],
+    "Resource manager link": ["YARN", "IPC / network"],
+    "YARN": ["IPC / network"]
+  }
+}

@@ -6,6 +6,7 @@ Training worked on template-id sequences. Here each id also remembers the log li
 from __future__ import annotations
 
 from functools import lru_cache
+from importlib.util import find_spec
 from pathlib import Path
 
 import pandas as pd
@@ -24,10 +25,11 @@ LISTED = 6        # grounding lines kept per container
 
 
 def status(models_dir: Path) -> str:
-    """"ready", "not found", or which files are missing."""
+    """"ready", "not found", or what is missing."""
     missing = [name for name in FILES if not (models_dir / name).is_file()]
     if not missing:
-        return "ready"
+        absent = [name for name in ("torch", "lightgbm") if find_spec(name) is None]
+        return f"error: missing Python packages {', '.join(absent)}" if absent else "ready"
     return "not found" if "deeplog.pt" in missing else f"error: missing {', '.join(missing)}"
 
 
@@ -124,7 +126,7 @@ def analyze(events: pd.DataFrame, settings: Settings) -> dict | None:
     if state == "not found":
         return None
     if state != "ready":
-        raise FileNotFoundError(state)
+        raise RuntimeError(state)
     from app.ml.trained.common import deeplog_predict
 
     model = predictor(settings)

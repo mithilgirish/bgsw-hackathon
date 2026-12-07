@@ -10,9 +10,11 @@ import asyncio
 import json
 import logging
 import re
+import threading
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
+from weakref import WeakKeyDictionary
 
 import pandas as pd
 from fastapi import APIRouter, FastAPI, HTTPException, Request
@@ -26,14 +28,33 @@ from app.llm import client
 from app.ml import loader, suite
 from app.ml.features import add_flags
 from app.utils import cache, scenarios
-from contracts.schemas import (ChatRequest, ChatResponse, DecisionRequest, DecisionResponse, Health, ResultPayload,
-                               RunRequest, RunResponse, Scenario, StatusResponse)
+from contracts.schemas import (
+    ChatRequest,
+    ChatResponse,
+    DecisionRequest,
+    DecisionResponse,
+    Health,
+    ResultPayload,
+    RunRequest,
+    RunResponse,
+    Scenario,
+    StatusResponse,
+)
 
 log = logging.getLogger("logpulse")
 router = APIRouter()
 RUNS: dict[str, dict] = {}  # run_id -> {state, events, error}; finished results live on disk
 _tasks: set[asyncio.Task] = set()
 LATEST: list[str] = []
+MAX_REMEMBERED_RUNS = 200  # older ones are still served from their result files
+_slots: WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Semaphore] = WeakKeyDictionary()
+_decision_lock = threading.Lock()  # sync routes run on several threads
+
+
+def forget_old_runs() -> None:
+    finished = [run_id for run_id, record in RUNS.items() if record["state"] != "running"]
+    for run_id in finished[:max(len(RUNS) - MAX_REMEMBERED_RUNS, 0)]:
+        del RUNS[run_id]
 
 
 def check_id(run_id: str) -> str:
@@ -97,16 +118,19 @@ async def start_run(request: RunRequest):
     try:
         scenarios.files_for(settings.data_dir, request.scenario_id, request.application_id)
     except ValueError as error:
-        raise HTTPException(400, str(error))
+        raise HTTPException(400, str(error)) from error
     run_id = uuid.uuid4().hex
+    forget_old_runs()
     record = RUNS[run_id] = {"state": "running", "events": [], "error": None}
+    slots = _slots.setdefault(asyncio.get_running_loop(), asyncio.Semaphore(settings.max_concurrent_runs))
     LATEST[:] = [run_id]
 
     async def work() -> None:
         try:
-            result, record["cached"] = await orchestrator.run_pipeline(
-                run_id, request.scenario_id, request.application_id, request.execution_mode,
-                request.use_cache, settings, record["events"].append)
+            async with slots:  # extra runs wait their turn instead of competing for the workers
+                result, record["cached"] = await orchestrator.run_pipeline(
+                    run_id, request.scenario_id, request.application_id, request.execution_mode,
+                    request.use_cache, settings, record["events"].append)
             cache.write_json(result_path(run_id), result)
             record["state"] = "completed"
         except Exception as error:
@@ -200,9 +224,10 @@ def decide(recommendation_id: str, request: DecisionRequest):
     if recommendation_id not in {r["id"] for r in result["recommendations"]}:
         raise HTTPException(404, "Unknown recommendation")
     path = orchestrator.cache_dir(get_settings()) / f"decisions-{request.run_id}.json"
-    decisions = cache.read_json(path, {}) or {}
-    decisions[recommendation_id] = request.decision
-    cache.write_json(path, decisions)
+    with _decision_lock:
+        decisions = cache.read_json(path, {}) or {}
+        decisions[recommendation_id] = request.decision
+        cache.write_json(path, decisions)
     return {"recommendation_id": recommendation_id, "decision": request.decision,
             "note": "Recorded only. LogPulse never executes actions."}
 

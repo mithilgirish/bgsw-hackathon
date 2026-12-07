@@ -5,31 +5,33 @@
 from __future__ import annotations
 
 import asyncio
+import multiprocessing
 import time
 from collections.abc import Awaitable, Callable
 from concurrent.futures import ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
 from dataclasses import replace
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from langgraph.graph import END, START, StateGraph
 
 from app.agents import advisor, anomaly, correlation, ingestion, prediction
 from app.config import Settings
-from app.ml import loader
+from app.llm import client
+from app.ml import loader, suite
 from app.state import PipelineState
 from app.utils import cache, metrics, scenarios
 from contracts.schemas import ResultPayload
 
-PIPELINE_VERSION = "9"  # bump when agent logic changes, so old cached results are ignored
+PIPELINE_VERSION = "10"  # bump when agent logic changes, so old cached results are ignored
 AGENTS = ["ingestion", "anomaly", "correlation", "metrics", "prediction", "advisor"]
 PARALLEL = ["anomaly", "correlation", "metrics"]
 Emit = Callable[[dict], None]
 
 
 def now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+    return datetime.now(UTC).isoformat(timespec="milliseconds")
 
 
 _pool: ProcessPoolExecutor | None = None
@@ -39,18 +41,28 @@ def process_pool() -> ProcessPoolExecutor:
     """One long-lived pool: threads cannot run these CPU-bound agents at the same time."""
     global _pool
     if _pool is None:
-        _pool = ProcessPoolExecutor(max_workers=len(PARALLEL))
+        # "spawn" on every OS: forking a process that already runs threads can deadlock.
+        _pool = ProcessPoolExecutor(max_workers=len(PARALLEL), mp_context=multiprocessing.get_context("spawn"))
     return _pool
 
 
-def _warm() -> None:
+def _warm(settings: Settings) -> None:
+    """Load the trained models now, so the first analysis does not pay for it."""
+    try:
+        if suite.status(settings.models_dir) == "ready" and suite.templates_file(settings).is_file():
+            suite.predictor(settings)
+    except Exception:  # the Anomaly agent reports the problem on the first run
+        pass
     time.sleep(0.2)  # keeps this worker busy so each submission starts another one
 
 
 def warm_up(settings: Settings) -> None:
     if settings.agent_executor == "process":
-        for future in [process_pool().submit(_warm) for _ in PARALLEL]:
-            future.result()
+        try:
+            for future in [process_pool().submit(_warm, settings) for _ in PARALLEL]:
+                future.result()
+        except BrokenProcessPool:  # runs fall back to threads, so the API can still start
+            shutdown()
 
 
 def shutdown() -> None:
@@ -63,7 +75,7 @@ def shutdown() -> None:
 def empty_outputs(settings: Settings) -> dict:
     """What downstream agents receive if an upstream agent fails."""
     return {
-        "anomaly": {"windows": [], "anomaly_count": 0, "notes": [], "model": None, "classifier": {
+        "anomaly": {"windows": [], "anomaly_count": 0, "notes": [], "model": None, "silent": [], "classifier": {
             "status": "error", "model_file": None, "predicted_label": None, "probabilities": {},
             "container_votes": {}, "note": "Anomaly agent failed."}},
         "correlation": {"graph": {"nodes": [], "edges": [], "root_cause_node": None}, "timeline": [],
@@ -91,6 +103,10 @@ def build_graph(mode: str, settings: Settings, emit: Emit):
                     duration = round((time.perf_counter() - started) * 1000, 1)
                     emit({"agent": name, "state": "completed", "duration_ms": duration, "at": now()})
                     return {**update, "timings": [{"agent": name, "duration_ms": duration, "status": "completed"}]}
+                except TimeoutError:
+                    # The work cannot be cancelled once it is running, so a retry would only run beside it.
+                    failure = f"{name}: timed out after {settings.agent_timeout:g} s"
+                    break
                 except Exception as error:
                     failure = f"{name}: {type(error).__name__}: {error}"[:300]
                     if attempt < settings.agent_retries:
@@ -169,8 +185,11 @@ def assemble(state: PipelineState) -> dict:
     for point in points:
         point["anomalous"] = any(begin <= point["timestamp"] < end for begin, end in spans)
     items = forecast["items"]
+    failed = {t["agent"] for t in state.timings if t["status"] == "failed"}
+    # Finding nothing only means "healthy" if every step that could have found something actually ran.
     health = ("critical" if any(p["risk_level"] == "High" for p in items)
-              else "degraded" if items else "healthy")
+              else "degraded" if items
+              else "unknown" if failed & {"anomaly", "correlation", "prediction"} else "healthy")
     advice = state.advice or {}
     advisor_notes = [f"advisor: {advice['note']}"] if advice.get("note") else []
     result = {
@@ -184,7 +203,8 @@ def assemble(state: PipelineState) -> dict:
         },
         "metrics_series": {**state.metrics, "points": points},
         "anomalies": found["windows"], "classifier": found["classifier"], "model_analysis": found.get("model"),
-        "evidence_graph": links["graph"], "timeline": links["timeline"], "root_cause": links["root_cause"],
+        "evidence_graph": links["graph"], "timeline": links["timeline"],
+        "root_cause": reconcile(links["root_cause"], forecast),
         "predictions": items, "recommendations": advice.get("recommendations", []),
         "advisor_summary": {"text": advice.get("summary", "Advisor unavailable."),
                             "provider_used": advice.get("provider_used", "template"),
@@ -196,11 +216,18 @@ def assemble(state: PipelineState) -> dict:
     return result
 
 
+def reconcile(root: dict, forecast: dict) -> dict:
+    """Say so when the trained model and the log signatures name different failures."""
+    note = advisor.disagreement(root["failure_type"], forecast["failure_type"]) if forecast["items"] else None
+    return {**root, "explanation": f"{note} {root['explanation']}"} if note else root
+
+
 def evidence_events(result: dict, events) -> dict:
     ids: set[str] = set(result["root_cause"]["evidence"])
     for section in ("anomalies", "predictions", "recommendations"):
         for item in result[section]:
             ids.update(item["evidence"])
+            ids.update(item.get("warning_evidence", []))
     for container in (result.get("model_analysis") or {}).get("containers", []):
         for section in ("unexpected", "never_seen_in_normal", "reasons"):
             ids.update(item["event_id"] for item in container[section] if item["event_id"])
@@ -223,7 +250,7 @@ def cache_dir(settings: Settings) -> Path:
 def input_key(files: list[Path], settings: Settings) -> str:
     models = sorted(f"{p.name}:{p.stat().st_mtime_ns}" for p in settings.models_dir.glob("*") if p.is_file())
     classifier = loader.classifier_path(settings.models_dir)
-    llm = f"{settings.llm_provider_name}|{settings.llm_base_url}|{settings.llm_model}|{bool(settings.llm_api_key)}|{settings.ollama_model}"
+    llm = f"{settings.llm_mode}|{settings.llm_provider_name}|{settings.llm_base_url}|{settings.llm_model}|{bool(settings.llm_api_key)}|{settings.ollama_model}"
     return cache.input_hash(files, PIPELINE_VERSION, *models, str(classifier), llm,
                             str(settings.window_seconds), str(settings.use_jev))
 
@@ -254,7 +281,10 @@ async def run_pipeline(run_id: str, scenario_id: str, application_id: str | None
     """Return (ResultPayload as dict, served_from_cache)."""
     application_id, files = scenarios.files_for(settings.data_dir, scenario_id, application_id)
     key = input_key(files, settings)
-    cached_path = cache_dir(settings) / f"input-{scenario_id}-{key}-{mode}.json"
+    # Results written without a local model are kept apart, so they are not served once Ollama is up.
+    names = [p[0] for p in client.providers(settings)]
+    ollama_up = "ollama" in names and await client.ollama_available(settings)
+    cached_path = cache_dir(settings) / f"input-{scenario_id}-{key}-{mode}{'-ollama' if ollama_up else ''}.json"
     cached = cache.read_json(cached_path) if use_cache else None
     if cached:
         for timing in cached["timings"]["agents"]:
@@ -271,7 +301,7 @@ async def run_pipeline(run_id: str, scenario_id: str, application_id: str | None
         emit({"agent": agent, "state": "queued", "at": now()})
     if mode == "benchmark":  # warm-up first so neither measured run pays one-off import costs
         # These two only measure the other agents, so they must not spend LLM calls.
-        silent = replace(settings, llm_api_key="", ollama_base_url="")
+        silent = replace(settings, llm_mode="template_only")
         await execute("parallel", initial(), silent, lambda event: None)
         baseline, wall = await execute("sequential", initial(), silent, lambda event: None)
         record_timing(settings, key, "sequential", agents_only(baseline, wall))
@@ -287,7 +317,9 @@ async def run_pipeline(run_id: str, scenario_id: str, application_id: str | None
     }
     result = ResultPayload.model_validate(result).model_dump()
     # A template answer caused by an LLM failure is not cached, so the next run asks the LLM again.
-    llm_failed = bool(settings.llm_api_key) and result["advisor_summary"]["provider_used"] == "template"
+    usable = ollama_up or any(name != "ollama" for name in names)
+    advice = result["advisor_summary"]
+    llm_failed = usable and advice["provider_used"] == "template" and advice["fallback_used"]
     if not state.errors and not llm_failed:
         cache.write_json(cached_path, result)
     return result, False
