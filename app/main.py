@@ -7,17 +7,15 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import logging
 import re
-import threading
 import uuid
 from contextlib import asynccontextmanager
-from pathlib import Path
 from weakref import WeakKeyDictionary
 
-import pandas as pd
-from fastapi import APIRouter, FastAPI, HTTPException, Request
+from fastapi import APIRouter, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 
@@ -26,7 +24,7 @@ from app.agents import advisor
 from app.config import get_settings
 from app.llm import client
 from app.ml import loader, suite
-from app.ml.features import add_flags
+from app.store import Store
 from app.utils import cache, scenarios
 from contracts.schemas import (
     ChatRequest,
@@ -44,13 +42,12 @@ from contracts.schemas import (
 
 log = logging.getLogger("logpulse")
 router = APIRouter()
-RUNS: dict[str, dict] = {}  # run_id -> {state, events, error}; finished results live on disk
+RUNS: dict[str, dict] = {}  # run_id -> {state, events, error}: live progress; results are in the store
+IN_FLIGHT: dict[str, str] = {}  # fingerprint -> run_id, so the same analysis is not run twice at once
 _tasks: set[asyncio.Task] = set()
 LATEST: list[str] = []
 MAX_REMEMBERED_RUNS = 200
-MAX_STORED_RESULTS = 200  # result files kept on disk; older runs are deleted
 _slots: WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Semaphore] = WeakKeyDictionary()
-_decision_lock = threading.Lock()  # sync routes run on several threads
 
 
 def forget_old_runs() -> None:
@@ -59,56 +56,29 @@ def forget_old_runs() -> None:
         del RUNS[run_id]
 
 
-def prune_results(directory: Path, keep: int = MAX_STORED_RESULTS) -> None:
-    """Every run writes a result file, so without this the data folder grows for ever."""
-    def age(path: Path) -> float:
-        try:
-            return path.stat().st_mtime
-        except OSError:  # removed by another run meanwhile
-            return 0.0
-
-    stored = sorted(directory.glob("run-*.json"), key=age)
-    for path in stored[:max(len(stored) - keep, 0)]:
-        run_id = path.stem.removeprefix("run-")
-        for name in (path.name, f"chat-{run_id}.json", f"decisions-{run_id}.json"):
-            try:
-                (directory / name).unlink(missing_ok=True)
-            except OSError:  # still open elsewhere: the next run removes it
-                pass
-
-
 def check_id(run_id: str) -> str:
     if not re.fullmatch(r"[0-9a-f]{32}", run_id):
         raise HTTPException(404, "Unknown run_id")
     return run_id
 
 
-def result_path(run_id: str) -> Path:
-    return orchestrator.cache_dir(get_settings()) / f"run-{check_id(run_id)}.json"
+def store() -> Store:
+    return orchestrator.store_for(get_settings())
 
 
 def load_result(run_id: str) -> dict:
-    result = cache.read_json(result_path(run_id))
-    if result is None:
-        run = RUNS.get(run_id)
-        if run and run["state"] == "running":
-            raise HTTPException(409, "Run is still in progress")
-        if run and run["state"] == "failed":
-            raise HTTPException(500, run["error"])
-        raise HTTPException(404, "Unknown run_id")
-    return result
-
-
-def load_events(result: dict) -> pd.DataFrame:
-    """Rebuild Agent 1's table from Parquet for chat."""
-    settings = get_settings()
-    application, files = scenarios.files_for(settings.data_dir, result["scenario_id"], result["application_id"])
-    path = settings.data_dir / "processed" / f"{orchestrator.input_key(files, settings)}.parquet"
-    if not path.exists():  # inputs or settings changed since the run: parse again
-        from app.agents import ingestion
-        ingestion.run(files, path)
-    frame = pd.read_parquet(path).rename(columns={"timestamp": "ts"})
-    return add_flags(frame)
+    record = RUNS.get(check_id(run_id))
+    if record:
+        run_id = record.get("same_as", run_id)
+    stored = store().get_run(run_id)
+    if stored and stored["result"]:
+        return stored["result"]
+    if record and record["state"] == "running":
+        raise HTTPException(409, "Run is still in progress")
+    error = (record or stored or {}).get("error")
+    if error:
+        raise HTTPException(500, error)
+    raise HTTPException(404, "Unknown run_id")
 
 
 @router.get("/health", response_model=Health)
@@ -136,10 +106,18 @@ def list_scenarios():
 async def start_run(request: RunRequest):
     settings = get_settings()
     try:
-        scenarios.files_for(settings.data_dir, request.scenario_id, request.application_id)
+        job = await orchestrator.prepare(request.scenario_id, request.application_id, request.execution_mode, settings)
     except ValueError as error:
         raise HTTPException(400, str(error)) from error
-    run_id = uuid.uuid4().hex
+    if request.use_cache:
+        saved = await asyncio.to_thread(store().find_reusable, job.fingerprint)
+        if saved and not saved["retry_explanation"]:  # analysed before: hand back the same run, compute nothing
+            LATEST[:] = [saved["run_id"]]
+            return {"run_id": saved["run_id"], "state": "completed", "cached": True}
+        if running := IN_FLIGHT.get(job.fingerprint):
+            LATEST[:] = [running]
+            return {"run_id": running, "state": "running", "cached": False}
+    run_id = IN_FLIGHT[job.fingerprint] = uuid.uuid4().hex
     forget_old_runs()
     record = RUNS[run_id] = {"state": "running", "events": [], "error": None}
     slots = _slots.setdefault(asyncio.get_running_loop(), asyncio.Semaphore(settings.max_concurrent_runs))
@@ -154,30 +132,35 @@ async def start_run(request: RunRequest):
                      "at": orchestrator.now()})
         try:
             async with slots:  # extra runs wait their turn instead of competing for the workers
-                result, record["cached"] = await orchestrator.run_pipeline(
+                result, _ = await orchestrator.run_pipeline(
                     run_id, request.scenario_id, request.application_id, request.execution_mode,
                     request.use_cache, settings, publish)
-            cache.write_json(result_path(run_id), result)
-            prune_results(orchestrator.cache_dir(settings))
+            if result["run_id"] != run_id:  # answered by a saved analysis after all
+                record["same_as"] = result["run_id"]
             record["state"] = "completed"
         except Exception as error:
             log.exception("run %s failed", run_id)
             record["state"], record["error"] = "failed", f"{type(error).__name__}: {error}"[:300]
+        finally:
+            if IN_FLIGHT.get(job.fingerprint) == run_id:
+                del IN_FLIGHT[job.fingerprint]
 
     task = asyncio.create_task(work())
     _tasks.add(task)
     task.add_done_callback(_tasks.discard)
-    await asyncio.sleep(0.05)  # a cache hit finishes immediately and can say so
-    return {"run_id": run_id, "state": record["state"], "cached": record.get("cached", False)}
+    return {"run_id": run_id, "state": "running", "cached": False}
 
 
 def status_of(run_id: str) -> dict:
     record = RUNS.get(check_id(run_id))
     if record:
         return {"run_id": run_id, "state": record["state"], "events": record["events"]}
-    if result_path(run_id).exists():  # finished before a restart
-        return {"run_id": run_id, "state": "completed", "events": []}
-    raise HTTPException(404, "Unknown run_id")
+    stored = store().get_run(run_id)  # finished before a restart, or reused from an earlier one
+    if stored is None:
+        raise HTTPException(404, "Unknown run_id")
+    events = [StatusEvent.model_validate(event).model_dump()
+              for event in (orchestrator.cached_events(stored["result"]) if stored["result"] else [])]
+    return {"run_id": run_id, "state": stored["state"], "events": events}
 
 
 @router.get("/status/{run_id}", response_model=StatusResponse)
@@ -218,32 +201,36 @@ def latest_status():
 
 
 def with_decisions(result: dict) -> dict:
-    decisions = cache.read_json(orchestrator.cache_dir(get_settings()) / f"decisions-{result['run_id']}.json", {})
+    decisions = store().decisions(result["run_id"])
     for recommendation in result["recommendations"]:
-        recommendation["decision"] = (decisions or {}).get(recommendation["id"], "pending")
+        recommendation["decision"] = decisions.get(recommendation["id"], "pending")
     return result
 
 
 @router.get("/results/{run_id}", response_model=ResultPayload)
-def results(run_id: str):
-    return with_decisions(load_result(run_id))
+def results(run_id: str, request: Request):
+    """The result with an ETag, so a browser that already holds it downloads nothing."""
+    body = ResultPayload.model_validate(with_decisions(load_result(run_id))).model_dump_json()
+    tag = f'"{hashlib.sha256(body.encode()).hexdigest()[:32]}"'
+    headers = {"ETag": tag, "Cache-Control": "private, no-cache"}
+    if request.headers.get("if-none-match", "").removeprefix("W/") == tag:
+        return Response(status_code=304, headers=headers)
+    return Response(body, media_type="application/json", headers=headers)
 
 
 @router.get("/results", response_model=ResultPayload)
-def latest_results():
-    return results(latest())
+def latest_results(request: Request):
+    return results(latest(), request)
 
 
 @router.post("/chat", response_model=ChatResponse)
 async def chat(request: ChatRequest):
     result = load_result(request.run_id)
-    events = await asyncio.to_thread(load_events, result)
+    events = await asyncio.to_thread(
+        orchestrator.load_events, result["scenario_id"], result["application_id"], get_settings())
     history = [turn.model_dump() for turn in request.history]
     answer = await advisor.chat(request.message, history, result, events, get_settings())
-    path = orchestrator.cache_dir(get_settings()) / f"chat-{request.run_id}.json"
-    saved = cache.read_json(path, []) or []
-    saved += [{"role": "user", "content": request.message}, {"role": "assistant", "content": answer["answer"]}]
-    cache.write_json(path, saved)
+    await asyncio.to_thread(store().add_chat, result["run_id"], request.message, answer)
     return answer
 
 
@@ -252,11 +239,7 @@ def decide(recommendation_id: str, request: DecisionRequest):
     result = load_result(request.run_id)
     if recommendation_id not in {r["id"] for r in result["recommendations"]}:
         raise HTTPException(404, "Unknown recommendation")
-    path = orchestrator.cache_dir(get_settings()) / f"decisions-{request.run_id}.json"
-    with _decision_lock:
-        decisions = cache.read_json(path, {}) or {}
-        decisions[recommendation_id] = request.decision
-        cache.write_json(path, decisions)
+    store().add_decision(result["run_id"], recommendation_id, request.decision)
     return {"recommendation_id": recommendation_id, "decision": request.decision,
             "note": "Recorded only. LogPulse never executes actions."}
 
@@ -280,6 +263,7 @@ def evaluation():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    await asyncio.to_thread(store().mark_interrupted)  # also creates the database on first start
     await asyncio.to_thread(orchestrator.warm_up, get_settings())  # so the first run is not slowed
     yield
     orchestrator.shutdown()
@@ -289,7 +273,7 @@ def create_app() -> FastAPI:
     app = FastAPI(title="LogPulse", description="Predictive incident intelligence (backend)", version="2.0",
                   lifespan=lifespan)
     app.add_middleware(CORSMiddleware, allow_origins=list(get_settings().cors_origins),
-                       allow_methods=["GET", "POST"], allow_headers=["*"])
+                       allow_methods=["GET", "POST"], allow_headers=["*"], expose_headers=["ETag"])
     app.include_router(router, prefix="/api")
     app.include_router(router, include_in_schema=False)
     return app

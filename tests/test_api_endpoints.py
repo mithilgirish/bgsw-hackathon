@@ -1,11 +1,10 @@
 """The HTTP contract the frontend relies on."""
 import json
-import os
 import time
 
 from fastapi.testclient import TestClient
 
-from app.main import create_app, prune_results
+from app.main import create_app
 from contracts import schemas
 
 
@@ -51,17 +50,6 @@ def test_bad_requests(data_dir):
         assert client.get("/api/results/..%2F..%2Fsecret").status_code == 404
         assert client.get("/api/results/" + "f" * 32).status_code == 404
         assert client.get("/api/evaluation").status_code == 404
-
-
-def test_old_result_files_are_removed(tmp_path):
-    for age, run_id in enumerate(("a" * 32, "b" * 32, "c" * 32)):
-        for name in (f"run-{run_id}.json", f"chat-{run_id}.json", f"decisions-{run_id}.json"):
-            (tmp_path / name).write_text("{}")
-            os.utime(tmp_path / name, (1000 + age, 1000 + age))
-    (tmp_path / "input-kept.json").write_text("{}")
-    prune_results(tmp_path, keep=1)
-    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(
-        ["input-kept.json", f"run-{'c' * 32}.json", f"chat-{'c' * 32}.json", f"decisions-{'c' * 32}.json"])
 
 
 def test_progress_stream_cannot_be_held_back_by_a_proxy(data_dir):

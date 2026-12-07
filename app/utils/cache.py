@@ -1,4 +1,4 @@
-"""File-based cache: parsed Parquet, finished results, decisions and runtime log. No database."""
+"""File helpers: input hashing and atomic writes (parsed Parquet, runtime log). Results are in app/store."""
 from __future__ import annotations
 
 import hashlib

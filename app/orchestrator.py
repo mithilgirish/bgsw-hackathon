@@ -5,23 +5,27 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import multiprocessing
 import time
 import uuid
 from collections.abc import Awaitable, Callable
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
 
+import pandas as pd
 from langgraph.graph import END, START, StateGraph
 
 from app.agents import advisor, anomaly, correlation, ingestion, prediction
 from app.config import Settings
 from app.llm import client
 from app.ml import loader, suite
+from app.ml.features import add_flags
 from app.state import PipelineState
+from app.store import EVENT_COLUMNS, Store, to_json
 from app.utils import cache, metrics, progress, scenarios
 from contracts.schemas import ResultPayload
 
@@ -29,6 +33,9 @@ PIPELINE_VERSION = "10"  # bump when agent logic changes, so old cached results 
 AGENTS = ["ingestion", "anomaly", "correlation", "metrics", "prediction", "advisor"]
 PARALLEL = ["anomaly", "correlation", "metrics"]
 Emit = Callable[[dict], None]
+log = logging.getLogger("logpulse.orchestrator")
+# One writer, so saving never slows an agent down and the writes keep their order.
+_writer = ThreadPoolExecutor(max_workers=1, thread_name_prefix="logpulse-store")
 
 
 def now() -> str:
@@ -129,7 +136,36 @@ def findings(agent: str, update: dict) -> dict[str, int | str]:
     return {"Actions": len(found["recommendations"]), "Written by": found["provider_used"]}
 
 
-def build_graph(mode: str, settings: Settings, emit: Emit):
+def store_for(settings: Settings) -> Store:
+    return Store(settings.data_dir / "db" / "logpulse.db")
+
+
+class Recorder:
+    """Saves what each agent hands on, as it finishes. A storage problem is logged, never fatal to a run."""
+
+    def __init__(self, store: Store, run_id: str, log_set: str, application_id: str):
+        self.store, self.run_id, self.log_set, self.application_id = store, run_id, log_set, application_id
+        self.pending: list = []
+
+    def __call__(self, agent: str, status: str, duration_ms: float, update: dict) -> None:
+        try:
+            if "events" in update:  # copied and serialised here, before later steps can change them
+                frame = update["events"][list(EVENT_COLUMNS.values())].copy()
+                self.pending.append(_writer.submit(self.store.save_events, self.log_set, self.application_id, frame))
+            output = to_json({key: value for key, value in update.items() if key != "events"})
+            self.pending.append(_writer.submit(self.store.save_agent_output, self.run_id, agent, status,
+                                               duration_ms, output))
+        except Exception:
+            log.exception("could not record the %s agent of run %s", agent, self.run_id)
+
+    async def flush(self) -> None:
+        done = await asyncio.gather(*map(asyncio.wrap_future, self.pending), return_exceptions=True)
+        for error in done:
+            if isinstance(error, BaseException):
+                log.error("could not save agent data of run %s: %r", self.run_id, error)
+
+
+def build_graph(mode: str, settings: Settings, emit: Emit, record: Recorder | None = None):
     """Compile a graph for one run. `mode` is "parallel" or "sequential"."""
 
     def guarded(name: str, key: str, work: Callable[[PipelineState, progress.Sink], Awaitable[dict]], fallback):
@@ -155,6 +191,8 @@ def build_graph(mode: str, settings: Settings, emit: Emit):
                     running[0] = False
                     emit({"agent": name, "state": "completed", "duration_ms": duration, "at": now(),
                           "facts": {**measured, **findings(name, update)}})
+                    if record:
+                        record(name, "completed", duration, update)
                     return {**update, "timings": [{"agent": name, "duration_ms": duration, "status": "completed"}]}
                 except TimeoutError:
                     # The work cannot be cancelled once it is running, so a retry would only run beside it.
@@ -167,6 +205,8 @@ def build_graph(mode: str, settings: Settings, emit: Emit):
             duration = round((time.perf_counter() - started) * 1000, 1)
             running[0] = False
             emit({"agent": name, "state": "failed", "duration_ms": duration, "message": failure, "at": now()})
+            if record:
+                record(name, "failed", duration, {"error": failure})
             if fallback is None:
                 raise RuntimeError(failure)
             return {key: fallback, "errors": [failure],
@@ -321,9 +361,10 @@ def record_timing(settings: Settings, key: str, mode: str, wall_ms: float) -> di
     return log[key]
 
 
-async def execute(mode: str, state: PipelineState, settings: Settings, emit: Emit) -> tuple[PipelineState, float]:
+async def execute(mode: str, state: PipelineState, settings: Settings, emit: Emit,
+                  record: Recorder | None = None) -> tuple[PipelineState, float]:
     started = time.perf_counter()
-    final = PipelineState.model_validate(dict(await build_graph(mode, settings, emit).ainvoke(state)))
+    final = PipelineState.model_validate(dict(await build_graph(mode, settings, emit, record).ainvoke(state)))
     wall = round((time.perf_counter() - started) * 1000, 1)
     return final, wall
 
@@ -334,25 +375,113 @@ def agents_only(state: PipelineState, wall: float) -> float:
     return round(max(wall - advisor_ms, 0.1), 1)
 
 
-async def run_pipeline(run_id: str, scenario_id: str, application_id: str | None, mode: str,
-                       use_cache: bool, settings: Settings, emit: Emit) -> tuple[dict, bool]:
-    """Return (ResultPayload as dict, served_from_cache)."""
+@dataclass(frozen=True)
+class Job:
+    """One request, resolved to its inputs."""
+    scenario_id: str
+    application_id: str
+    mode: str
+    files: list[Path]
+    key: str          # inputs, models and settings: the same key means the same analysis
+    fingerprint: str  # what a saved result is looked up by
+    log_set: str      # the log files alone: parsed lines are saved once per set
+    llm_names: tuple[str, ...]
+    ollama_up: bool
+
+
+async def prepare(scenario_id: str, application_id: str | None, mode: str, settings: Settings) -> Job:
+    """Raises ValueError for a scenario or application that has no data."""
     application_id, files = scenarios.files_for(settings.data_dir, scenario_id, application_id)
     key = input_key(files, settings)
     # Results written without a local model are kept apart, so they are not served once Ollama is up.
-    names = [p[0] for p in client.providers(settings)]
+    names = tuple(p[0] for p in client.providers(settings))
     ollama_up = "ollama" in names and await client.ollama_available(settings)
-    cached_path = cache_dir(settings) / f"input-{scenario_id}-{key}-{mode}{'-ollama' if ollama_up else ''}.json"
-    cached = cache.read_json(cached_path) if use_cache else None
-    if cached:
-        for timing in cached["timings"]["agents"]:
-            emit({"agent": timing["agent"], "state": timing["status"], "duration_ms": timing["duration_ms"],
-                  "message": "served from cache", "at": now()})
-        return {**cached, "run_id": run_id}, True
+    return Job(scenario_id, application_id, mode, files, key,
+               fingerprint=f"{scenario_id}-{key}-{mode}{'-ollama' if ollama_up else ''}",
+               log_set=cache.input_hash(files, PIPELINE_VERSION), llm_names=names, ollama_up=ollama_up)
+
+
+def llm_failed(job: Job, result: dict) -> bool:
+    """A language model was there to ask, and the answer is still the template."""
+    usable = job.ollama_up or any(name != "ollama" for name in job.llm_names)
+    advice = result["advisor_summary"]
+    return usable and advice["provider_used"] == "template" and advice["fallback_used"]
+
+
+def cached_events(result: dict) -> list[dict]:
+    return [{"agent": timing["agent"], "state": timing["status"], "duration_ms": timing["duration_ms"],
+             "message": "served from cache", "at": now()} for timing in result["timings"]["agents"]]
+
+
+def load_events(scenario_id: str, application_id: str, settings: Settings) -> pd.DataFrame:
+    """Rebuild Agent 1's table from Parquet, for questions asked after a run."""
+    _, files = scenarios.files_for(settings.data_dir, scenario_id, application_id)
+    path = settings.data_dir / "processed" / f"{input_key(files, settings)}.parquet"
+    if not path.exists():  # inputs or settings changed since the run: parse again
+        ingestion.run(files, path)
+    return add_flags(pd.read_parquet(path).rename(columns={"timestamp": "ts"}))
+
+
+async def explain_again(run_id: str, job: Job, previous: dict, settings: Settings, emit: Emit) -> dict | None:
+    """Ask only the Advisor again about a saved analysis. None when the language model still cannot answer."""
+    for event in cached_events(previous):
+        if event["agent"] != "advisor":
+            emit(event)
+    emit({"agent": "advisor", "state": "running", "at": now(), "step": "Writing the explanation again"})
+    started = time.perf_counter()
+    events = await asyncio.to_thread(load_events, job.scenario_id, job.application_id, settings)
+    base = {**previous, "errors": [e for e in previous["errors"] if not e.startswith("advisor: ")]}
+    advice = await advisor.run(base, events, settings)
+    duration = round((time.perf_counter() - started) * 1000, 1)
+    emit({"agent": "advisor", "state": "completed", "duration_ms": duration, "at": now()})
+    if advice["provider_used"] == "template" and advice["fallback_used"]:
+        return None
+    result = {
+        **base, "run_id": run_id, "created_at": now(), "recommendations": advice["recommendations"],
+        "advisor_summary": {"text": advice["summary"], "provider_used": advice["provider_used"],
+                            "fallback_used": advice["fallback_used"]},
+        "errors": [*base["errors"], *([f"advisor: {advice['note']}"] if advice.get("note") else [])],
+    }
+    result["evidence_events"] = evidence_events(result, events)
+    return ResultPayload.model_validate(result).model_dump()
+
+
+async def run_pipeline(run_id: str, scenario_id: str, application_id: str | None, mode: str,
+                       use_cache: bool, settings: Settings, emit: Emit) -> tuple[dict, bool]:
+    """Return (ResultPayload as dict, served_from_cache). A cached result keeps the run_id it was saved under."""
+    job = await prepare(scenario_id, application_id, mode, settings)
+    store = store_for(settings)
+    saved = await asyncio.to_thread(store.find_reusable, job.fingerprint) if use_cache else None
+    if saved and saved["retry_explanation"]:
+        result = await explain_again(run_id, job, saved["result"], settings, emit)
+        if result:
+            await asyncio.to_thread(store.start_run, run_id, scenario_id, job.application_id, mode,
+                                    job.fingerprint, job.log_set)
+            await asyncio.to_thread(store.copy_agent_outputs, saved["run_id"], run_id)
+            await asyncio.to_thread(store.finish_run, run_id, result, reusable=True)
+            return result, False
+        await asyncio.to_thread(store.explanation_tried, saved["run_id"])
+        return saved["result"], True
+    if saved:
+        for event in cached_events(saved["result"]):
+            emit(event)
+        return saved["result"], True
+
+    await asyncio.to_thread(store.start_run, run_id, scenario_id, job.application_id, mode,
+                            job.fingerprint, job.log_set)
+    try:
+        return await analyse(run_id, job, store, settings, emit), False
+    except Exception as error:
+        await asyncio.to_thread(store.fail_run, run_id, f"{type(error).__name__}: {error}")
+        raise
+
+
+async def analyse(run_id: str, job: Job, store: Store, settings: Settings, emit: Emit) -> dict:
+    mode, key = job.mode, job.key
 
     def initial() -> PipelineState:
-        return PipelineState(scenario_id=scenario_id, application_id=application_id,
-                             files=[str(f) for f in files],
+        return PipelineState(scenario_id=job.scenario_id, application_id=job.application_id,
+                             files=[str(f) for f in job.files],
                              processed_file=str(settings.data_dir / "processed" / f"{key}.parquet"))
 
     for agent in AGENTS:
@@ -366,7 +495,8 @@ async def run_pipeline(run_id: str, scenario_id: str, application_id: str | None
         baseline, wall = await execute("sequential", initial(), silent, lambda event: None)
         record_timing(settings, key, "sequential", agents_only(baseline, wall))
     graph_mode = "sequential" if mode == "sequential" else "parallel"
-    state, wall = await execute(graph_mode, initial(), settings, emit)
+    recorder = Recorder(store, run_id, job.log_set, job.application_id)
+    state, wall = await execute(graph_mode, initial(), settings, emit, recorder)
     measured = record_timing(settings, key, graph_mode, agents_only(state, wall))
 
     sequential, parallel = measured.get("sequential"), measured.get("parallel")
@@ -376,10 +506,9 @@ async def run_pipeline(run_id: str, scenario_id: str, application_id: str | None
                     "speedup_x": round(sequential / parallel, 2) if sequential and parallel else None},
     }
     result = ResultPayload.model_validate(result).model_dump()
-    # A template answer caused by an LLM failure is not cached, so the next run asks the LLM again.
-    usable = ollama_up or any(name != "ollama" for name in names)
-    advice = result["advisor_summary"]
-    llm_failed = usable and advice["provider_used"] == "template" and advice["fallback_used"]
-    if not state.errors and not llm_failed:
-        cache.write_json(cached_path, result)
-    return result, False
+    await recorder.flush()
+    # A run with a failed agent is kept but never reused. One whose language model failed is reused,
+    # and the explanation alone is asked for again later.
+    await asyncio.to_thread(store.finish_run, run_id, result, reusable=not state.errors,
+                            explanation_pending=llm_failed(job, result))
+    return result
