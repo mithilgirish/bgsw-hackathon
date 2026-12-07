@@ -15,7 +15,7 @@ Never build parsing, timestamps or citations on the sequence files.
 
 ## 2. Tech Stack (Locked)
 - **Block 1 — ML (`ml/`):** Python 3.12, scikit-learn, XGBoost/GradientBoosting, Joblib, Pandas/Polars, SciPy/Statsmodels.
-- **Block 2 — Backend (`app/`):** FastAPI (async + SSE), Pydantic v2, LangGraph (`StateGraph`), Drain3, NetworkX, PyArrow (Parquet), `AsyncOpenAI` (Grok -> Ollama `qwen2.5:7b-instruct` / `llama3.1:8b` -> deterministic templates).
+- **Block 2 — Backend (`app/`):** FastAPI (async + SSE), Pydantic v2, LangGraph (`StateGraph`), Drain3, NetworkX, PyArrow (Parquet), SQLite + `sqlite-vec` (`app/store/`), `AsyncOpenAI` (Grok -> Ollama `qwen2.5:7b-instruct` / `llama3.1:8b` -> deterministic templates).
 - **Block 3 — Frontend (`frontend/`):** Next.js 16 (App Router), TypeScript, Tailwind CSS, Recharts, `@xyflow/react`.
 - **Tooling:** `uv` with `pyproject.toml` + committed `uv.lock`; `pnpm` (via `corepack enable`) with committed lockfile.
 - **Infra:** Docker + `docker-compose.yml`.

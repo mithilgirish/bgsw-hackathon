@@ -283,7 +283,7 @@ No database server.
 * **Parsed logs** `data/processed/{hash}.parquet`: `event_id`, `timestamp`, `level`, `component`, `host_node`, `app_id`, `container_id`, `event_type`, `template_id`, `template_text`, `parameters`, `exception_type`, `error_code` (exception class or exit code, else null), `resource` (host, disk path or block named in the line, else null), `is_significant`, `raw_message`, `source_file`, `line_no`.
 * **Run context** (enrichment): `service`, `job_type` (WordCount/PageRank), `environment` (five-machine lab cluster on Windows), `version` (`unknown` unless logged), `depends_on` (from the topology). The failure label is never a pipeline input.
 * **`data/artifacts/`:** `agent2_classifier.joblib`, `agent2_isoforest.joblib` (optional), `agent4_early_warning.joblib`, `drain3_state.bin`, `evaluation_report.json`, `manifest.json` (versions, sha256, split, library versions).
-* **SQLite** `data/cache/`: results, agent traces, chat history, checkpoints, append-only decision audit.
+* **SQLite** `data/db/logpulse.db`: results, parsed events with full-text search, agent traces, evidence links, chat history, vectors (`sqlite-vec`), append-only decision audit. Action-graph checkpoints join it when that graph exists.
 
 ---
 

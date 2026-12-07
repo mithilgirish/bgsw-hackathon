@@ -48,12 +48,24 @@ templates, and the dashboard says why. `LLM_MODE=local_only` keeps log lines on 
 | 4 Prediction | Risk levels, early warnings, time to failure (never an LLM) |
 | 5 Advisor | Explanations, actions from a fixed playbook, chat with citations |
 
+## Saved analyses
+
+Each analysis is computed once and kept in SQLite (`data/db/logpulse.db`) with the parsed log lines, every agent's
+output, the lines behind each finding, chat and approve/dismiss decisions. Asking for the same one again returns it
+without running an agent, until the logs, models or settings change; **Run analysis** always computes afresh. The
+100 most recently used are kept. The browser also keeps what it has seen, so an unchanged result is not downloaded
+again and can still be read with the backend off.
+
+For retrieval later, [`app/store`](app/store/store.py) already searches log lines by words (`search_events`), returns
+the lines behind a finding (`evidence_for`) and stores and searches vectors (`add_vectors`, `search_vectors`, using
+[sqlite-vec](https://github.com/asg017/sqlite-vec)). Nothing creates embeddings yet.
+
 ## What it does and does not claim
 
 - It can **warn early**. The failure type is **diagnosed from the complete log**, not predicted at the warning.
 - Time to failure is often unavailable. After a silent-task warning it counts down to Hadoop's own timeout.
 - Approving an action only records the decision. Nothing is executed.
-- Not production features yet: authentication (keep the API on localhost), a database, and a Verifier agent.
+- Not production features yet: authentication (keep the API on localhost) and a Verifier agent.
 
 ## Checks
 

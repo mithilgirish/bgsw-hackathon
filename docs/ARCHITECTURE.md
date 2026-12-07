@@ -47,3 +47,18 @@ default models (`app/ml/models_holdout`), so run-wide results are not an estimat
   into the browser bundle. Falling back to sample data when the backend is down, which would look like live results.
 - **Failure Mode:** the backend address is fixed when the frontend is built. With the backend down the page says so.
 - **Measured:** agent progress arrives as each agent finishes; a 35 s LLM reply passes (the default limit is 30 s).
+
+## Storage and reuse
+- **Choice:** one SQLite file for results, parsed lines (with full-text search), agent outputs, finding-to-line links,
+  decisions and vectors (sqlite-vec). A result is looked up by a fingerprint of log files, models and settings, and a
+  repeat gets the same `run_id`. The browser revalidates by ETag and keeps results in IndexedDB. Agents still pass
+  data in memory; the database records it and is not the transport.
+- **Alternative Rejected:** a database server (another process to run for one machine); the earlier JSON files, which
+  wrote another full copy per request and could not be searched or joined.
+- **Failure Mode:** one API process only (live progress is held in memory). If just the language model fails, the
+  analysis is reused and the explanation retried at most every 5 minutes. Offline, the browser's copy may be out of
+  date, and says when it was saved.
+- **Measured:** results identical to the previous code for all four scenarios in both modes, with analysis time
+  within a few percent. A repeat is answered in about 30 ms (it took 0.8 to 5.5 s to compute). 8 analyses of 4
+  applications (18,223 lines) take 27 MB.
+
