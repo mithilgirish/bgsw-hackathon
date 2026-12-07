@@ -1,6 +1,0 @@
-{
-  "note": "Onset proxy: first matching message. No fault-injection times are documented, and some runs match nothing. Verify before training.",
-  "disk_full": ["not enough space on the disk"],
-  "machine_down": ["Timed out after \\d+ secs", "unusable node", "lost node"],
-  "network_disconnection": ["NoRouteToHostException", "Could not contact RM", "ERROR IN CONTACTING RM"]
-}
