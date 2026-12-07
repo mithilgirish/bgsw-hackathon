@@ -1,0 +1,62 @@
+"""All settings come from environment variables / .env. Nothing secret lives in code."""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(ROOT / ".env")  # real environment variables win over the file
+
+
+def _flag(name: str) -> bool:
+    return os.getenv(name, "false").strip().lower() in ("1", "true", "yes", "on")
+
+
+@dataclass(frozen=True)
+class Settings:
+    data_dir: Path
+    models_dir: Path
+    llm_api_key: str = field(repr=False)
+    llm_base_url: str
+    llm_model: str
+    llm_provider_name: str
+    ollama_base_url: str
+    ollama_model: str
+    llm_timeout: float
+    llm_concurrency: int
+    agent_timeout: float
+    agent_retries: int
+    agent_executor: str
+    window_seconds: int
+    use_jev: bool
+    jev_url: str
+    jev_api_key: str = field(repr=False)
+    cors_origins: tuple[str, ...]
+
+
+def get_settings() -> Settings:
+    """Read fresh each time so tests and restarts pick up changes."""
+    return Settings(
+        data_dir=Path(os.getenv("LOGPULSE_DATA_DIR") or ROOT / "data"),
+        models_dir=Path(os.getenv("LOGPULSE_MODELS_DIR") or ROOT / "app" / "ml" / "models"),
+        llm_api_key=os.getenv("LLM_API_KEY", "").strip(),
+        llm_base_url=os.getenv("LLM_BASE_URL", "https://api.x.ai/v1").strip(),
+        llm_model=os.getenv("LLM_MODEL", "grok-4").strip(),
+        llm_provider_name=os.getenv("LLM_PROVIDER_NAME", "grok").strip(),
+        ollama_base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1").strip(),
+        ollama_model=os.getenv("OLLAMA_MODEL", "qwen2.5:7b-instruct").strip(),
+        llm_timeout=float(os.getenv("LLM_TIMEOUT", "12")),
+        llm_concurrency=int(os.getenv("LLM_CONCURRENCY", "2")),
+        agent_timeout=float(os.getenv("AGENT_TIMEOUT", "90")),
+        agent_retries=int(os.getenv("AGENT_RETRIES", "1")),
+        agent_executor=os.getenv("AGENT_EXECUTOR", "process").strip().lower(),
+        window_seconds=int(os.getenv("WINDOW_SECONDS", "30")),
+        use_jev=_flag("USE_JEV"),
+        jev_url=os.getenv("JEV_URL", "").strip(),
+        jev_api_key=os.getenv("JEV_API_KEY", "").strip(),
+        cors_origins=tuple(o.strip() for o in os.getenv(
+            "CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",") if o.strip()),
+    )

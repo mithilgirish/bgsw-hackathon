@@ -1,0 +1,81 @@
+"""Primary provider (Grok by default) -> Ollama -> caller's template. Switch providers in .env only."""
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import re
+from dataclasses import dataclass
+from weakref import WeakKeyDictionary
+
+import httpx
+from openai import AsyncOpenAI
+
+from app.config import Settings
+
+log = logging.getLogger("logpulse.llm")
+_semaphores: "WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Semaphore]" = WeakKeyDictionary()
+
+
+@dataclass
+class Reply:
+    data: dict | None
+    provider: str = "template"
+    fallback_used: bool = True
+    error: str | None = None
+
+
+def providers(settings: Settings) -> list[tuple[str, str, str, str]]:
+    """(name, base_url, api_key, model) in the order they are tried."""
+    chain = []
+    if settings.llm_api_key:
+        chain.append((settings.llm_provider_name, settings.llm_base_url, settings.llm_api_key, settings.llm_model))
+    if settings.ollama_base_url:
+        chain.append(("ollama", settings.ollama_base_url, "ollama", settings.ollama_model))
+    return chain
+
+
+async def ollama_available(settings: Settings) -> bool:
+    if not settings.ollama_base_url:
+        return False
+    try:
+        async with httpx.AsyncClient(timeout=1.0) as http:
+            return (await http.get(settings.ollama_base_url.rstrip("/") + "/models")).status_code == 200
+    except httpx.HTTPError:
+        return False
+
+
+def parse_json(text: str) -> dict | None:
+    """Tolerate code fences or chatter around the JSON object."""
+    match = re.search(r"\{.*\}", text or "", re.S)
+    if not match:
+        return None
+    try:
+        value = json.loads(match[0])
+    except ValueError:
+        return None
+    return value if isinstance(value, dict) else None
+
+
+async def complete_json(system: str, user: str, settings: Settings) -> Reply:
+    semaphore = _semaphores.setdefault(asyncio.get_running_loop(), asyncio.Semaphore(settings.llm_concurrency))
+    problems = []
+    for position, (name, base_url, key, model) in enumerate(providers(settings)):
+        try:
+            async with semaphore, AsyncOpenAI(api_key=key, base_url=base_url, timeout=settings.llm_timeout,
+                                              max_retries=1) as llm:
+                response = await llm.chat.completions.create(
+                    model=model, temperature=0.2,
+                    messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+                )
+            data = parse_json(response.choices[0].message.content)
+            if data is not None:
+                is_primary = position == 0 and name != "ollama"
+                return Reply(data, name, not is_primary, "; ".join(problems) or None)
+            problems.append(f"{name}: reply was not JSON")
+        except Exception as error:  # auth, rate limit, timeout, connection refused ...
+            status = getattr(error, "status_code", None)
+            problems.append(f"{name}: {type(error).__name__}" + (f" (HTTP {status})" if status else ""))
+    if problems:
+        log.warning("LLM unavailable, using template answer: %s", "; ".join(problems))
+    return Reply(None, error="; ".join(problems) or "no LLM configured")
