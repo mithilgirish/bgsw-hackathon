@@ -297,6 +297,10 @@ export interface StatusEvent {
   duration_ms: number | null;
   message: string | null;
   at: string;
+  step: string | null;
+  done: number | null;
+  total: number | null;
+  facts: Record<string, number | string>;
 }
 
 export interface StatusResponse {

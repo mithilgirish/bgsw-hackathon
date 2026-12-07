@@ -47,6 +47,10 @@ class StatusEvent(BaseModel):
     duration_ms: float | None = None
     message: str | None = None
     at: str
+    step: str | None = None  # what the agent is doing right now
+    done: int | None = None  # progress through that step
+    total: int | None = None
+    facts: dict[str, int | str] = Field(default_factory=dict)  # values measured so far in this run
 
 
 class StatusResponse(BaseModel):

@@ -44,6 +44,15 @@ const SCENARIOS: Scenario[] = SAMPLES.map(({ id, label, applications }) => ({
   application_ids: applications.map(([application]) => application),
 }));
 
+/** The stored run's own figures, so the loading screen shows them instead of blanks. */
+function sampleFacts({ summary, predictions }: ResultPayload): Record<string, Record<string, number>> {
+  return {
+    ingestion: { "Log events": summary.total_events, Errors: summary.error_count, Warnings: summary.warn_count },
+    anomaly: { "Anomalous windows": summary.anomaly_count },
+    prediction: { "Targets at risk": predictions.length },
+  };
+}
+
 let current: ResultPayload | null = null;
 
 export const sampleApi: LogPulseApi = {
@@ -58,7 +67,8 @@ export const sampleApi: LogPulseApi = {
     const result = structuredClone((await load()).default) as unknown as ResultPayload;
     signal.throwIfAborted();
     for (const timing of result.timings.agents) {
-      onStatus({ ...timing, state: timing.status, message: null, at: result.created_at });
+      const facts = sampleFacts(result)[timing.agent] ?? {};
+      onStatus({ ...timing, state: timing.status, message: null, at: result.created_at, step: null, done: null, total: null, facts });
     }
     current = result;
     return result;

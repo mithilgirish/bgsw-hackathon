@@ -27,7 +27,7 @@ def ts_type(node: dict) -> str:
     if "$ref" in node:
         return node["$ref"].rsplit("/", 1)[-1]
     if "anyOf" in node:
-        return " | ".join(ts_type(part) for part in node["anyOf"])
+        return " | ".join(dict.fromkeys(ts_type(part) for part in node["anyOf"]))
     if "const" in node:
         return json.dumps(node["const"])
     if "enum" in node:
