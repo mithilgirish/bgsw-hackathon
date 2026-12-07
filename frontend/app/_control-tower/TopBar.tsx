@@ -1,8 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { api, type BackendStatus } from "@/lib/logpulse/api";
+import logoIcon from "../icon.svg";
 
 const PAGES = [
   { href: "/", label: "Dashboard" },
@@ -57,7 +59,8 @@ export function TopBar({
       <header className="ct-topbar">
         <div className="ct-wrap">
           <p className="ct-brand">
-            <strong>LogPulse</strong> {PAGES.find((page) => page.href === current)?.label}
+            <Image src={logoIcon} alt="LogPulse" width={28} height={28} />
+            {PAGES.find((page) => page.href === current)?.label}
           </p>
           <nav aria-label="Pages">
             {PAGES.map((page) => (

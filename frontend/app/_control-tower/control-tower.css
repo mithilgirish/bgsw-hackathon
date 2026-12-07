@@ -62,8 +62,8 @@
   border-bottom: 1px solid var(--ct-line);
 }
 .ct-topbar .ct-wrap { display: flex; align-items: center; gap: 24px; height: 56px; }
-.ct-brand { white-space: nowrap; font-size: 1.0625rem; color: var(--ct-ink-3); }
-.ct-brand strong { color: var(--ct-ink); font-weight: 700; margin-right: 6px; }
+.ct-brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; font-size: 1.0625rem; color: var(--ct-ink-3); }
+.ct-brand img { display: block; flex-shrink: 0; }
 .ct-topbar nav { display: flex; gap: 20px; margin-right: auto; height: 100%; }
 .ct-topbar nav a { display: flex; align-items: center; color: var(--ct-ink-2); border-bottom: 2px solid transparent; border-top: 2px solid transparent; }
 .ct-topbar nav a:hover { color: var(--ct-blue); }
