@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/logpulse/api";
 import type { RunRequest, Scenario } from "@/types/contracts";
 import { Activity } from "./Activity";
+import { AnalysisScreen, useAnalysisScreen } from "./AnalysisScreen";
 import { Facts, Pipeline, Verdict } from "./Overview";
 import { Anomalies, Health, Predictions, Recommendations } from "./Risks";
 import { RootCause } from "./RootCause";
@@ -22,7 +23,9 @@ const MODES: { value: Mode; label: string }[] = [
 ];
 
 export function ControlTower() {
-  const { loading, result, agents, error, start, fail } = useRun();
+  const { loading, result, agents, activity, error, run: runNumber, startedAt, request, start, fail } = useRun();
+  // "Run analysis" skips the cache, so it was asked for and shows the screen at once.
+  const analysing = useAnalysisScreen(runNumber, loading, error !== null, request?.use_cache === false);
   const [scenarios, setScenarios] = useState<Scenario[]>([]);
   const [scenarioId, setScenarioId] = useState<ScenarioId>("disk_full");
   const [applicationId, setApplicationId] = useState<string | null>(null);
@@ -159,7 +162,23 @@ export function ControlTower() {
           </div>
         </div>
 
-        <Pipeline agents={agents} result={loading ? null : result} />
+        {analysing && request ? (
+          <AnalysisScreen
+            key={runNumber}
+            agents={agents}
+            activity={activity}
+            mode={request.execution_mode}
+            application={
+              request.application_id ??
+              scenarios.find((s) => s.id === request.scenario_id)?.default_application_id ??
+              "the logs"
+            }
+            startedAt={startedAt}
+            wallMs={!loading && result ? result.timings.wall_ms : null}
+          />
+        ) : (
+          <Pipeline agents={agents} result={loading ? null : result} />
+        )}
 
         {error && (
           <div className="ct-failure" role="alert">
@@ -169,14 +188,14 @@ export function ControlTower() {
           </div>
         )}
 
-        {loading && !result && (
+        {!analysing && loading && !result && (
           <div className="ct-skeleton" role="status">
             <span className="ct-hidden">Analysing logs</span>
             <div /><div /><div />
           </div>
         )}
 
-        {shown && (
+        {!analysing && shown && (
           <div key={shown.run_id} className="ct-results" data-stale={loading || undefined} aria-busy={loading}>
             {shown.errors.length > 0 && (
               <details className="ct-notice">

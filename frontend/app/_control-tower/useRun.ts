@@ -4,13 +4,32 @@ import { useCallback, useRef, useState } from "react";
 import { api } from "@/lib/logpulse/api";
 import type { ResultPayload, RunRequest, StatusEvent } from "@/types/contracts";
 
-export type AgentStates = Partial<Record<StatusEvent["agent"], StatusEvent>>;
+/** `seenAt` is when this state first arrived (performance.now), for the live per-agent timer. */
+export type AgentStates = Partial<Record<StatusEvent["agent"], StatusEvent & { seenAt: number }>>;
+
+/** One line of the live log: a step an agent reported. `afterMs` is when it first arrived. */
+export type Activity = StatusEvent & { key: string; afterMs: number };
+
+/** Later messages about the same step update its line, so repeats (and polling) never duplicate it. */
+function record(log: Activity[], event: StatusEvent, afterMs: number): Activity[] {
+  if (event.state === "queued" && !event.step) return log;
+  const key = `${event.agent}|${event.state}|${event.step ?? ""}`;
+  const at = log.findIndex((entry) => entry.key === key);
+  return at < 0
+    ? [...log, { ...event, key, afterMs }]
+    : log.map((entry, i) => (i === at ? { ...event, key, afterMs: entry.afterMs } : entry));
+}
 
 interface RunState {
   loading: boolean;
   result: ResultPayload | null;
   agents: AgentStates;
+  activity: Activity[];
   error: string | null;
+  /** The latest request: its number, when it started and what was asked for. */
+  run: number;
+  startedAt: number;
+  request: RunRequest | null;
 }
 
 export function useRun() {
@@ -18,20 +37,45 @@ export function useRun() {
     loading: true,
     result: null,
     agents: {},
+    activity: [],
     error: null,
+    run: 0,
+    startedAt: 0,
+    request: null,
   });
   const controller = useRef<AbortController | null>(null);
 
   const start = useCallback(async (request: RunRequest) => {
     controller.current?.abort();
     const current = (controller.current = new AbortController());
-    setState((previous) => ({ ...previous, loading: true, agents: {}, error: null }));
+    const startedAt = performance.now();
+    setState((previous) => ({
+      ...previous,
+      loading: true,
+      agents: {},
+      activity: [],
+      error: null,
+      run: previous.run + 1,
+      startedAt,
+      request,
+    }));
     try {
       const result = await api.run(
         request,
-        (event) => {
+        (message) => {
+          // A backend older than the live progress fields leaves them out.
+          const event = { ...message, facts: message.facts ?? {} };
           if (!current.signal.aborted) {
-            setState((s) => ({ ...s, agents: { ...s.agents, [event.agent]: event } }));
+            const arrived = performance.now();
+            setState((s) => {
+              const before = s.agents[event.agent];
+              const seenAt = before?.state === event.state ? before.seenAt : arrived;
+              return {
+                ...s,
+                agents: { ...s.agents, [event.agent]: { ...event, seenAt } },
+                activity: record(s.activity, event, arrived - startedAt),
+              };
+            });
           }
         },
         current.signal,
