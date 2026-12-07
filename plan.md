@@ -2,7 +2,7 @@
 
 Engineering blueprint for three parallel blocks: **ML**, **Backend & Agents**, **Frontend**. Agent rules: `AGENTS.md`. Research and sources behind the design choices: Appendix A.
 
-**Current state:** documentation only. No code, contracts or data yet; start at Phase 0 (§11).
+**Current state:** contracts and the Day 1 backend are built (parser, watchdog, anomalies, metrics, findings, API). `README.md` has the run commands.
 
 ---
 
@@ -206,7 +206,7 @@ The application master logs progress for every running task attempt. The watchdo
 2. Replay its events in time order, keeping `attempt_id -> last_seen` for running attempts.
 3. `<attempt> TaskAttempt Transitioned from X to RUNNING` adds the attempt.
 4. `Progress of TaskAttempt <attempt> is : p` updates `last_seen`.
-5. Leaving `RUNNING`, or entering a `FAIL*`, `KILL*` or `SUCCESS*` state, removes it.
+5. Leaving `RUNNING`, or entering a `FAIL*`, `KILL*` or `SUCCESS*` state, removes it. If a newer application master starts, the old one is judged only up to that moment.
 6. Before applying each event (and at `as_of`), alarm for any attempt with `now - last_seen` above the threshold; the alarm time is `last_seen + threshold`.
 
 For the lead-time figures, "Hadoop's own report" was the first master-log message matching `Timed out after|FSError|not enough space on the disk|Could not contact RM|ERROR IN CONTACTING RM|NoRouteToHost|unusable node|lost node|to FAIL`. This is a rough proxy; refine it in `onset_rules.json`.
@@ -218,7 +218,7 @@ Exploratory result (all runs, no hold-out; thresholds compared side by side):
 | Silence | Normal runs alarmed | Machine down | Network | Disk full | Alarm came before Hadoop's own report |
 | --- | --- | --- | --- | --- | --- |
 | 30s | 2 of 11 | 25 of 28 | 6 of 6 | 7 of 9 | 19 of 24, median 224s earlier |
-| 60s | 1 of 11 | 16 of 28 | 4 of 6 | 3 of 9 | 7 of 16, median 563s earlier |
+| 60s | 0 of 11 | 16 of 28 | 4 of 6 | 2 of 9 | 7 of 15, median 563s earlier |
 
 * Starting rule: `>= 30s` Medium, `>= 60s` High. Block 1 re-tunes on training applications and re-measures on held-out ones.
 * Normal runs are shorter, so also report false alarms **per hour**.

@@ -1,0 +1,1095 @@
+{
+  "summary": {
+    "run_id": "mock",
+    "scenario_id": "disk_full",
+    "application_id": "application_1445182159119_0015",
+    "execution_mode": "parallel",
+    "as_of": null,
+    "highest_risk": "High",
+    "headline": "6 FATAL event(s): Task: attempt_1445182159119_0015_m_000005_0 - exited : java.io.IOException: There is not enough space on the disk"
+  },
+  "profile": {
+    "application_id": "application_1445182159119_0015",
+    "job_type": "PageRank",
+    "log_format": "Log4j text: timestamp level [thread] class: message, with multi-line stack traces",
+    "containers": 19,
+    "lines": 3365,
+    "events": 2890,
+    "continuation_lines": 475,
+    "time_range": {
+      "start": "2015-10-19T15:55:30.701000Z",
+      "end": "2015-10-19T16:02:36.724000Z"
+    },
+    "duration_s": 426.023,
+    "components": [
+      {
+        "name": "TaskAttemptListenerImpl",
+        "count": 1005
+      },
+      {
+        "name": "MapTask",
+        "count": 758
+      },
+      {
+        "name": "RMContainerAllocator",
+        "count": 201
+      },
+      {
+        "name": "TaskAttemptImpl",
+        "count": 144
+      },
+      {
+        "name": "ContainerLauncherImpl",
+        "count": 91
+      },
+      {
+        "name": "YarnChild",
+        "count": 72
+      },
+      {
+        "name": "MetricsSystemImpl",
+        "count": 71
+      },
+      {
+        "name": "RackResolver",
+        "count": 58
+      },
+      {
+        "name": "TaskImpl",
+        "count": 54
+      },
+      {
+        "name": "Task",
+        "count": 43
+      }
+    ],
+    "levels": {
+      "INFO": 2875,
+      "FATAL": 6,
+      "WARN": 9
+    }
+  },
+  "findings": {
+    "key_patterns": [
+      "9x WARN FileOutputCommitter: Could not delete <*>",
+      "4x FATAL TaskAttemptListenerImpl: Task: <ID> - exited : java.io.IOException: There is not enough space on the disk",
+      "2x FATAL TaskAttemptListenerImpl: Task: <ID> - exited : java.io.IOException: Spill failed",
+      "14% of lines are stack-trace continuations"
+    ],
+    "top_anomalies": [
+      "an-1",
+      "an-2",
+      "an-3"
+    ],
+    "affected_components": [
+      "TaskAttemptListenerImpl",
+      "MapTask"
+    ],
+    "early_signals": [
+      "First silent-task alarm at 15:56:38: 3 task attempt(s) stopped reporting progress for up to 37s. That is 44s before the first ERROR line",
+      "Alert spike from 15:57:00: 10 warnings/errors in 30s (normal p99 is 5)"
+    ]
+  },
+  "compression": {
+    "raw_lines": 3365,
+    "significant_events": 21,
+    "incidents": 1,
+    "actions": 1
+  },
+  "timings": {
+    "per_agent": {
+      "ingestion": 156.4,
+      "anomaly": 4.7,
+      "metrics": 2.6,
+      "findings": 1.2
+    },
+    "sequential_ms": null,
+    "parallel_ms": 168.6,
+    "speedup_x": null
+  },
+  "metrics_series": [
+    {
+      "name": "log_volume",
+      "unit": "events",
+      "source": "direct",
+      "points": [
+        {
+          "t": "2015-10-19T15:55:30.701000Z",
+          "value": 60.0
+        },
+        {
+          "t": "2015-10-19T15:56:00.701000Z",
+          "value": 370.0
+        },
+        {
+          "t": "2015-10-19T15:56:30.701000Z",
+          "value": 268.0
+        },
+        {
+          "t": "2015-10-19T15:57:00.701000Z",
+          "value": 323.0
+        },
+        {
+          "t": "2015-10-19T15:57:30.701000Z",
+          "value": 343.0
+        },
+        {
+          "t": "2015-10-19T15:58:00.701000Z",
+          "value": 318.0
+        },
+        {
+          "t": "2015-10-19T15:58:30.701000Z",
+          "value": 321.0
+        },
+        {
+          "t": "2015-10-19T15:59:00.701000Z",
+          "value": 258.0
+        },
+        {
+          "t": "2015-10-19T15:59:30.701000Z",
+          "value": 244.0
+        },
+        {
+          "t": "2015-10-19T16:00:00.701000Z",
+          "value": 142.0
+        },
+        {
+          "t": "2015-10-19T16:00:30.701000Z",
+          "value": 80.0
+        },
+        {
+          "t": "2015-10-19T16:01:00.701000Z",
+          "value": 83.0
+        },
+        {
+          "t": "2015-10-19T16:01:30.701000Z",
+          "value": 21.0
+        },
+        {
+          "t": "2015-10-19T16:02:00.701000Z",
+          "value": 10.0
+        },
+        {
+          "t": "2015-10-19T16:02:30.701000Z",
+          "value": 49.0
+        }
+      ]
+    },
+    {
+      "name": "error_count",
+      "unit": "events",
+      "source": "direct",
+      "points": [
+        {
+          "t": "2015-10-19T15:55:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T15:56:00.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T15:56:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T15:57:00.701000Z",
+          "value": 6.0
+        },
+        {
+          "t": "2015-10-19T15:57:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T15:58:00.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T15:58:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T15:59:00.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T15:59:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T16:00:00.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T16:00:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T16:01:00.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T16:01:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T16:02:00.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T16:02:30.701000Z",
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "name": "warn_count",
+      "unit": "events",
+      "source": "direct",
+      "points": [
+        {
+          "t": "2015-10-19T15:55:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T15:56:00.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T15:56:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T15:57:00.701000Z",
+          "value": 4.0
+        },
+        {
+          "t": "2015-10-19T15:57:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T15:58:00.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T15:58:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T15:59:00.701000Z",
+          "value": 1.0
+        },
+        {
+          "t": "2015-10-19T15:59:30.701000Z",
+          "value": 2.0
+        },
+        {
+          "t": "2015-10-19T16:00:00.701000Z",
+          "value": 1.0
+        },
+        {
+          "t": "2015-10-19T16:00:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T16:01:00.701000Z",
+          "value": 1.0
+        },
+        {
+          "t": "2015-10-19T16:01:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T16:02:00.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T16:02:30.701000Z",
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "name": "alert_rate",
+      "unit": "ratio",
+      "source": "direct",
+      "points": [
+        {
+          "t": "2015-10-19T15:55:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T15:56:00.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T15:56:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T15:57:00.701000Z",
+          "value": 0.031
+        },
+        {
+          "t": "2015-10-19T15:57:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T15:58:00.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T15:58:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T15:59:00.701000Z",
+          "value": 0.0039
+        },
+        {
+          "t": "2015-10-19T15:59:30.701000Z",
+          "value": 0.0082
+        },
+        {
+          "t": "2015-10-19T16:00:00.701000Z",
+          "value": 0.007
+        },
+        {
+          "t": "2015-10-19T16:00:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T16:01:00.701000Z",
+          "value": 0.012
+        },
+        {
+          "t": "2015-10-19T16:01:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T16:02:00.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T16:02:30.701000Z",
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "name": "task_attempts_started",
+      "unit": "attempts",
+      "source": "log_derived",
+      "points": [
+        {
+          "t": "2015-10-19T15:55:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T15:56:00.701000Z",
+          "value": 7.0
+        },
+        {
+          "t": "2015-10-19T15:56:30.701000Z",
+          "value": 3.0
+        },
+        {
+          "t": "2015-10-19T15:57:00.701000Z",
+          "value": 2.0
+        },
+        {
+          "t": "2015-10-19T15:57:30.701000Z",
+          "value": 3.0
+        },
+        {
+          "t": "2015-10-19T15:58:00.701000Z",
+          "value": 2.0
+        },
+        {
+          "t": "2015-10-19T15:58:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T15:59:00.701000Z",
+          "value": 1.0
+        },
+        {
+          "t": "2015-10-19T15:59:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T16:00:00.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T16:00:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T16:01:00.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T16:01:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T16:02:00.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T16:02:30.701000Z",
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "name": "containers_started",
+      "unit": "containers",
+      "source": "log_derived",
+      "points": [
+        {
+          "t": "2015-10-19T15:55:30.701000Z",
+          "value": 1.0
+        },
+        {
+          "t": "2015-10-19T15:56:00.701000Z",
+          "value": 7.0
+        },
+        {
+          "t": "2015-10-19T15:56:30.701000Z",
+          "value": 3.0
+        },
+        {
+          "t": "2015-10-19T15:57:00.701000Z",
+          "value": 2.0
+        },
+        {
+          "t": "2015-10-19T15:57:30.701000Z",
+          "value": 3.0
+        },
+        {
+          "t": "2015-10-19T15:58:00.701000Z",
+          "value": 2.0
+        },
+        {
+          "t": "2015-10-19T15:58:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T15:59:00.701000Z",
+          "value": 1.0
+        },
+        {
+          "t": "2015-10-19T15:59:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T16:00:00.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T16:00:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T16:01:00.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T16:01:30.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T16:02:00.701000Z",
+          "value": 0.0
+        },
+        {
+          "t": "2015-10-19T16:02:30.701000Z",
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "name": "task_duration_mean",
+      "unit": "seconds",
+      "source": "log_derived",
+      "points": [
+        {
+          "t": "2015-10-19T15:57:00.701000Z",
+          "value": 60.81
+        },
+        {
+          "t": "2015-10-19T15:58:00.701000Z",
+          "value": 142.851
+        },
+        {
+          "t": "2015-10-19T15:58:30.701000Z",
+          "value": 121.1238
+        },
+        {
+          "t": "2015-10-19T15:59:00.701000Z",
+          "value": 124.788
+        },
+        {
+          "t": "2015-10-19T15:59:30.701000Z",
+          "value": 147.773
+        },
+        {
+          "t": "2015-10-19T16:00:00.701000Z",
+          "value": 173.47
+        },
+        {
+          "t": "2015-10-19T16:01:00.701000Z",
+          "value": 218.2855
+        },
+        {
+          "t": "2015-10-19T16:02:30.701000Z",
+          "value": 299.251
+        }
+      ]
+    },
+    {
+      "name": "cpu_utilisation",
+      "unit": "percent",
+      "source": "unavailable",
+      "points": []
+    },
+    {
+      "name": "memory_utilisation",
+      "unit": "percent",
+      "source": "unavailable",
+      "points": []
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "1445182159119_0015_01_000001:496",
+      "timestamp": "2015-10-19T15:57:21.942000Z",
+      "level": "FATAL",
+      "component": "TaskAttemptListenerImpl",
+      "container_id": "container_1445182159119_0015_01_000001",
+      "categories": [
+        "error",
+        "failure"
+      ],
+      "message": "Task: attempt_1445182159119_0015_m_000005_0 - exited : java.io.IOException: There is not enough space on the disk"
+    },
+    {
+      "event_id": "1445182159119_0015_01_000001:535",
+      "timestamp": "2015-10-19T15:57:21.957000Z",
+      "level": "INFO",
+      "component": "TaskAttemptImpl",
+      "container_id": "container_1445182159119_0015_01_000001",
+      "categories": [
+        "failure"
+      ],
+      "message": "attempt_1445182159119_0015_m_000005_0 TaskAttempt Transitioned from RUNNING to FAIL_CONTAINER_CLEANUP"
+    },
+    {
+      "event_id": "1445182159119_0015_01_000001:536",
+      "timestamp": "2015-10-19T15:57:21.957000Z",
+      "level": "FATAL",
+      "component": "TaskAttemptListenerImpl",
+      "container_id": "container_1445182159119_0015_01_000001",
+      "categories": [
+        "error",
+        "failure"
+      ],
+      "message": "Task: attempt_1445182159119_0015_m_000006_0 - exited : java.io.IOException: There is not enough space on the disk"
+    },
+    {
+      "event_id": "1445182159119_0015_01_000001:575",
+      "timestamp": "2015-10-19T15:57:21.957000Z",
+      "level": "INFO",
+      "component": "TaskAttemptImpl",
+      "container_id": "container_1445182159119_0015_01_000001",
+      "categories": [
+        "failure"
+      ],
+      "message": "attempt_1445182159119_0015_m_000006_0 TaskAttempt Transitioned from RUNNING to FAIL_CONTAINER_CLEANUP"
+    },
+    {
+      "event_id": "1445182159119_0015_01_000001:582",
+      "timestamp": "2015-10-19T15:57:22.036000Z",
+      "level": "FATAL",
+      "component": "TaskAttemptListenerImpl",
+      "container_id": "container_1445182159119_0015_01_000001",
+      "categories": [
+        "error",
+        "failure"
+      ],
+      "message": "Task: attempt_1445182159119_0015_m_000005_0 - exited : java.io.IOException: There is not enough space on the disk"
+    },
+    {
+      "event_id": "1445182159119_0015_01_000001:608",
+      "timestamp": "2015-10-19T15:57:22.036000Z",
+      "level": "FATAL",
+      "component": "TaskAttemptListenerImpl",
+      "container_id": "container_1445182159119_0015_01_000001",
+      "categories": [
+        "error",
+        "failure"
+      ],
+      "message": "Task: attempt_1445182159119_0015_m_000006_0 - exited : java.io.IOException: There is not enough space on the disk"
+    },
+    {
+      "event_id": "1445182159119_0015_01_000007:30",
+      "timestamp": "2015-10-19T15:57:22.751000Z",
+      "level": "WARN",
+      "component": "FileOutputCommitter",
+      "container_id": "container_1445182159119_0015_01_000007",
+      "categories": [
+        "warning"
+      ],
+      "message": "Could not delete hdfs://msra-sa-41:9000/pageout/out5/_temporary/1/_temporary/attempt_1445182159119_0015_m_000005_0"
+    },
+    {
+      "event_id": "1445182159119_0015_01_000008:30",
+      "timestamp": "2015-10-19T15:57:22.751000Z",
+      "level": "WARN",
+      "component": "FileOutputCommitter",
+      "container_id": "container_1445182159119_0015_01_000008",
+      "categories": [
+        "warning"
+      ],
+      "message": "Could not delete hdfs://msra-sa-41:9000/pageout/out5/_temporary/1/_temporary/attempt_1445182159119_0015_m_000006_0"
+    },
+    {
+      "event_id": "1445182159119_0015_01_000001:667",
+      "timestamp": "2015-10-19T15:57:22.848000Z",
+      "level": "FATAL",
+      "component": "TaskAttemptListenerImpl",
+      "container_id": "container_1445182159119_0015_01_000001",
+      "categories": [
+        "error",
+        "failure"
+      ],
+      "message": "Task: attempt_1445182159119_0015_m_000005_0 - exited : java.io.IOException: Spill failed"
+    },
+    {
+      "event_id": "1445182159119_0015_01_000001:781",
+      "timestamp": "2015-10-19T15:57:22.864000Z",
+      "level": "FATAL",
+      "component": "TaskAttemptListenerImpl",
+      "container_id": "container_1445182159119_0015_01_000001",
+      "categories": [
+        "error",
+        "failure"
+      ],
+      "message": "Task: attempt_1445182159119_0015_m_000006_0 - exited : java.io.IOException: Spill failed"
+    },
+    {
+      "event_id": "1445182159119_0015_01_000001:895",
+      "timestamp": "2015-10-19T15:57:22.864000Z",
+      "level": "INFO",
+      "component": "TaskAttemptImpl",
+      "container_id": "container_1445182159119_0015_01_000001",
+      "categories": [
+        "failure"
+      ],
+      "message": "attempt_1445182159119_0015_m_000005_0 TaskAttempt Transitioned from FAIL_CONTAINER_CLEANUP to FAIL_TASK_CLEANUP"
+    },
+    {
+      "event_id": "1445182159119_0015_01_000001:896",
+      "timestamp": "2015-10-19T15:57:22.911000Z",
+      "level": "INFO",
+      "component": "TaskAttemptImpl",
+      "container_id": "container_1445182159119_0015_01_000001",
+      "categories": [
+        "failure"
+      ],
+      "message": "attempt_1445182159119_0015_m_000006_0 TaskAttempt Transitioned from FAIL_CONTAINER_CLEANUP to FAIL_TASK_CLEANUP"
+    },
+    {
+      "event_id": "1445182159119_0015_01_000001:900",
+      "timestamp": "2015-10-19T15:57:23.723000Z",
+      "level": "WARN",
+      "component": "FileOutputCommitter",
+      "container_id": "container_1445182159119_0015_01_000001",
+      "categories": [
+        "warning"
+      ],
+      "message": "Could not delete hdfs://msra-sa-41:9000/pageout/out5/_temporary/1/_temporary/attempt_1445182159119_0015_m_000006_0"
+    },
+    {
+      "event_id": "1445182159119_0015_01_000001:901",
+      "timestamp": "2015-10-19T15:57:23.723000Z",
+      "level": "WARN",
+      "component": "FileOutputCommitter",
+      "container_id": "container_1445182159119_0015_01_000001",
+      "categories": [
+        "warning"
+      ],
+      "message": "Could not delete hdfs://msra-sa-41:9000/pageout/out5/_temporary/1/_temporary/attempt_1445182159119_0015_m_000005_0"
+    },
+    {
+      "event_id": "1445182159119_0015_01_000001:902",
+      "timestamp": "2015-10-19T15:57:23.723000Z",
+      "level": "INFO",
+      "component": "TaskAttemptImpl",
+      "container_id": "container_1445182159119_0015_01_000001",
+      "categories": [
+        "failure"
+      ],
+      "message": "attempt_1445182159119_0015_m_000006_0 TaskAttempt Transitioned from FAIL_TASK_CLEANUP to FAILED"
+    },
+    {
+      "event_id": "1445182159119_0015_01_000001:903",
+      "timestamp": "2015-10-19T15:57:23.723000Z",
+      "level": "INFO",
+      "component": "TaskAttemptImpl",
+      "container_id": "container_1445182159119_0015_01_000001",
+      "categories": [
+        "failure"
+      ],
+      "message": "attempt_1445182159119_0015_m_000005_0 TaskAttempt Transitioned from FAIL_TASK_CLEANUP to FAILED"
+    },
+    {
+      "event_id": "1445182159119_0015_01_000001:1559",
+      "timestamp": "2015-10-19T15:59:01.775000Z",
+      "level": "WARN",
+      "component": "FileOutputCommitter",
+      "container_id": "container_1445182159119_0015_01_000001",
+      "categories": [
+        "warning"
+      ],
+      "message": "Could not delete hdfs://msra-sa-41:9000/pageout/out5/_temporary/1/_temporary/attempt_1445182159119_0015_m_000003_1"
+    },
+    {
+      "event_id": "1445182159119_0015_01_000001:1808",
+      "timestamp": "2015-10-19T15:59:49.950000Z",
+      "level": "WARN",
+      "component": "FileOutputCommitter",
+      "container_id": "container_1445182159119_0015_01_000001",
+      "categories": [
+        "warning"
+      ],
+      "message": "Could not delete hdfs://msra-sa-41:9000/pageout/out5/_temporary/1/_temporary/attempt_1445182159119_0015_m_000004_0"
+    },
+    {
+      "event_id": "1445182159119_0015_01_000001:1854",
+      "timestamp": "2015-10-19T15:59:51.887000Z",
+      "level": "WARN",
+      "component": "FileOutputCommitter",
+      "container_id": "container_1445182159119_0015_01_000001",
+      "categories": [
+        "warning"
+      ],
+      "message": "Could not delete hdfs://msra-sa-41:9000/pageout/out5/_temporary/1/_temporary/attempt_1445182159119_0015_m_000005_2"
+    },
+    {
+      "event_id": "1445182159119_0015_01_000001:1963",
+      "timestamp": "2015-10-19T16:00:14.014000Z",
+      "level": "WARN",
+      "component": "FileOutputCommitter",
+      "container_id": "container_1445182159119_0015_01_000001",
+      "categories": [
+        "warning"
+      ],
+      "message": "Could not delete hdfs://msra-sa-41:9000/pageout/out5/_temporary/1/_temporary/attempt_1445182159119_0015_m_000008_0"
+    },
+    {
+      "event_id": "1445182159119_0015_01_000001:2126",
+      "timestamp": "2015-10-19T16:01:14.345000Z",
+      "level": "WARN",
+      "component": "FileOutputCommitter",
+      "container_id": "container_1445182159119_0015_01_000001",
+      "categories": [
+        "warning"
+      ],
+      "message": "Could not delete hdfs://msra-sa-41:9000/pageout/out5/_temporary/1/_temporary/attempt_1445182159119_0015_m_000003_2"
+    }
+  ],
+  "anomalies": [
+    {
+      "id": "an-1",
+      "kind": "fatal",
+      "component": "TaskAttemptListenerImpl",
+      "window_start": "2015-10-19T15:57:21.942000Z",
+      "window_end": "2015-10-19T15:57:22.864000Z",
+      "observed": 6.0,
+      "baseline": 0.0,
+      "severity": "High",
+      "description": "6 FATAL event(s): Task: attempt_1445182159119_0015_m_000005_0 - exited : java.io.IOException: There is not enough space on the disk",
+      "event_ids": [
+        "1445182159119_0015_01_000001:496",
+        "1445182159119_0015_01_000001:536",
+        "1445182159119_0015_01_000001:582",
+        "1445182159119_0015_01_000001:608",
+        "1445182159119_0015_01_000001:667"
+      ],
+      "citations": [
+        {
+          "event_id": "1445182159119_0015_01_000001:496",
+          "timestamp": "2015-10-19T15:57:21.942000Z",
+          "level": "FATAL",
+          "raw_line": "2015-10-19 15:57:21,942 FATAL [IPC Server handler 11 on 63282] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Task: attempt_1445182159119_0015_m_000005_0 - exited : java.io.IOException: There is not enough space on the disk\n\tat java.io.FileOutputStream.writeBytes(Native Method)\n\tat java.io.FileOutputStream.write(FileOutputStream.java:345)\n\tat org.apache.hadoop.fs.RawLocalFileSystem$LocalFSFileOutputStream.write(RawLocalFileSystem.java:246)\n\tat java.io.BufferedOutputStream.flushBuffer(Buffered"
+        },
+        {
+          "event_id": "1445182159119_0015_01_000001:536",
+          "timestamp": "2015-10-19T15:57:21.957000Z",
+          "level": "FATAL",
+          "raw_line": "2015-10-19 15:57:21,957 FATAL [IPC Server handler 18 on 63282] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Task: attempt_1445182159119_0015_m_000006_0 - exited : java.io.IOException: There is not enough space on the disk\n\tat java.io.FileOutputStream.writeBytes(Native Method)\n\tat java.io.FileOutputStream.write(FileOutputStream.java:345)\n\tat org.apache.hadoop.fs.RawLocalFileSystem$LocalFSFileOutputStream.write(RawLocalFileSystem.java:246)\n\tat java.io.BufferedOutputStream.flushBuffer(Buffered"
+        },
+        {
+          "event_id": "1445182159119_0015_01_000001:582",
+          "timestamp": "2015-10-19T15:57:22.036000Z",
+          "level": "FATAL",
+          "raw_line": "2015-10-19 15:57:22,036 FATAL [IPC Server handler 8 on 63282] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Task: attempt_1445182159119_0015_m_000005_0 - exited : java.io.IOException: There is not enough space on the disk\n\tat java.io.FileOutputStream.writeBytes(Native Method)\n\tat java.io.FileOutputStream.write(FileOutputStream.java:345)\n\tat org.apache.hadoop.fs.RawLocalFileSystem$LocalFSFileOutputStream.write(RawLocalFileSystem.java:246)\n\tat java.io.BufferedOutputStream.flushBuffer(BufferedO"
+        }
+      ]
+    },
+    {
+      "id": "an-2",
+      "kind": "silent_task",
+      "component": "MapTask",
+      "window_start": "2015-10-19T15:56:38.297000Z",
+      "window_end": "2015-10-19T15:57:06.816000Z",
+      "observed": 37.3,
+      "baseline": 30.0,
+      "severity": "Medium",
+      "description": "3 task attempt(s) stopped reporting progress for up to 37s",
+      "event_ids": [
+        "1445182159119_0015_01_000001:171",
+        "1445182159119_0015_01_000001:194",
+        "1445182159119_0015_01_000001:336"
+      ],
+      "citations": [
+        {
+          "event_id": "1445182159119_0015_01_000001:171",
+          "timestamp": "2015-10-19T15:56:08.297000Z",
+          "level": "INFO",
+          "raw_line": "2015-10-19 15:56:08,297 INFO [AsyncDispatcher event handler] org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl: attempt_1445182159119_0015_m_000003_0 TaskAttempt Transitioned from ASSIGNED to RUNNING"
+        },
+        {
+          "event_id": "1445182159119_0015_01_000001:194",
+          "timestamp": "2015-10-19T15:56:10.329000Z",
+          "level": "INFO",
+          "raw_line": "2015-10-19 15:56:10,329 INFO [AsyncDispatcher event handler] org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl: attempt_1445182159119_0015_m_000004_0 TaskAttempt Transitioned from ASSIGNED to RUNNING"
+        },
+        {
+          "event_id": "1445182159119_0015_01_000001:336",
+          "timestamp": "2015-10-19T15:56:35.846000Z",
+          "level": "INFO",
+          "raw_line": "2015-10-19 15:56:35,846 INFO [AsyncDispatcher event handler] org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl: attempt_1445182159119_0015_m_000008_0 TaskAttempt Transitioned from ASSIGNED to RUNNING"
+        }
+      ]
+    },
+    {
+      "id": "an-3",
+      "kind": "error_spike",
+      "component": "TaskAttemptListenerImpl",
+      "window_start": "2015-10-19T15:57:00.701000Z",
+      "window_end": "2015-10-19T15:57:50.701000Z",
+      "observed": 10.0,
+      "baseline": 5.0,
+      "severity": "Medium",
+      "description": "10 warnings/errors in 30s (normal p99 is 5)",
+      "event_ids": [
+        "1445182159119_0015_01_000001:496",
+        "1445182159119_0015_01_000001:536",
+        "1445182159119_0015_01_000001:582",
+        "1445182159119_0015_01_000001:608",
+        "1445182159119_0015_01_000007:30"
+      ],
+      "citations": [
+        {
+          "event_id": "1445182159119_0015_01_000001:496",
+          "timestamp": "2015-10-19T15:57:21.942000Z",
+          "level": "FATAL",
+          "raw_line": "2015-10-19 15:57:21,942 FATAL [IPC Server handler 11 on 63282] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Task: attempt_1445182159119_0015_m_000005_0 - exited : java.io.IOException: There is not enough space on the disk\n\tat java.io.FileOutputStream.writeBytes(Native Method)\n\tat java.io.FileOutputStream.write(FileOutputStream.java:345)\n\tat org.apache.hadoop.fs.RawLocalFileSystem$LocalFSFileOutputStream.write(RawLocalFileSystem.java:246)\n\tat java.io.BufferedOutputStream.flushBuffer(Buffered"
+        },
+        {
+          "event_id": "1445182159119_0015_01_000001:536",
+          "timestamp": "2015-10-19T15:57:21.957000Z",
+          "level": "FATAL",
+          "raw_line": "2015-10-19 15:57:21,957 FATAL [IPC Server handler 18 on 63282] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Task: attempt_1445182159119_0015_m_000006_0 - exited : java.io.IOException: There is not enough space on the disk\n\tat java.io.FileOutputStream.writeBytes(Native Method)\n\tat java.io.FileOutputStream.write(FileOutputStream.java:345)\n\tat org.apache.hadoop.fs.RawLocalFileSystem$LocalFSFileOutputStream.write(RawLocalFileSystem.java:246)\n\tat java.io.BufferedOutputStream.flushBuffer(Buffered"
+        },
+        {
+          "event_id": "1445182159119_0015_01_000001:582",
+          "timestamp": "2015-10-19T15:57:22.036000Z",
+          "level": "FATAL",
+          "raw_line": "2015-10-19 15:57:22,036 FATAL [IPC Server handler 8 on 63282] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Task: attempt_1445182159119_0015_m_000005_0 - exited : java.io.IOException: There is not enough space on the disk\n\tat java.io.FileOutputStream.writeBytes(Native Method)\n\tat java.io.FileOutputStream.write(FileOutputStream.java:345)\n\tat org.apache.hadoop.fs.RawLocalFileSystem$LocalFSFileOutputStream.write(RawLocalFileSystem.java:246)\n\tat java.io.BufferedOutputStream.flushBuffer(BufferedO"
+        }
+      ]
+    }
+  ],
+  "incidents": [
+    {
+      "id": "inc-1",
+      "title": "6 FATAL event(s): Task: attempt_1445182159119_0015_m_000005_0 - exited : java.io.IOException: There is not enough space on the disk",
+      "component": "TaskAttemptListenerImpl",
+      "window_start": "2015-10-19T15:56:38.297000Z",
+      "window_end": "2015-10-19T15:57:50.701000Z",
+      "risk": "High",
+      "anomaly_ids": [
+        "an-2",
+        "an-3",
+        "an-1"
+      ]
+    }
+  ],
+  "evidence_graph": {
+    "nodes": [
+      {
+        "id": "cause",
+        "label": "[example] Disk write failure",
+        "kind": "event",
+        "anomaly_score": 0.9,
+        "first_seen": null,
+        "event_ids": [
+          "1445182159119_0015_01_000001:496",
+          "1445182159119_0015_01_000001:536"
+        ]
+      },
+      {
+        "id": "effect",
+        "label": "[example] Task attempts fail",
+        "kind": "event",
+        "anomaly_score": 0.6,
+        "first_seen": null,
+        "event_ids": [
+          "1445182159119_0015_01_000001:496",
+          "1445182159119_0015_01_000001:536"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "source": "cause",
+        "target": "effect",
+        "relation": "precedes",
+        "confidence": 0.7,
+        "evidence_event_ids": [
+          "1445182159119_0015_01_000001:496"
+        ]
+      }
+    ],
+    "root_cause_node": "cause"
+  },
+  "predictions": [
+    {
+      "id": "pred-1",
+      "target": "ReduceTask",
+      "failure_type": "disk_full",
+      "probability": 0.8,
+      "risk": "High",
+      "ttf_seconds": 480.0,
+      "ttf_low": null,
+      "ttf_high": null,
+      "ttf_kind": "timeout_countdown",
+      "ttf_reason": "[example] Time until Hadoop declares the silent task timed out",
+      "explanation": "[example] Tasks went silent, then disk errors followed",
+      "citations": [
+        {
+          "event_id": "1445182159119_0015_01_000001:496",
+          "timestamp": "2015-10-19T15:57:21.942000Z",
+          "level": "FATAL",
+          "raw_line": "2015-10-19 15:57:21,942 FATAL [IPC Server handler 11 on 63282] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Task: attempt_1445182159119_0015_m_000005_0 - exited : java.io.IOException: There is not enough space on the disk\n\tat java.io.FileOutputStream.writeBytes(Native Method)\n\tat java.io.FileOutputStream.write(FileOutputStream.java:345)\n\tat org.apache.hadoop.fs.RawLocalFileSystem$LocalFSFileOutputStream.write(RawLocalFileSystem.java:246)\n\tat java.io.BufferedOutputStream.flushBuffer(Buffered"
+        },
+        {
+          "event_id": "1445182159119_0015_01_000001:536",
+          "timestamp": "2015-10-19T15:57:21.957000Z",
+          "level": "FATAL",
+          "raw_line": "2015-10-19 15:57:21,957 FATAL [IPC Server handler 18 on 63282] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Task: attempt_1445182159119_0015_m_000006_0 - exited : java.io.IOException: There is not enough space on the disk\n\tat java.io.FileOutputStream.writeBytes(Native Method)\n\tat java.io.FileOutputStream.write(FileOutputStream.java:345)\n\tat org.apache.hadoop.fs.RawLocalFileSystem$LocalFSFileOutputStream.write(RawLocalFileSystem.java:246)\n\tat java.io.BufferedOutputStream.flushBuffer(Buffered"
+        }
+      ]
+    }
+  ],
+  "hypotheses": [],
+  "verification": {
+    "verdict": "verified",
+    "checks": [
+      {
+        "name": "citations_exist",
+        "passed": true,
+        "detail": "[example]"
+      }
+    ]
+  },
+  "recommendations": [
+    {
+      "id": "rec-1",
+      "prediction_id": "pred-1",
+      "action_id": "free_disk_space",
+      "priority": 1,
+      "title": "[example] Free disk space on the affected node",
+      "rationale": "[example] Disk-space errors precede the failed attempts",
+      "expected_impact": "Tasks can write spill and output files again",
+      "recovery_time_estimate_min": 15,
+      "requires_approval": true,
+      "confidence": "Medium",
+      "status": "proposed",
+      "citations": [
+        {
+          "event_id": "1445182159119_0015_01_000001:496",
+          "timestamp": "2015-10-19T15:57:21.942000Z",
+          "level": "FATAL",
+          "raw_line": "2015-10-19 15:57:21,942 FATAL [IPC Server handler 11 on 63282] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Task: attempt_1445182159119_0015_m_000005_0 - exited : java.io.IOException: There is not enough space on the disk\n\tat java.io.FileOutputStream.writeBytes(Native Method)\n\tat java.io.FileOutputStream.write(FileOutputStream.java:345)\n\tat org.apache.hadoop.fs.RawLocalFileSystem$LocalFSFileOutputStream.write(RawLocalFileSystem.java:246)\n\tat java.io.BufferedOutputStream.flushBuffer(Buffered"
+        },
+        {
+          "event_id": "1445182159119_0015_01_000001:536",
+          "timestamp": "2015-10-19T15:57:21.957000Z",
+          "level": "FATAL",
+          "raw_line": "2015-10-19 15:57:21,957 FATAL [IPC Server handler 18 on 63282] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Task: attempt_1445182159119_0015_m_000006_0 - exited : java.io.IOException: There is not enough space on the disk\n\tat java.io.FileOutputStream.writeBytes(Native Method)\n\tat java.io.FileOutputStream.write(FileOutputStream.java:345)\n\tat org.apache.hadoop.fs.RawLocalFileSystem$LocalFSFileOutputStream.write(RawLocalFileSystem.java:246)\n\tat java.io.BufferedOutputStream.flushBuffer(Buffered"
+        }
+      ]
+    }
+  ],
+  "advisor_summary": "[example] The job is failing because a disk filled up.",
+  "agent_trace": [
+    {
+      "agent": "ingestion",
+      "status": "done",
+      "decision": "2890 events from 19 containers, 21 key events",
+      "confidence": null,
+      "evidence_ids": [],
+      "tools_used": [],
+      "duration_ms": 156.4,
+      "fallback_used": false,
+      "handoff_note": ""
+    },
+    {
+      "agent": "anomaly",
+      "status": "done",
+      "decision": "3 anomalies in 1 incident(s)",
+      "confidence": null,
+      "evidence_ids": [
+        "1445182159119_0015_01_000001:496",
+        "1445182159119_0015_01_000001:536",
+        "1445182159119_0015_01_000001:171",
+        "1445182159119_0015_01_000001:194",
+        "1445182159119_0015_01_000001:496",
+        "1445182159119_0015_01_000001:536"
+      ],
+      "tools_used": [],
+      "duration_ms": 4.7,
+      "fallback_used": false,
+      "handoff_note": ""
+    },
+    {
+      "agent": "metrics",
+      "status": "done",
+      "decision": "7 series computed; CPU and memory not logged",
+      "confidence": null,
+      "evidence_ids": [],
+      "tools_used": [],
+      "duration_ms": 2.6,
+      "fallback_used": false,
+      "handoff_note": ""
+    },
+    {
+      "agent": "findings",
+      "status": "done",
+      "decision": "Highest risk High",
+      "confidence": null,
+      "evidence_ids": [],
+      "tools_used": [],
+      "duration_ms": 1.2,
+      "fallback_used": false,
+      "handoff_note": ""
+    }
+  ],
+  "fallback_used": false
+}

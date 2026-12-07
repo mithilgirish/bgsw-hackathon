@@ -2,7 +2,7 @@
 
 Shared rules for every coding agent (`claude`, `codex`, `agy`). Full spec: `plan.md`. Schemas: `contracts/`.
 
-**Current state:** documentation only. `contracts/`, code and data do not exist yet; Phase 0 (`plan.md` §11) creates them.
+**Current state:** contracts and the Day 1 backend exist. See `README.md` to run them and `plan.md` §10 for what is next.
 
 ## 1. Mission & Dataset
 Build **LogPulse**, a Docker-ready multi-agent web app that parses Hadoop logs, detects anomalies, builds a causal evidence graph, predicts imminent failures with Time-to-Failure (TTF), and explains root causes + actions via a grounded Advisor.
