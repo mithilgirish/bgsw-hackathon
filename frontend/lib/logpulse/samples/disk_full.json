@@ -1,0 +1,1388 @@
+{
+ "run_id": "00000000000000000000000000000000",
+ "scenario_id": "disk_full",
+ "application_id": "application_1445182159119_0004",
+ "execution_mode": "benchmark",
+ "created_at": "2026-12-07T09:20:05.156+00:00",
+ "summary": {
+  "health": "critical",
+  "total_events": 3561,
+  "error_count": 7,
+  "warn_count": 5,
+  "anomaly_count": 2,
+  "containers": 17,
+  "nodes": [
+   "04DN8IQ",
+   "MININT-FNANLI5",
+   "MSRA-SA-39",
+   "MSRA-SA-41"
+  ],
+  "services": [
+   "Application master",
+   "Hadoop common",
+   "IPC / network",
+   "Map/Reduce task",
+   "Resource manager link",
+   "Shuffle",
+   "YARN"
+  ],
+  "time_start": "2015-10-19T14:21:37.362",
+  "time_end": "2015-10-19T14:41:37.578",
+  "highest_risk_service": "Application master",
+  "highest_risk_node": "04DN8IQ",
+  "predicted_failure_type": "disk_full"
+ },
+ "timings": {
+  "agents": [
+   {
+    "agent": "ingestion",
+    "duration_ms": 292.2,
+    "status": "completed"
+   },
+   {
+    "agent": "anomaly",
+    "duration_ms": 529.5,
+    "status": "completed"
+   },
+   {
+    "agent": "correlation",
+    "duration_ms": 107.8,
+    "status": "completed"
+   },
+   {
+    "agent": "metrics",
+    "duration_ms": 164.1,
+    "status": "completed"
+   },
+   {
+    "agent": "prediction",
+    "duration_ms": 474.0,
+    "status": "completed"
+   },
+   {
+    "agent": "advisor",
+    "duration_ms": 18.3,
+    "status": "completed"
+   }
+  ],
+  "wall_ms": 1343.9,
+  "sequential_ms": 1696.6,
+  "parallel_ms": 1325.6,
+  "speedup_x": 1.28
+ },
+ "metrics_series": {
+  "window_seconds": 30,
+  "points": [
+   {
+    "timestamp": "2015-10-19T14:21:30.000",
+    "total": 164,
+    "info": 164,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:22:00.000",
+    "total": 87,
+    "info": 87,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:22:30.000",
+    "total": 71,
+    "info": 71,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:23:00.000",
+    "total": 72,
+    "info": 72,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:23:30.000",
+    "total": 75,
+    "info": 75,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:24:00.000",
+    "total": 74,
+    "info": 74,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:24:30.000",
+    "total": 74,
+    "info": 74,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:25:00.000",
+    "total": 71,
+    "info": 71,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:25:30.000",
+    "total": 207,
+    "info": 207,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:26:00.000",
+    "total": 345,
+    "info": 344,
+    "warn": 0,
+    "error": 1,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:26:30.000",
+    "total": 400,
+    "info": 391,
+    "warn": 3,
+    "error": 1,
+    "fatal": 5,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:27:00.000",
+    "total": 231,
+    "info": 231,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": true
+   },
+   {
+    "timestamp": "2015-10-19T14:27:30.000",
+    "total": 294,
+    "info": 294,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:28:00.000",
+    "total": 163,
+    "info": 163,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:28:30.000",
+    "total": 189,
+    "info": 189,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:29:00.000",
+    "total": 83,
+    "info": 83,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:29:30.000",
+    "total": 85,
+    "info": 85,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:30:00.000",
+    "total": 81,
+    "info": 81,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:30:30.000",
+    "total": 80,
+    "info": 80,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:31:00.000",
+    "total": 86,
+    "info": 86,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:31:30.000",
+    "total": 79,
+    "info": 79,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:32:00.000",
+    "total": 106,
+    "info": 105,
+    "warn": 1,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:32:30.000",
+    "total": 66,
+    "info": 66,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:33:00.000",
+    "total": 86,
+    "info": 85,
+    "warn": 1,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:33:30.000",
+    "total": 40,
+    "info": 40,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:34:00.000",
+    "total": 40,
+    "info": 40,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:34:30.000",
+    "total": 31,
+    "info": 31,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:35:00.000",
+    "total": 10,
+    "info": 10,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:35:30.000",
+    "total": 10,
+    "info": 10,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:36:00.000",
+    "total": 10,
+    "info": 10,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:36:30.000",
+    "total": 10,
+    "info": 10,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:37:00.000",
+    "total": 10,
+    "info": 10,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:37:30.000",
+    "total": 10,
+    "info": 10,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:38:00.000",
+    "total": 10,
+    "info": 10,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:38:30.000",
+    "total": 10,
+    "info": 10,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:39:00.000",
+    "total": 10,
+    "info": 10,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:39:30.000",
+    "total": 10,
+    "info": 10,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:40:00.000",
+    "total": 10,
+    "info": 10,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:40:30.000",
+    "total": 10,
+    "info": 10,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:41:00.000",
+    "total": 9,
+    "info": 9,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   },
+   {
+    "timestamp": "2015-10-19T14:41:30.000",
+    "total": 52,
+    "info": 52,
+    "warn": 0,
+    "error": 0,
+    "fatal": 0,
+    "anomalous": false
+   }
+  ],
+  "top_components": [
+   {
+    "name": "FileOutputCommitter",
+    "count": 6,
+    "problems": 5
+   },
+   {
+    "name": "TaskAttemptListenerImpl",
+    "count": 1404,
+    "problems": 4
+   },
+   {
+    "name": "RMContainerAllocator",
+    "count": 714,
+    "problems": 2
+   },
+   {
+    "name": "Task",
+    "count": 40,
+    "problems": 1
+   },
+   {
+    "name": "MapTask",
+    "count": 618,
+    "problems": 0
+   },
+   {
+    "name": "TaskAttemptImpl",
+    "count": 126,
+    "problems": 0
+   },
+   {
+    "name": "ContainerLauncherImpl",
+    "count": 81,
+    "problems": 0
+   },
+   {
+    "name": "YarnChild",
+    "count": 64,
+    "problems": 0
+   },
+   {
+    "name": "RackResolver",
+    "count": 52,
+    "problems": 0
+   },
+   {
+    "name": "TaskImpl",
+    "count": 50,
+    "problems": 0
+   }
+  ],
+  "node_health": [
+   {
+    "name": "MSRA-SA-39",
+    "events": 2925,
+    "warns": 5,
+    "errors": 6,
+    "risk_level": "High"
+   },
+   {
+    "name": "04DN8IQ",
+    "events": 103,
+    "warns": 0,
+    "errors": 1,
+    "risk_level": "High"
+   },
+   {
+    "name": "MININT-FNANLI5",
+    "events": 223,
+    "warns": 0,
+    "errors": 0,
+    "risk_level": "Low"
+   },
+   {
+    "name": "MSRA-SA-41",
+    "events": 310,
+    "warns": 0,
+    "errors": 0,
+    "risk_level": "Low"
+   }
+  ],
+  "service_health": [
+   {
+    "name": "Map/Reduce task",
+    "events": 2176,
+    "warns": 5,
+    "errors": 5,
+    "risk_level": "High"
+   },
+   {
+    "name": "Application master",
+    "events": 320,
+    "warns": 0,
+    "errors": 0,
+    "risk_level": "High"
+   },
+   {
+    "name": "Resource manager link",
+    "events": 777,
+    "warns": 0,
+    "errors": 2,
+    "risk_level": "Low"
+   },
+   {
+    "name": "Hadoop common",
+    "events": 105,
+    "warns": 0,
+    "errors": 0,
+    "risk_level": "Low"
+   },
+   {
+    "name": "IPC / network",
+    "events": 14,
+    "warns": 0,
+    "errors": 0,
+    "risk_level": "Low"
+   },
+   {
+    "name": "Shuffle",
+    "events": 89,
+    "warns": 0,
+    "errors": 0,
+    "risk_level": "Low"
+   },
+   {
+    "name": "YARN",
+    "events": 80,
+    "warns": 0,
+    "errors": 0,
+    "risk_level": "Low"
+   }
+  ]
+ },
+ "anomalies": [
+  {
+   "id": "A001",
+   "window_start": "2015-10-19T14:26:37.362",
+   "window_end": "2015-10-19T14:27:07.362",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "node": "MSRA-SA-39",
+   "kind": "fault_signature",
+   "is_anomaly": true,
+   "severity": "High",
+   "score": 0.9,
+   "detectors": [
+    "fault_signature",
+    "error_rate_threshold",
+    "z_score"
+   ],
+   "evidence": [
+    "E001336",
+    "E001337",
+    "E001338",
+    "E001339",
+    "E001343"
+   ]
+  },
+  {
+   "id": "A002",
+   "window_start": "2015-10-19T14:26:37.362",
+   "window_end": "2015-10-19T14:27:07.362",
+   "container_id": "container_1445182159119_0004_01_000006",
+   "node": "04DN8IQ",
+   "kind": "fault_signature",
+   "is_anomaly": true,
+   "severity": "High",
+   "score": 0.9,
+   "detectors": [
+    "fault_signature"
+   ],
+   "evidence": [
+    "E001357"
+   ]
+  }
+ ],
+ "classifier": {
+  "status": "not_available",
+  "model_file": null,
+  "predicted_label": null,
+  "probabilities": {},
+  "container_votes": {},
+  "note": "No classifier in app/ml/models yet."
+ },
+ "evidence_graph": {
+  "nodes": [
+   {
+    "id": "other_error@MSRA-SA-39",
+    "label": "other error on MSRA-SA-39",
+    "type": "problem",
+    "signal": "other_error",
+    "node": "MSRA-SA-39",
+    "service": "Resource manager link",
+    "severity": "Medium",
+    "count": 2,
+    "first_seen": "2015-10-19T14:26:27.184",
+    "event_ids": [
+     "E001210",
+     "E001465"
+    ]
+   },
+   {
+    "id": "disk_full@MSRA-SA-39",
+    "label": "disk full on MSRA-SA-39",
+    "type": "fault",
+    "signal": "disk_full",
+    "node": "MSRA-SA-39",
+    "service": "Map/Reduce task",
+    "severity": "High",
+    "count": 12,
+    "first_seen": "2015-10-19T14:26:43.544",
+    "event_ids": [
+     "E001336",
+     "E001337",
+     "E001338",
+     "E001343",
+     "E001344",
+     "E001345"
+    ]
+   },
+   {
+    "id": "task_failed@MSRA-SA-39",
+    "label": "task failed on MSRA-SA-39",
+    "type": "fault",
+    "signal": "task_failed",
+    "node": "MSRA-SA-39",
+    "service": "Application master",
+    "severity": "High",
+    "count": 6,
+    "first_seen": "2015-10-19T14:26:43.544",
+    "event_ids": [
+     "E001339",
+     "E001346",
+     "E001368",
+     "E001369",
+     "E001374",
+     "E001375"
+    ]
+   },
+   {
+    "id": "disk_full@04DN8IQ",
+    "label": "disk full on 04DN8IQ",
+    "type": "fault",
+    "signal": "disk_full",
+    "node": "04DN8IQ",
+    "service": "Map/Reduce task",
+    "severity": "High",
+    "count": 1,
+    "first_seen": "2015-10-19T14:26:43.649",
+    "event_ids": [
+     "E001357"
+    ]
+   },
+   {
+    "id": "other_warn@MSRA-SA-39",
+    "label": "other warn on MSRA-SA-39",
+    "type": "problem",
+    "signal": "other_warn",
+    "node": "MSRA-SA-39",
+    "service": "Map/Reduce task",
+    "severity": "Low",
+    "count": 5,
+    "first_seen": "2015-10-19T14:26:43.810",
+    "event_ids": [
+     "E001372",
+     "E001373",
+     "E001585",
+     "E003049",
+     "E003231"
+    ]
+   },
+   {
+    "id": "node_lost@MSRA-SA-39",
+    "label": "node lost on MSRA-SA-39",
+    "type": "fault",
+    "signal": "node_lost",
+    "node": "MSRA-SA-39",
+    "service": "Resource manager link",
+    "severity": "High",
+    "count": 2,
+    "first_seen": "2015-10-19T14:26:56.337",
+    "event_ids": [
+     "E001572",
+     "E001578"
+    ]
+   },
+   {
+    "id": "connection_reset@MSRA-SA-39",
+    "label": "connection reset on MSRA-SA-39",
+    "type": "fault",
+    "signal": "connection_reset",
+    "node": "MSRA-SA-39",
+    "service": "IPC / network",
+    "severity": "Medium",
+    "count": 3,
+    "first_seen": "2015-10-19T14:26:56.337",
+    "event_ids": [
+     "E001570",
+     "E003069",
+     "E003244"
+    ]
+   }
+  ],
+  "edges": [
+   {
+    "source": "other_error@MSRA-SA-39",
+    "target": "disk_full@MSRA-SA-39",
+    "relation": "same_container",
+    "weight": 0.786
+   },
+   {
+    "source": "other_error@MSRA-SA-39",
+    "target": "task_failed@MSRA-SA-39",
+    "relation": "same_container",
+    "weight": 0.786
+   },
+   {
+    "source": "other_error@MSRA-SA-39",
+    "target": "other_warn@MSRA-SA-39",
+    "relation": "same_container",
+    "weight": 0.783
+   },
+   {
+    "source": "other_error@MSRA-SA-39",
+    "target": "node_lost@MSRA-SA-39",
+    "relation": "same_container",
+    "weight": 0.673
+   },
+   {
+    "source": "other_error@MSRA-SA-39",
+    "target": "connection_reset@MSRA-SA-39",
+    "relation": "same_container",
+    "weight": 0.673
+   },
+   {
+    "source": "disk_full@MSRA-SA-39",
+    "target": "task_failed@MSRA-SA-39",
+    "relation": "same_container",
+    "weight": 1.0
+   },
+   {
+    "source": "disk_full@MSRA-SA-39",
+    "target": "disk_full@04DN8IQ",
+    "relation": "follows",
+    "weight": 0.399
+   },
+   {
+    "source": "disk_full@MSRA-SA-39",
+    "target": "other_warn@MSRA-SA-39",
+    "relation": "same_container",
+    "weight": 0.996
+   },
+   {
+    "source": "disk_full@MSRA-SA-39",
+    "target": "node_lost@MSRA-SA-39",
+    "relation": "same_container",
+    "weight": 0.824
+   },
+   {
+    "source": "disk_full@MSRA-SA-39",
+    "target": "connection_reset@MSRA-SA-39",
+    "relation": "same_container",
+    "weight": 0.824
+   },
+   {
+    "source": "task_failed@MSRA-SA-39",
+    "target": "other_warn@MSRA-SA-39",
+    "relation": "same_container",
+    "weight": 0.996
+   },
+   {
+    "source": "task_failed@MSRA-SA-39",
+    "target": "node_lost@MSRA-SA-39",
+    "relation": "same_container",
+    "weight": 0.824
+   },
+   {
+    "source": "task_failed@MSRA-SA-39",
+    "target": "connection_reset@MSRA-SA-39",
+    "relation": "same_container",
+    "weight": 0.824
+   },
+   {
+    "source": "disk_full@04DN8IQ",
+    "target": "node_lost@MSRA-SA-39",
+    "relation": "references_node",
+    "weight": 0.743
+   },
+   {
+    "source": "other_warn@MSRA-SA-39",
+    "target": "node_lost@MSRA-SA-39",
+    "relation": "same_container",
+    "weight": 0.827
+   },
+   {
+    "source": "other_warn@MSRA-SA-39",
+    "target": "connection_reset@MSRA-SA-39",
+    "relation": "same_container",
+    "weight": 0.827
+   },
+   {
+    "source": "node_lost@MSRA-SA-39",
+    "target": "connection_reset@MSRA-SA-39",
+    "relation": "same_container",
+    "weight": 1.0
+   }
+  ],
+  "root_cause_node": "disk_full@MSRA-SA-39"
+ },
+ "timeline": [
+  {
+   "timestamp": "2015-10-19T14:26:27.184",
+   "node": "MSRA-SA-39",
+   "service": "Resource manager link",
+   "signal": "other_error",
+   "count": 2,
+   "event_id": "E001210",
+   "message": "Container complete event for unknown container id container_1445182159119_0004_01_000012"
+  },
+  {
+   "timestamp": "2015-10-19T14:26:43.544",
+   "node": "MSRA-SA-39",
+   "service": "Map/Reduce task",
+   "signal": "disk_full",
+   "count": 12,
+   "event_id": "E001336",
+   "message": "Task: attempt_1445182159119_0004_m_000004_0 - exited : java.io.IOException: There is not enough space on the disk"
+  },
+  {
+   "timestamp": "2015-10-19T14:26:43.544",
+   "node": "MSRA-SA-39",
+   "service": "Application master",
+   "signal": "task_failed",
+   "count": 6,
+   "event_id": "E001339",
+   "message": "attempt_1445182159119_0004_m_000004_0 TaskAttempt Transitioned from RUNNING to FAIL_CONTAINER_CLEANUP"
+  },
+  {
+   "timestamp": "2015-10-19T14:26:43.649",
+   "node": "04DN8IQ",
+   "service": "Map/Reduce task",
+   "signal": "disk_full",
+   "count": 1,
+   "event_id": "E001357",
+   "message": "Task attempt_1445182159119_0004_m_000004_0 failed : org.apache.hadoop.fs.FSError: java.io.IOException: There is not enough space on the disk"
+  },
+  {
+   "timestamp": "2015-10-19T14:26:43.810",
+   "node": "MSRA-SA-39",
+   "service": "Map/Reduce task",
+   "signal": "other_warn",
+   "count": 5,
+   "event_id": "E001372",
+   "message": "Could not delete hdfs://msra-sa-41:9000/out/out4/_temporary/1/_temporary/attempt_1445182159119_0004_m_000000_0"
+  },
+  {
+   "timestamp": "2015-10-19T14:26:56.337",
+   "node": "MSRA-SA-39",
+   "service": "Resource manager link",
+   "signal": "node_lost",
+   "count": 2,
+   "event_id": "E001572",
+   "message": "Killing taskAttempt:attempt_1445182159119_0004_m_000004_1 because it is running on unusable node:04DN8IQ.fareast.corp.microsoft.com:64260"
+  },
+  {
+   "timestamp": "2015-10-19T14:26:56.337",
+   "node": "MSRA-SA-39",
+   "service": "IPC / network",
+   "signal": "connection_reset",
+   "count": 3,
+   "event_id": "E001570",
+   "message": "Socket Reader #1 for port 39673: readAndProcess from client 10.86.164.138 threw exception [java.io.IOException: An existing connection was forcibly closed by the remote host]"
+  }
+ ],
+ "root_cause": {
+  "failure_type": "disk_full",
+  "confidence": 0.759,
+  "suspect_node": "04DN8IQ",
+  "graph_node_id": "disk_full@MSRA-SA-39",
+  "explanation": "Earliest well-connected serious event: disk full on MSRA-SA-39 at 2015-10-19T14:26:43.544. Signature mix points to disk full. Order and shared containers/nodes suggest, but do not prove, causation.",
+  "evidence": [
+   "E001336",
+   "E001337",
+   "E001357"
+  ]
+ },
+ "predictions": [
+  {
+   "id": "P01",
+   "target_type": "node",
+   "target": "04DN8IQ",
+   "failure_type": "disk_full",
+   "risk_level": "High",
+   "risk_score": 0.9,
+   "score_kind": "heuristic",
+   "ttf_seconds": null,
+   "ttf_status": "no_upward_trend",
+   "ttf_confidence": 0.0,
+   "first_warning_at": null,
+   "onset_at": "2015-10-19T14:26:43.649",
+   "lead_seconds": null,
+   "evidence": [
+    "E001357"
+   ]
+  },
+  {
+   "id": "P02",
+   "target_type": "node",
+   "target": "MSRA-SA-39",
+   "failure_type": "disk_full",
+   "risk_level": "High",
+   "risk_score": 0.9,
+   "score_kind": "heuristic",
+   "ttf_seconds": 225.4,
+   "ttf_status": "forecast",
+   "ttf_confidence": 0.209,
+   "first_warning_at": "2015-10-19T14:27:07.362",
+   "onset_at": "2015-10-19T14:26:43.544",
+   "lead_seconds": -23.8,
+   "evidence": [
+    "E001210",
+    "E001336",
+    "E001337",
+    "E001338",
+    "E001339"
+   ]
+  },
+  {
+   "id": "P03",
+   "target_type": "service",
+   "target": "Application master",
+   "failure_type": "disk_full",
+   "risk_level": "High",
+   "risk_score": 0.9,
+   "score_kind": "heuristic",
+   "ttf_seconds": 225.4,
+   "ttf_status": "forecast",
+   "ttf_confidence": 0.209,
+   "first_warning_at": "2015-10-19T14:27:07.362",
+   "onset_at": "2015-10-19T14:26:43.544",
+   "lead_seconds": -23.8,
+   "evidence": [
+    "E001338",
+    "E001339",
+    "E001345",
+    "E001346",
+    "E001354"
+   ]
+  },
+  {
+   "id": "P04",
+   "target_type": "service",
+   "target": "IPC / network",
+   "failure_type": "disk_full",
+   "risk_level": "High",
+   "risk_score": 0.9,
+   "score_kind": "heuristic",
+   "ttf_seconds": 225.4,
+   "ttf_status": "forecast",
+   "ttf_confidence": 0.209,
+   "first_warning_at": "2015-10-19T14:27:07.362",
+   "onset_at": null,
+   "lead_seconds": null,
+   "evidence": [
+    "E001570",
+    "E003069",
+    "E003244"
+   ]
+  },
+  {
+   "id": "P05",
+   "target_type": "service",
+   "target": "Map/Reduce task",
+   "failure_type": "disk_full",
+   "risk_level": "High",
+   "risk_score": 0.9,
+   "score_kind": "heuristic",
+   "ttf_seconds": 225.4,
+   "ttf_status": "forecast",
+   "ttf_confidence": 0.209,
+   "first_warning_at": "2015-10-19T14:27:07.362",
+   "onset_at": "2015-10-19T14:26:43.544",
+   "lead_seconds": -23.8,
+   "evidence": [
+    "E001336",
+    "E001337",
+    "E001343",
+    "E001344",
+    "E001352"
+   ]
+  },
+  {
+   "id": "P06",
+   "target_type": "service",
+   "target": "Resource manager link",
+   "failure_type": "disk_full",
+   "risk_level": "High",
+   "risk_score": 0.9,
+   "score_kind": "heuristic",
+   "ttf_seconds": 225.4,
+   "ttf_status": "forecast",
+   "ttf_confidence": 0.209,
+   "first_warning_at": "2015-10-19T14:27:07.362",
+   "onset_at": null,
+   "lead_seconds": null,
+   "evidence": [
+    "E001210",
+    "E001465",
+    "E001572"
+   ]
+  }
+ ],
+ "recommendations": [
+  {
+   "id": "R1",
+   "rank": 1,
+   "title": "Free disk space",
+   "action": "Purge old YARN local/log directories, shuffle spill files and HDFS trash on 04DN8IQ.",
+   "why": "Earliest well-connected serious event: disk full on MSRA-SA-39 at 2015-10-19T14:26:43.544. Signature mix points to disk full. Order and shared containers/nodes suggest, but do not prove, causation.",
+   "expected_impact": "Writes and spills can resume",
+   "est_recovery": "10-30 min",
+   "confidence": 0.76,
+   "evidence": [
+    "E001336",
+    "E001337",
+    "E001357"
+   ],
+   "decision": "pending"
+  },
+  {
+   "id": "R2",
+   "rank": 2,
+   "title": "Isolate the full node",
+   "action": "Exclude 04DN8IQ from scheduling and let HDFS re-replicate its blocks.",
+   "why": "Earliest well-connected serious event: disk full on MSRA-SA-39 at 2015-10-19T14:26:43.544. Signature mix points to disk full. Order and shared containers/nodes suggest, but do not prove, causation.",
+   "expected_impact": "New tasks avoid the bad disk",
+   "est_recovery": "15-60 min",
+   "confidence": 0.65,
+   "evidence": [
+    "E001336",
+    "E001337",
+    "E001357"
+   ],
+   "decision": "pending"
+  },
+  {
+   "id": "R3",
+   "rank": 3,
+   "title": "Add capacity and alerts",
+   "action": "Add disk to the node group and alert at 80% and 90% usage.",
+   "why": "Earliest well-connected serious event: disk full on MSRA-SA-39 at 2015-10-19T14:26:43.544. Signature mix points to disk full. Order and shared containers/nodes suggest, but do not prove, causation.",
+   "expected_impact": "Prevents recurrence",
+   "est_recovery": "planned work",
+   "confidence": 0.53,
+   "evidence": [
+    "E001336",
+    "E001337",
+    "E001357"
+   ],
+   "decision": "pending"
+  }
+ ],
+ "advisor_summary": {
+  "text": "High risk of disk full on node 04DN8IQ. Earliest well-connected serious event: disk full on MSRA-SA-39 at 2015-10-19T14:26:43.544. Signature mix points to disk full. Order and shared containers/nodes suggest, but do not prove, causation. Supporting lines: E001336, E001337, E001357.",
+  "provider_used": "template",
+  "fallback_used": true
+ },
+ "evidence_events": {
+  "E001210": {
+   "event_id": "E001210",
+   "timestamp": "2015-10-19T14:26:27.184",
+   "level": "ERROR",
+   "component": "org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:27,184 ERROR [RMCommunicator Allocator] org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator: Container complete event for unknown container id container_1445182159119_0004_01_000012",
+   "stack_trace": ""
+  },
+  "E001336": {
+   "event_id": "E001336",
+   "timestamp": "2015-10-19T14:26:43.544",
+   "level": "FATAL",
+   "component": "org.apache.hadoop.mapred.TaskAttemptListenerImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:43,544 FATAL [IPC Server handler 18 on 39673] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Task: attempt_1445182159119_0004_m_000004_0 - exited : java.io.IOException: There is not enough space on the disk",
+   "stack_trace": "\tat java.io.FileOutputStream.writeBytes(Native Method)\n\tat java.io.FileOutputStream.write(FileOutputStream.java:345)\n\tat org.apache.hadoop.fs.RawLocalFileSystem$LocalFSFileOutputStream.write(RawLocalFileSystem.java:246)\n\tat java.io.BufferedOutputStream.flushBuffer(BufferedOutputStream.java:82)\n\tat java.io.BufferedOutputStream.flush(BufferedOutputStream.java:140)\n\tat java.io.FilterOutputStream.close(FilterOutputStream.java:157)\n\tat org.apache.hadoop.fs.FSDataOutputStream$PositionCache.close(FSDataOutputStream.java:72)\n\tat org.apache.hadoop.fs.FSDataOutputStream.close(FSDataOutputStream.java:106)\n\tat org.apache.hadoop.mapred.MapTask$MapOutputBuffer.sortAndSpill(MapTask.java:1663)\n\tat org.apache.hadoop.mapred.MapTask$MapOutputBuffer.access$900(MapTask.java:873)\n\tat org.apache.hadoop.mapred.MapTask$MapOutputBuffer$SpillThread.run(MapTask.java:1525)"
+  },
+  "E001337": {
+   "event_id": "E001337",
+   "timestamp": "2015-10-19T14:26:43.544",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapred.TaskAttemptListenerImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:43,544 INFO [IPC Server handler 18 on 39673] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Diagnostics report from attempt_1445182159119_0004_m_000004_0: Error: java.io.IOException: There is not enough space on the disk",
+   "stack_trace": "\tat java.io.FileOutputStream.writeBytes(Native Method)\n\tat java.io.FileOutputStream.write(FileOutputStream.java:345)\n\tat org.apache.hadoop.fs.RawLocalFileSystem$LocalFSFileOutputStream.write(RawLocalFileSystem.java:246)\n\tat java.io.BufferedOutputStream.flushBuffer(BufferedOutputStream.java:82)\n\tat java.io.BufferedOutputStream.flush(BufferedOutputStream.java:140)\n\tat java.io.FilterOutputStream.close(FilterOutputStream.java:157)\n\tat org.apache.hadoop.fs.FSDataOutputStream$PositionCache.close(FSDataOutputStream.java:72)\n\tat org.apache.hadoop.fs.FSDataOutputStream.close(FSDataOutputStream.java:106)\n\tat org.apache.hadoop.mapred.MapTask$MapOutputBuffer.sortAndSpill(MapTask.java:1663)\n\tat org.apache.hadoop.mapred.MapTask$MapOutputBuffer.access$900(MapTask.java:873)\n\tat org.apache.hadoop.mapred.MapTask$MapOutputBuffer$SpillThread.run(MapTask.java:1525)"
+  },
+  "E001338": {
+   "event_id": "E001338",
+   "timestamp": "2015-10-19T14:26:43.544",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:43,544 INFO [AsyncDispatcher event handler] org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl: Diagnostics report from attempt_1445182159119_0004_m_000004_0: Error: java.io.IOException: There is not enough space on the disk",
+   "stack_trace": "\tat java.io.FileOutputStream.writeBytes(Native Method)\n\tat java.io.FileOutputStream.write(FileOutputStream.java:345)\n\tat org.apache.hadoop.fs.RawLocalFileSystem$LocalFSFileOutputStream.write(RawLocalFileSystem.java:246)\n\tat java.io.BufferedOutputStream.flushBuffer(BufferedOutputStream.java:82)\n\tat java.io.BufferedOutputStream.flush(BufferedOutputStream.java:140)\n\tat java.io.FilterOutputStream.close(FilterOutputStream.java:157)\n\tat org.apache.hadoop.fs.FSDataOutputStream$PositionCache.close(FSDataOutputStream.java:72)\n\tat org.apache.hadoop.fs.FSDataOutputStream.close(FSDataOutputStream.java:106)\n\tat org.apache.hadoop.mapred.MapTask$MapOutputBuffer.sortAndSpill(MapTask.java:1663)\n\tat org.apache.hadoop.mapred.MapTask$MapOutputBuffer.access$900(MapTask.java:873)\n\tat org.apache.hadoop.mapred.MapTask$MapOutputBuffer$SpillThread.run(MapTask.java:1525)"
+  },
+  "E001339": {
+   "event_id": "E001339",
+   "timestamp": "2015-10-19T14:26:43.544",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:43,544 INFO [AsyncDispatcher event handler] org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl: attempt_1445182159119_0004_m_000004_0 TaskAttempt Transitioned from RUNNING to FAIL_CONTAINER_CLEANUP",
+   "stack_trace": ""
+  },
+  "E001343": {
+   "event_id": "E001343",
+   "timestamp": "2015-10-19T14:26:43.575",
+   "level": "FATAL",
+   "component": "org.apache.hadoop.mapred.TaskAttemptListenerImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:43,575 FATAL [IPC Server handler 24 on 39673] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Task: attempt_1445182159119_0004_m_000000_0 - failed due to FSError: java.io.IOException: There is not enough space on the disk",
+   "stack_trace": ""
+  },
+  "E001344": {
+   "event_id": "E001344",
+   "timestamp": "2015-10-19T14:26:43.575",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapred.TaskAttemptListenerImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:43,575 INFO [IPC Server handler 24 on 39673] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Diagnostics report from attempt_1445182159119_0004_m_000000_0: FSError: java.io.IOException: There is not enough space on the disk",
+   "stack_trace": ""
+  },
+  "E001345": {
+   "event_id": "E001345",
+   "timestamp": "2015-10-19T14:26:43.575",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:43,575 INFO [AsyncDispatcher event handler] org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl: Diagnostics report from attempt_1445182159119_0004_m_000000_0: FSError: java.io.IOException: There is not enough space on the disk",
+   "stack_trace": ""
+  },
+  "E001346": {
+   "event_id": "E001346",
+   "timestamp": "2015-10-19T14:26:43.575",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:43,575 INFO [AsyncDispatcher event handler] org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl: attempt_1445182159119_0004_m_000000_0 TaskAttempt Transitioned from RUNNING to FAIL_CONTAINER_CLEANUP",
+   "stack_trace": ""
+  },
+  "E001352": {
+   "event_id": "E001352",
+   "timestamp": "2015-10-19T14:26:43.591",
+   "level": "FATAL",
+   "component": "org.apache.hadoop.mapred.TaskAttemptListenerImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:43,591 FATAL [IPC Server handler 12 on 39673] org.apache.hadoop.mapred.TaskAttemptListenerImpl: Task: attempt_1445182159119_0004_m_000004_0 - exited : java.io.IOException: There is not enough space on the disk",
+   "stack_trace": "\tat java.io.FileOutputStream.writeBytes(Native Method)\n\tat java.io.FileOutputStream.write(FileOutputStream.java:345)\n\tat org.apache.hadoop.fs.RawLocalFileSystem$LocalFSFileOutputStream.write(RawLocalFileSystem.java:246)\n\tat java.io.BufferedOutputStream.flushBuffer(BufferedOutputStream.java:82)\n\tat java.io.BufferedOutputStream.flush(BufferedOutputStream.java:140)\n\tat java.io.FilterOutputStream.close(FilterOutputStream.java:157)\n\tat org.apache.hadoop.fs.FSDataOutputStream$PositionCache.close(FSDataOutputStream.java:72)\n\tat org.apache.hadoop.fs.FSDataOutputStream.close(FSDataOutputStream.java:106)\n\tat org.apache.hadoop.mapred.MapTask$MapOutputBuffer.sortAndSpill(MapTask.java:1663)\n\tat org.apache.hadoop.mapred.MapTask$MapOutputBuffer.access$900(MapTask.java:873)\n\tat org.apache.hadoop.mapred.MapTask$MapOutputBuffer$SpillThread.run(MapTask.java:1525)"
+  },
+  "E001354": {
+   "event_id": "E001354",
+   "timestamp": "2015-10-19T14:26:43.591",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:43,591 INFO [AsyncDispatcher event handler] org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl: Diagnostics report from attempt_1445182159119_0004_m_000004_0: Error: java.io.IOException: There is not enough space on the disk",
+   "stack_trace": "\tat java.io.FileOutputStream.writeBytes(Native Method)\n\tat java.io.FileOutputStream.write(FileOutputStream.java:345)\n\tat org.apache.hadoop.fs.RawLocalFileSystem$LocalFSFileOutputStream.write(RawLocalFileSystem.java:246)\n\tat java.io.BufferedOutputStream.flushBuffer(BufferedOutputStream.java:82)\n\tat java.io.BufferedOutputStream.flush(BufferedOutputStream.java:140)\n\tat java.io.FilterOutputStream.close(FilterOutputStream.java:157)\n\tat org.apache.hadoop.fs.FSDataOutputStream$PositionCache.close(FSDataOutputStream.java:72)\n\tat org.apache.hadoop.fs.FSDataOutputStream.close(FSDataOutputStream.java:106)\n\tat org.apache.hadoop.mapred.MapTask$MapOutputBuffer.sortAndSpill(MapTask.java:1663)\n\tat org.apache.hadoop.mapred.MapTask$MapOutputBuffer.access$900(MapTask.java:873)\n\tat org.apache.hadoop.mapred.MapTask$MapOutputBuffer$SpillThread.run(MapTask.java:1525)"
+  },
+  "E001357": {
+   "event_id": "E001357",
+   "timestamp": "2015-10-19T14:26:43.649",
+   "level": "FATAL",
+   "component": "org.apache.hadoop.mapred.Task",
+   "node": "04DN8IQ",
+   "container_id": "container_1445182159119_0004_01_000006",
+   "raw_line": "2015-10-19 14:26:43,649 FATAL [main] org.apache.hadoop.mapred.Task: Task attempt_1445182159119_0004_m_000004_0 failed : org.apache.hadoop.fs.FSError: java.io.IOException: There is not enough space on the disk",
+   "stack_trace": "\tat org.apache.hadoop.fs.RawLocalFileSystem$LocalFSFileOutputStream.write(RawLocalFileSystem.java:248)\n\tat java.io.BufferedOutputStream.flushBuffer(BufferedOutputStream.java:82)\n\tat java.io.BufferedOutputStream.flush(BufferedOutputStream.java:140)\n\tat java.io.FilterOutputStream.close(FilterOutputStream.java:157)\n\tat org.apache.hadoop.fs.FSDataOutputStream$PositionCache.close(FSDataOutputStream.java:72)\n\tat org.apache.hadoop.fs.FSDataOutputStream.close(FSDataOutputStream.java:106)\n\tat org.apache.hadoop.mapred.MapTask$MapOutputBuffer.sortAndSpill(MapTask.java:1663)\n\tat org.apache.hadoop.mapred.MapTask$MapOutputBuffer.access$900(MapTask.java:873)\n\tat org.apache.hadoop.mapred.MapTask$MapOutputBuffer$SpillThread.run(MapTask.java:1525)\nCaused by: java.io.IOException: There is not enough space on the disk\n\tat java.io.FileOutputStream.writeBytes(Native Method)\n\tat java.io.FileOutputStream.write(FileOutputStream.java:345)\n\tat org.apache.hadoop.fs.RawLocalFileSystem$LocalFSFileOutputStream.write(RawLocalFileSystem.java:246)\n\t... 8 more\n\t... 8 more"
+  },
+  "E001368": {
+   "event_id": "E001368",
+   "timestamp": "2015-10-19T14:26:43.794",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:43,794 INFO [AsyncDispatcher event handler] org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl: attempt_1445182159119_0004_m_000004_0 TaskAttempt Transitioned from FAIL_CONTAINER_CLEANUP to FAIL_TASK_CLEANUP",
+   "stack_trace": ""
+  },
+  "E001369": {
+   "event_id": "E001369",
+   "timestamp": "2015-10-19T14:26:43.794",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:43,794 INFO [AsyncDispatcher event handler] org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl: attempt_1445182159119_0004_m_000000_0 TaskAttempt Transitioned from FAIL_CONTAINER_CLEANUP to FAIL_TASK_CLEANUP",
+   "stack_trace": ""
+  },
+  "E001372": {
+   "event_id": "E001372",
+   "timestamp": "2015-10-19T14:26:43.810",
+   "level": "WARN",
+   "component": "org.apache.hadoop.mapreduce.lib.output.FileOutputCommitter",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:43,810 WARN [CommitterEvent Processor #2] org.apache.hadoop.mapreduce.lib.output.FileOutputCommitter: Could not delete hdfs://msra-sa-41:9000/out/out4/_temporary/1/_temporary/attempt_1445182159119_0004_m_000000_0",
+   "stack_trace": ""
+  },
+  "E001373": {
+   "event_id": "E001373",
+   "timestamp": "2015-10-19T14:26:43.810",
+   "level": "WARN",
+   "component": "org.apache.hadoop.mapreduce.lib.output.FileOutputCommitter",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:43,810 WARN [CommitterEvent Processor #1] org.apache.hadoop.mapreduce.lib.output.FileOutputCommitter: Could not delete hdfs://msra-sa-41:9000/out/out4/_temporary/1/_temporary/attempt_1445182159119_0004_m_000004_0",
+   "stack_trace": ""
+  },
+  "E001374": {
+   "event_id": "E001374",
+   "timestamp": "2015-10-19T14:26:43.810",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:43,810 INFO [AsyncDispatcher event handler] org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl: attempt_1445182159119_0004_m_000000_0 TaskAttempt Transitioned from FAIL_TASK_CLEANUP to FAILED",
+   "stack_trace": ""
+  },
+  "E001375": {
+   "event_id": "E001375",
+   "timestamp": "2015-10-19T14:26:43.810",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:43,810 INFO [AsyncDispatcher event handler] org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl: attempt_1445182159119_0004_m_000004_0 TaskAttempt Transitioned from FAIL_TASK_CLEANUP to FAILED",
+   "stack_trace": ""
+  },
+  "E001465": {
+   "event_id": "E001465",
+   "timestamp": "2015-10-19T14:26:48.243",
+   "level": "ERROR",
+   "component": "org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:48,243 ERROR [RMCommunicator Allocator] org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator: Container complete event for unknown container id container_1445182159119_0004_01_000015",
+   "stack_trace": ""
+  },
+  "E001570": {
+   "event_id": "E001570",
+   "timestamp": "2015-10-19T14:26:56.337",
+   "level": "INFO",
+   "component": "org.apache.hadoop.ipc.Server",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:56,337 INFO [Socket Reader #1 for port 39673] org.apache.hadoop.ipc.Server: Socket Reader #1 for port 39673: readAndProcess from client 10.86.164.138 threw exception [java.io.IOException: An existing connection was forcibly closed by the remote host]",
+   "stack_trace": "java.io.IOException: An existing connection was forcibly closed by the remote host\n\tat sun.nio.ch.SocketDispatcher.read0(Native Method)\n\tat sun.nio.ch.SocketDispatcher.read(SocketDispatcher.java:43)\n\tat sun.nio.ch.IOUtil.readIntoNativeBuffer(IOUtil.java:223)\n\tat sun.nio.ch.IOUtil.read(IOUtil.java:197)\n\tat sun.nio.ch.SocketChannelImpl.read(SocketChannelImpl.java:380)\n\tat org.apache.hadoop.ipc.Server.channelRead(Server.java:2593)\n\tat org.apache.hadoop.ipc.Server.access$2800(Server.java:135)\n\tat org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:1471)\n\tat org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:762)\n\tat org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:636)\n\tat org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:607)"
+  },
+  "E001572": {
+   "event_id": "E001572",
+   "timestamp": "2015-10-19T14:26:56.337",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:56,337 INFO [RMCommunicator Allocator] org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator: Killing taskAttempt:attempt_1445182159119_0004_m_000004_1 because it is running on unusable node:04DN8IQ.fareast.corp.microsoft.com:64260",
+   "stack_trace": ""
+  },
+  "E001578": {
+   "event_id": "E001578",
+   "timestamp": "2015-10-19T14:26:56.337",
+   "level": "INFO",
+   "component": "org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:56,337 INFO [AsyncDispatcher event handler] org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl: Diagnostics report from attempt_1445182159119_0004_m_000004_1: Container released on a *lost* node",
+   "stack_trace": ""
+  },
+  "E001585": {
+   "event_id": "E001585",
+   "timestamp": "2015-10-19T14:26:56.399",
+   "level": "WARN",
+   "component": "org.apache.hadoop.mapreduce.lib.output.FileOutputCommitter",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:26:56,399 WARN [CommitterEvent Processor #3] org.apache.hadoop.mapreduce.lib.output.FileOutputCommitter: Could not delete hdfs://msra-sa-41:9000/out/out4/_temporary/1/_temporary/attempt_1445182159119_0004_m_000004_1",
+   "stack_trace": ""
+  },
+  "E003049": {
+   "event_id": "E003049",
+   "timestamp": "2015-10-19T14:32:02.534",
+   "level": "WARN",
+   "component": "org.apache.hadoop.mapreduce.lib.output.FileOutputCommitter",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:32:02,534 WARN [CommitterEvent Processor #4] org.apache.hadoop.mapreduce.lib.output.FileOutputCommitter: Could not delete hdfs://msra-sa-41:9000/out/out4/_temporary/1/_temporary/attempt_1445182159119_0004_m_000009_1",
+   "stack_trace": ""
+  },
+  "E003069": {
+   "event_id": "E003069",
+   "timestamp": "2015-10-19T14:32:08.147",
+   "level": "INFO",
+   "component": "org.apache.hadoop.ipc.Server",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:32:08,147 INFO [Socket Reader #1 for port 39673] org.apache.hadoop.ipc.Server: Socket Reader #1 for port 39673: readAndProcess from client 10.86.169.121 threw exception [java.io.IOException: An existing connection was forcibly closed by the remote host]",
+   "stack_trace": "java.io.IOException: An existing connection was forcibly closed by the remote host\n\tat sun.nio.ch.SocketDispatcher.read0(Native Method)\n\tat sun.nio.ch.SocketDispatcher.read(SocketDispatcher.java:43)\n\tat sun.nio.ch.IOUtil.readIntoNativeBuffer(IOUtil.java:223)\n\tat sun.nio.ch.IOUtil.read(IOUtil.java:197)\n\tat sun.nio.ch.SocketChannelImpl.read(SocketChannelImpl.java:380)\n\tat org.apache.hadoop.ipc.Server.channelRead(Server.java:2593)\n\tat org.apache.hadoop.ipc.Server.access$2800(Server.java:135)\n\tat org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:1471)\n\tat org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:762)\n\tat org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:636)\n\tat org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:607)"
+  },
+  "E003231": {
+   "event_id": "E003231",
+   "timestamp": "2015-10-19T14:33:12.119",
+   "level": "WARN",
+   "component": "org.apache.hadoop.mapreduce.lib.output.FileOutputCommitter",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:33:12,119 WARN [CommitterEvent Processor #0] org.apache.hadoop.mapreduce.lib.output.FileOutputCommitter: Could not delete hdfs://msra-sa-41:9000/out/out4/_temporary/1/_temporary/attempt_1445182159119_0004_m_000006_1",
+   "stack_trace": ""
+  },
+  "E003244": {
+   "event_id": "E003244",
+   "timestamp": "2015-10-19T14:33:14.260",
+   "level": "INFO",
+   "component": "org.apache.hadoop.ipc.Server",
+   "node": "MSRA-SA-39",
+   "container_id": "container_1445182159119_0004_01_000001",
+   "raw_line": "2015-10-19 14:33:14,260 INFO [Socket Reader #1 for port 39673] org.apache.hadoop.ipc.Server: Socket Reader #1 for port 39673: readAndProcess from client 10.86.169.121 threw exception [java.io.IOException: An existing connection was forcibly closed by the remote host]",
+   "stack_trace": "java.io.IOException: An existing connection was forcibly closed by the remote host\n\tat sun.nio.ch.SocketDispatcher.read0(Native Method)\n\tat sun.nio.ch.SocketDispatcher.read(SocketDispatcher.java:43)\n\tat sun.nio.ch.IOUtil.readIntoNativeBuffer(IOUtil.java:223)\n\tat sun.nio.ch.IOUtil.read(IOUtil.java:197)\n\tat sun.nio.ch.SocketChannelImpl.read(SocketChannelImpl.java:380)\n\tat org.apache.hadoop.ipc.Server.channelRead(Server.java:2593)\n\tat org.apache.hadoop.ipc.Server.access$2800(Server.java:135)\n\tat org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:1471)\n\tat org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:762)\n\tat org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:636)\n\tat org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:607)"
+  }
+ },
+ "errors": [
+  "advisor: no LLM configured"
+ ]
+}

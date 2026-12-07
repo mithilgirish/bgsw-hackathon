@@ -1,0 +1,155 @@
+/**
+ * The only place the UI talks to the backend.
+ *
+ * NEXT_PUBLIC_API_URL=http://localhost:8000  -> live backend
+ * unset, or NEXT_PUBLIC_USE_MOCKS=true       -> bundled sample data
+ */
+import type {
+  ChatRequest,
+  ChatResponse,
+  DecisionRequest,
+  DecisionResponse,
+  ResultPayload,
+  RunRequest,
+  RunResponse,
+  Scenario,
+  StatusEvent,
+  StatusResponse,
+} from "@/types/contracts";
+import { sampleApi } from "./sample";
+
+export interface LogPulseApi {
+  mode: "live" | "sample";
+  scenarios(signal?: AbortSignal): Promise<Scenario[]>;
+  run(
+    request: RunRequest,
+    onStatus: (event: StatusEvent) => void,
+    signal: AbortSignal,
+  ): Promise<ResultPayload>;
+  chat(request: ChatRequest, signal?: AbortSignal): Promise<ChatResponse>;
+  decide(recommendationId: string, request: DecisionRequest): Promise<DecisionResponse>;
+}
+
+const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
+const MOCKS = process.env.NEXT_PUBLIC_USE_MOCKS;
+const USE_SAMPLE = MOCKS === "true" || (MOCKS !== "false" && !API_URL);
+
+const REQUEST_TIMEOUT_MS = 20_000;
+const CHAT_TIMEOUT_MS = 60_000;
+const RUN_TIMEOUT_MS = 180_000;
+const POLL_MS = 700;
+
+export class ApiError extends Error {}
+
+async function call<T>(path: string, init: RequestInit = {}, timeout = REQUEST_TIMEOUT_MS) {
+  const signals = [AbortSignal.timeout(timeout)];
+  if (init.signal) signals.push(init.signal);
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/api${path}`, { ...init, signal: AbortSignal.any(signals) });
+  } catch (error) {
+    if (init.signal?.aborted) throw error;
+    throw new ApiError(
+      `The backend at ${API_URL || "this address"} did not respond. Check that it is running and allows this origin.`,
+    );
+  }
+  const body = await response.json().catch(() => null);
+  if (!response.ok) {
+    // FastAPI sends `detail` as a string, or a list for validation errors.
+    const detail = Array.isArray(body?.detail) ? body.detail[0]?.msg : body?.detail;
+    throw new ApiError(detail ?? body?.error?.message ?? `Request failed (${response.status})`);
+  }
+  if (body === null) {
+    throw new ApiError("The server did not return JSON. Check that NEXT_PUBLIC_API_URL points at the backend.");
+  }
+  return body as T;
+}
+
+const post = (body: unknown, signal?: AbortSignal): RequestInit => ({
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+  signal,
+});
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function poll(runId: string, onStatus: (e: StatusEvent) => void, signal: AbortSignal) {
+  const deadline = performance.now() + RUN_TIMEOUT_MS;
+  while (performance.now() < deadline) {
+    const status = await call<StatusResponse>(`/status/${runId}`, { signal });
+    status.events.forEach(onStatus);
+    if (status.state !== "running") return;
+    await sleep(POLL_MS);
+  }
+  throw new ApiError("The analysis took too long. Try running it again.");
+}
+
+/** Live agent progress over SSE, falling back to polling if the stream drops. */
+function follow(runId: string, onStatus: (e: StatusEvent) => void, signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    if (signal.aborted) return reject(signal.reason);
+    const source = new EventSource(`${API_URL}/api/status/${runId}?stream=true`);
+    const finish = (next: () => void) => {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", abort);
+      source.close();
+      next();
+    };
+    const abort = () => finish(() => reject(signal.reason));
+    const fallBack = () => finish(() => poll(runId, onStatus, signal).then(resolve, reject));
+    const timer = setTimeout(fallBack, RUN_TIMEOUT_MS);
+    signal.addEventListener("abort", abort);
+    source.addEventListener("agent", (event) => onStatus(JSON.parse(event.data)));
+    source.addEventListener("done", () => finish(resolve));
+    source.onerror = fallBack;
+  });
+}
+
+/** Fail loudly if the backend drifts from the contract, instead of crashing mid-render. */
+function assertResult(value: ResultPayload): ResultPayload {
+  const lists = [
+    value?.summary?.nodes,
+    value?.summary?.services,
+    value?.timings?.agents,
+    value?.metrics_series?.points,
+    value?.metrics_series?.top_components,
+    value?.metrics_series?.node_health,
+    value?.metrics_series?.service_health,
+    value?.evidence_graph?.nodes,
+    value?.evidence_graph?.edges,
+    value?.root_cause?.evidence,
+    value?.anomalies,
+    value?.timeline,
+    value?.predictions,
+    value?.recommendations,
+    value?.errors,
+  ];
+  const objects = [value?.classifier, value?.advisor_summary, value?.evidence_events];
+  if (!lists.every(Array.isArray) || !objects.every((o) => o && typeof o === "object")) {
+    throw new ApiError(
+      "The backend response does not match contracts/api.ts. Run `npm run sync:contracts` and check the backend version.",
+    );
+  }
+  return value;
+}
+
+const liveApi: LogPulseApi = {
+  mode: "live",
+  async scenarios(signal) {
+    const list = await call<Scenario[]>("/scenarios", { signal });
+    if (!Array.isArray(list)) throw new ApiError("The backend did not return a list of scenarios.");
+    return list;
+  },
+  async run(request, onStatus, signal) {
+    const started = await call<RunResponse>("/run", post(request, signal));
+    if (started.state === "running") await follow(started.run_id, onStatus, signal);
+    else (await call<StatusResponse>(`/status/${started.run_id}`, { signal })).events.forEach(onStatus);
+    return assertResult(await call<ResultPayload>(`/results/${started.run_id}`, { signal }));
+  },
+  chat: (request, signal) => call<ChatResponse>("/chat", post(request, signal), CHAT_TIMEOUT_MS),
+  decide: (id, request) =>
+    call<DecisionResponse>(`/recommendations/${encodeURIComponent(id)}/decision`, post(request)),
+};
+
+export const api: LogPulseApi = USE_SAMPLE ? sampleApi : liveApi;

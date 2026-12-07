@@ -1,0 +1,392 @@
+{
+  "run_id": "1ff7a06d800c419dbd42ea628134ad27",
+  "scenario_id": "normal",
+  "application_id": "application_1445182159119_0012",
+  "execution_mode": "parallel",
+  "created_at": "2026-12-07T09:51:59.614+00:00",
+  "summary": {
+    "health": "healthy",
+    "total_events": 1745,
+    "error_count": 0,
+    "warn_count": 1,
+    "anomaly_count": 0,
+    "containers": 13,
+    "nodes": [
+      "MSRA-SA-39",
+      "MSRA-SA-41"
+    ],
+    "services": [
+      "Application master",
+      "Hadoop common",
+      "IPC / network",
+      "Map/Reduce task",
+      "Resource manager link",
+      "Shuffle",
+      "YARN"
+    ],
+    "time_start": "2015-10-19T15:49:51.451",
+    "time_end": "2015-10-19T15:53:17.775",
+    "highest_risk_service": null,
+    "highest_risk_node": null,
+    "predicted_failure_type": "none"
+  },
+  "timings": {
+    "agents": [
+      {
+        "agent": "ingestion",
+        "duration_ms": 183.5,
+        "status": "completed"
+      },
+      {
+        "agent": "anomaly",
+        "duration_ms": 120.5,
+        "status": "completed"
+      },
+      {
+        "agent": "correlation",
+        "duration_ms": 259.1,
+        "status": "completed"
+      },
+      {
+        "agent": "metrics",
+        "duration_ms": 64.6,
+        "status": "completed"
+      },
+      {
+        "agent": "prediction",
+        "duration_ms": 57.6,
+        "status": "completed"
+      },
+      {
+        "agent": "advisor",
+        "duration_ms": 9.0,
+        "status": "completed"
+      }
+    ],
+    "wall_ms": 517.8,
+    "sequential_ms": null,
+    "parallel_ms": 508.8,
+    "speedup_x": null
+  },
+  "metrics_series": {
+    "window_seconds": 30,
+    "points": [
+      {
+        "timestamp": "2015-10-19T15:49:30.000",
+        "total": 234,
+        "info": 234,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-19T15:50:00.000",
+        "total": 382,
+        "info": 382,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-19T15:50:30.000",
+        "total": 276,
+        "info": 276,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-19T15:51:00.000",
+        "total": 241,
+        "info": 241,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-19T15:51:30.000",
+        "total": 210,
+        "info": 210,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-19T15:52:00.000",
+        "total": 338,
+        "info": 337,
+        "warn": 1,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-19T15:52:30.000",
+        "total": 10,
+        "info": 10,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      },
+      {
+        "timestamp": "2015-10-19T15:53:00.000",
+        "total": 54,
+        "info": 54,
+        "warn": 0,
+        "error": 0,
+        "fatal": 0,
+        "anomalous": false
+      }
+    ],
+    "top_components": [
+      {
+        "name": "FileOutputCommitter",
+        "count": 2,
+        "problems": 1
+      },
+      {
+        "name": "MapTask",
+        "count": 521,
+        "problems": 0
+      },
+      {
+        "name": "TaskAttemptListenerImpl",
+        "count": 503,
+        "problems": 0
+      },
+      {
+        "name": "TaskAttemptImpl",
+        "count": 90,
+        "problems": 0
+      },
+      {
+        "name": "RMContainerAllocator",
+        "count": 82,
+        "problems": 0
+      },
+      {
+        "name": "ContainerLauncherImpl",
+        "count": 61,
+        "problems": 0
+      },
+      {
+        "name": "TaskImpl",
+        "count": 48,
+        "problems": 0
+      },
+      {
+        "name": "YarnChild",
+        "count": 48,
+        "problems": 0
+      },
+      {
+        "name": "Task",
+        "count": 35,
+        "problems": 0
+      },
+      {
+        "name": "RackResolver",
+        "count": 34,
+        "problems": 0
+      }
+    ],
+    "node_health": [
+      {
+        "name": "MSRA-SA-39",
+        "events": 1316,
+        "warns": 1,
+        "errors": 0,
+        "risk_level": "Low"
+      },
+      {
+        "name": "MSRA-SA-41",
+        "events": 429,
+        "warns": 0,
+        "errors": 0,
+        "risk_level": "Low"
+      }
+    ],
+    "service_health": [
+      {
+        "name": "Map/Reduce task",
+        "events": 1147,
+        "warns": 1,
+        "errors": 0,
+        "risk_level": "Low"
+      },
+      {
+        "name": "Application master",
+        "events": 252,
+        "warns": 0,
+        "errors": 0,
+        "risk_level": "Low"
+      },
+      {
+        "name": "Hadoop common",
+        "events": 75,
+        "warns": 0,
+        "errors": 0,
+        "risk_level": "Low"
+      },
+      {
+        "name": "IPC / network",
+        "events": 12,
+        "warns": 0,
+        "errors": 0,
+        "risk_level": "Low"
+      },
+      {
+        "name": "Resource manager link",
+        "events": 116,
+        "warns": 0,
+        "errors": 0,
+        "risk_level": "Low"
+      },
+      {
+        "name": "Shuffle",
+        "events": 85,
+        "warns": 0,
+        "errors": 0,
+        "risk_level": "Low"
+      },
+      {
+        "name": "YARN",
+        "events": 58,
+        "warns": 0,
+        "errors": 0,
+        "risk_level": "Low"
+      }
+    ]
+  },
+  "anomalies": [],
+  "classifier": {
+    "status": "not_available",
+    "model_file": null,
+    "predicted_label": null,
+    "probabilities": {},
+    "container_votes": {},
+    "note": "No classifier in app/ml/models yet."
+  },
+  "evidence_graph": {
+    "nodes": [
+      {
+        "id": "other_warn@MSRA-SA-39",
+        "label": "other warn on MSRA-SA-39",
+        "type": "problem",
+        "signal": "other_warn",
+        "node": "MSRA-SA-39",
+        "service": "Map/Reduce task",
+        "severity": "Low",
+        "count": 1,
+        "first_seen": "2015-10-19T15:52:19.158",
+        "event_ids": [
+          "E001639"
+        ]
+      },
+      {
+        "id": "connection_reset@MSRA-SA-39",
+        "label": "connection reset on MSRA-SA-39",
+        "type": "fault",
+        "signal": "connection_reset",
+        "node": "MSRA-SA-39",
+        "service": "IPC / network",
+        "severity": "Medium",
+        "count": 1,
+        "first_seen": "2015-10-19T15:52:19.204",
+        "event_ids": [
+          "E001641"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "source": "other_warn@MSRA-SA-39",
+        "target": "connection_reset@MSRA-SA-39",
+        "relation": "same_container",
+        "weight": 0.999
+      }
+    ],
+    "root_cause_node": "other_warn@MSRA-SA-39"
+  },
+  "timeline": [
+    {
+      "timestamp": "2015-10-19T15:52:19.158",
+      "node": "MSRA-SA-39",
+      "service": "Map/Reduce task",
+      "signal": "other_warn",
+      "count": 1,
+      "event_id": "E001639",
+      "message": "Could not delete hdfs://msra-sa-41:9000/pageout/out1/_temporary/1/_temporary/attempt_1445182159119_0012_m_000002_1"
+    },
+    {
+      "timestamp": "2015-10-19T15:52:19.204",
+      "node": "MSRA-SA-39",
+      "service": "IPC / network",
+      "signal": "connection_reset",
+      "count": 1,
+      "event_id": "E001641",
+      "message": "Socket Reader #1 for port 4824: readAndProcess from client 10.190.173.170 threw exception [java.io.IOException: An existing connection was forcibly closed by the remote host]"
+    }
+  ],
+  "root_cause": {
+    "failure_type": "unclassified",
+    "confidence": 0.0,
+    "suspect_node": null,
+    "graph_node_id": "other_warn@MSRA-SA-39",
+    "explanation": "Some warnings were found, but nothing serious enough to name a failure type.",
+    "evidence": [
+      "E001641"
+    ]
+  },
+  "predictions": [],
+  "recommendations": [
+    {
+      "id": "R1",
+      "rank": 1,
+      "title": "Keep monitoring",
+      "action": "No preventive action is needed for this run.",
+      "why": "Some warnings were found, but nothing serious enough to name a failure type.",
+      "expected_impact": "None",
+      "est_recovery": "-",
+      "confidence": 0.0,
+      "evidence": [
+        "E001641"
+      ],
+      "decision": "pending"
+    }
+  ],
+  "advisor_summary": {
+    "text": "application_1445182159119_0012 looks healthy: nothing reached Medium risk.",
+    "provider_used": "template",
+    "fallback_used": true
+  },
+  "evidence_events": {
+    "E001639": {
+      "event_id": "E001639",
+      "timestamp": "2015-10-19T15:52:19.158",
+      "level": "WARN",
+      "component": "org.apache.hadoop.mapreduce.lib.output.FileOutputCommitter",
+      "node": "MSRA-SA-39",
+      "container_id": "container_1445182159119_0012_01_000001",
+      "raw_line": "2015-10-19 15:52:19,158 WARN [CommitterEvent Processor #1] org.apache.hadoop.mapreduce.lib.output.FileOutputCommitter: Could not delete hdfs://msra-sa-41:9000/pageout/out1/_temporary/1/_temporary/attempt_1445182159119_0012_m_000002_1",
+      "stack_trace": ""
+    },
+    "E001641": {
+      "event_id": "E001641",
+      "timestamp": "2015-10-19T15:52:19.204",
+      "level": "INFO",
+      "component": "org.apache.hadoop.ipc.Server",
+      "node": "MSRA-SA-39",
+      "container_id": "container_1445182159119_0012_01_000001",
+      "raw_line": "2015-10-19 15:52:19,204 INFO [Socket Reader #1 for port 4824] org.apache.hadoop.ipc.Server: Socket Reader #1 for port 4824: readAndProcess from client 10.190.173.170 threw exception [java.io.IOException: An existing connection was forcibly closed by the remote host]",
+      "stack_trace": "java.io.IOException: An existing connection was forcibly closed by the remote host\n\tat sun.nio.ch.SocketDispatcher.read0(Native Method)\n\tat sun.nio.ch.SocketDispatcher.read(SocketDispatcher.java:43)\n\tat sun.nio.ch.IOUtil.readIntoNativeBuffer(IOUtil.java:223)\n\tat sun.nio.ch.IOUtil.read(IOUtil.java:197)\n\tat sun.nio.ch.SocketChannelImpl.read(SocketChannelImpl.java:380)\n\tat org.apache.hadoop.ipc.Server.channelRead(Server.java:2593)\n\tat org.apache.hadoop.ipc.Server.access$2800(Server.java:135)\n\tat org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:1471)\n\tat org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:762)\n\tat org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:636)\n\tat org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:607)"
+    }
+  },
+  "errors": []
+}
