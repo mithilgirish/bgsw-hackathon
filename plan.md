@@ -28,7 +28,7 @@ A Docker-ready multi-agent web app that parses historical Hadoop cluster logs, d
 | Bosch's AI code of ethics: humans arbitrate AI decisions that affect people; AI products safe, robust, explainable | Human-in-command approval gate, nothing auto-executes, cited explanations, audit log |
 | Confidential engineering logs | `LLM_MODE=local_only`: Ollama or templates, no log line leaves the network |
 | Agentic AI on the shop floor | Same monitor → explain → approve → act loop, applied to the software that runs operations |
-| Many log sources (plant IT, embedded, vehicle) | `LogSourceAdapter` interface: Hadoop built; generic adapter next; AUTOSAR DLT text later |
+| Many log sources (plant IT, embedded, vehicle) | `LogSourceAdapter` interface: only Hadoop is built; other sources are a next step |
 | Quality process | Draft incident report in 8D style (§5.9) |
 
 Say what is built and what is only an interface. Models trained on Hadoop do not transfer to other sources.
@@ -51,12 +51,16 @@ Say what is built and what is only an interface. Models trained on Hadoop do not
 | Dashboard and Docker deployment | `/` Control Tower; `docker compose up` | P0 |
 | LLMs and agentic reasoning (stretch) | Agent 6 Investigator with tools | P1 |
 | Natural-language log querying (stretch) | `LogQuery` tool (§5.7) | P1 |
-| Trend forecasting (stretch) | Forecast overlay | P1 |
-| Analyse the user's own logs | `POST /upload` + generic adapter | P2 |
+| Trend forecasting (stretch) | TTF (Agent 4) and error-rate forecast chart | P1 |
+| Short presentation (≤ 5 minutes) | Slides and demo (§14) | P0 |
 
 ---
 
 ## 2. Data
+
+**Selected dataset: Hadoop (LogHub)**, from the two sources the hackathon lists: [logpai/loghub](https://github.com/logpai/loghub) and [ait-aecid/anomaly-detection-log-datasets](https://github.com/ait-aecid/anomaly-detection-log-datasets).
+
+Why Hadoop: it has normal and abnormal periods, timestamps, component names, errors and warnings, and three labelled failure scenarios. It has no CPU, memory or response-time series, which the guidelines ask for "if available".
 
 ### 2.1 Two Representations
 
@@ -126,6 +130,12 @@ The reports form a visible **agent trace**. Only Agents 5 and 6 use an LLM. Dete
 | 7 | Verifier | Accept, send back, or abstain | Code checks | P0 |
 
 The metrics worker is a deterministic node, not counted as an agent.
+
+Use the organisers' names when presenting: **Log Analysis Agent** = Agents 1 and 2; **Correlation Agent** = 3; **Prediction Agent** = 4; **Recommendation & Advisor Agent** = 5.
+
+**Key events** Agent 1 extracts: errors, warnings, restarts, failures, timeouts and slow requests (for example `Slow ReadProcessor read fields took ...`).
+
+**Each anomaly carries evidence:** `{ id, kind, component, window_start, window_end, observed, baseline, severity, event_ids[] }`, shown with log snippets.
 
 ### 4.2 Flow
 
@@ -270,7 +280,8 @@ Markdown export, 8D-style draft: problem description, containment, likely root c
 
 No database server.
 
-* **Parsed logs** `data/processed/{hash}.parquet`: `event_id`, `timestamp`, `level`, `component`, `host_node`, `app_id`, `container_id`, `event_type`, `template_id`, `template_text`, `parameters`, `exception_type`, `is_significant`, `raw_message`, `source_file`, `line_no`.
+* **Parsed logs** `data/processed/{hash}.parquet`: `event_id`, `timestamp`, `level`, `component`, `host_node`, `app_id`, `container_id`, `event_type`, `template_id`, `template_text`, `parameters`, `exception_type`, `error_code` (exception class or exit code, else null), `resource` (host, disk path or block named in the line, else null), `is_significant`, `raw_message`, `source_file`, `line_no`.
+* **Run context** (enrichment): `service`, `job_type` (WordCount/PageRank), `environment` (five-machine lab cluster on Windows), `version` (`unknown` unless logged), `depends_on` (from the topology). The failure label is never a pipeline input.
 * **`data/artifacts/`:** `agent2_classifier.joblib`, `agent2_isoforest.joblib` (optional), `agent4_early_warning.joblib`, `drain3_state.bin`, `evaluation_report.json`, `manifest.json` (versions, sha256, split, library versions).
 * **SQLite** `data/cache/`: results, agent traces, chat history, checkpoints, append-only decision audit.
 
@@ -290,7 +301,9 @@ POST /run         <- { scenario_id, execution_mode: "parallel"|"sequential", as_
 GET  /status/{id} -> SSE (+ polling JSON): { run_id, agent, state: "queued"|"running"|"done"|
                        "skipped"|"fallback"|"rejected"|"failed", duration_ms|null,
                        message, timestamp }
-GET  /results/{id}-> { summary, profile, compression{ raw_lines, significant_events, incidents,
+GET  /results/{id}-> { summary, profile, findings{ key_patterns[], top_anomalies[],
+                       affected_components[], early_signals[] },
+                       compression{ raw_lines, significant_events, incidents,
                        actions }, timings{ per_agent, sequential_ms|null, parallel_ms|null,
                        speedup_x|null }, metrics_series[{ name, source, points }], timeline[],
                        anomalies[], incidents[], evidence_graph{ nodes, edges, root_cause_node },
@@ -304,6 +317,8 @@ Prediction        =  { id, target, failure_type|"unknown", probability|null,
                        ttf_reason, explanation, citations[] }
 Recommendation    =  { id, prediction_id, action_id, priority, title, rationale, expected_impact,
                        recovery_time_estimate_min|null, requires_approval,
+                       confidence: "High"|"Medium"|"Low" (computed in code from the verifier
+                       verdict and the number of independent signals, never by the LLM),
                        status: "proposed"|"approved"|"dismissed"|"simulated", citations[] }
 POST /chat        <- { run_id, message, history }
                   -> { answer, citations[{ event_id, timestamp, level, raw_line }],
@@ -311,7 +326,6 @@ POST /chat        <- { run_id, message, history }
 POST /recommendations/{id}/decision <- { run_id, decision: "approved"|"dismissed", note? }
 GET  /incidents/{run_id}/report     -> text/markdown
 GET  /evaluation  -> evaluation_report.json + runtime and LLM cost logs
-POST /upload (P2) -> size-capped text logs, generic adapter
 ```
 
 Errors: `{ error: { code, message } }`.
@@ -332,7 +346,9 @@ Two routes.
 7. **Evidence graph:** root cause highlighted; click for raw lines; cap about 50 nodes.
 8. **Advisor drawer:** starter prompts, citations, verified and provider badges.
 
-Design loading, healthy ("no incident"), insufficient-evidence, error and disconnected states.
+A **Findings** panel (key patterns, top anomalies, affected components, early signals) sits under the headline strip.
+
+The judges asked for a simple, intuitive dashboard: lead with risk, findings and actions; keep the agent trace and graph one click away. Design loading, healthy ("no incident"), insufficient-evidence, error and disconnected states.
 
 ### `/evaluation`
 Per §13, plus runtime chart and LLM tokens/latency.
@@ -371,12 +387,33 @@ logpulse/
 
 ---
 
-## 10. Priority Tiers
+## 10. Two-Day Schedule & Priorities
+
+### 10.1 Day 1: "The System's Eyes"
+**Checkpoint:** *"Show us how you explored the logs, what key patterns you found, and what early signals indicate risk."*
+
+| Organisers' step | We show |
+| --- | --- |
+| Ingest and explore | Dataset profile: formats, components, containers, time range |
+| Parse and structure | Parquet with timestamp, component, level, error code, message, resource |
+| Key events and metrics | Errors, warnings, restarts, timeouts, slow requests; volume and error rate; latency proxies; CPU/memory marked unavailable |
+| Early anomalies | Statistical spikes + silent-task watchdog, each with snippets, metric and time window |
+| Summarise | Findings panel: top anomalies and affected components |
+
+**Must be running end to end by the Day 1 checkpoint**, not on mocks.
+
+### 10.2 Day 2: "The System's Brain & Advisor"
+**Checkpoint:** *"Show the end-to-end working solution that correlates, predicts and recommends with clear evidence."*
+
+Build in this order: correlation, context and timeline → prediction, TTF, High/Medium/Low → recommendations with confidence, impact, recovery time → Advisor chat → Docker, slides, rehearsal. Stop adding features a few hours before the demo.
+
+### 10.3 Priorities
 Finish a tier before starting the next.
 
-* **P0 (a complete, winning demo):** parsing, watchdog + countdown, anomalies, graph, prediction + risk, Verifier, runbooks, Advisor with template fallback, agent trace, approve/dismiss, compression, dashboard, Docker.
-* **P1 (differentiators):** `as_of` replay, Investigator, action graph with `interrupt()`, NL log query, `/evaluation`, `local_only` mode, incident report.
-* **P2 (only with spare time):** upload + generic adapter, forecast overlay polish, speed-up benchmark, OpenTelemetry-style span export, read-only MCP server over the tools, DLT adapter, Isolation Forest, Jev.
+* **P0:** everything in the two tables above, plus evidence graph, Verifier, agent trace, approve/dismiss, template fallback, Docker, slides.
+* **P1:** error-rate forecast chart (listed stretch goal), NL log query (listed stretch goal), `as_of` replay, `local_only` mode, Investigator, a basic `/evaluation` page.
+* **P2 (only if Day 2 is ahead):** action graph with `interrupt()`, incident report, `/evaluation` polish, speed-up benchmark, OpenStack parser for real response-time charts (metrics only, no predictions).
+* **Cut:** upload, MCP server, OpenTelemetry export, DLT adapter, Isolation Forest, Jev.
 
 `as_of` is P1 to build, but contracts and causal features must support it from Phase 0.
 
@@ -432,32 +469,22 @@ NEXT_PUBLIC_USE_MOCKS=true
 ```
 
 ### Open Questions (answer before Phase 0 ends)
-* What are the official judging criteria? None were found online; the tiers in §10 are a judgment call.
-* How long is the hackathon, and how many people are building?
 * Is an external LLM allowed?
 * Does a pre-trained Agent 2 classifier exist?
+* How many people are building?
 
-### Block 1: ML
-* **1.1** Watchdog; causal features; baselines (flag-all, duration-only, keyword rules).
-* **1.2** Failure-type classifier on raw-log features, grouped CV.
-* **1.3** Onset labels, early-warning model, TTF, `evaluate_all.py`, `manifest.json`.
+### Work per Block per Day
 
-### Block 2: Backend
-* **2.1** State, API, cache, Agent 1.
-* **2.2** Agents 2, 3, metrics.
-* **2.3** Agents 4, 7, 5; runbooks; LLM client; `/chat`.
-* **2.4** Orchestrator, agent trace, SSE; then Agent 6 and the action graph.
+| Block | Day 1 | Day 2 |
+| --- | --- | --- |
+| **1: ML** | Watchdog, causal features, statistical spikes, baselines | Failure-type classifier, early-warning model, TTF, `evaluate_all.py` |
+| **2: Backend** | State, API, Agent 1, metrics, Agent 2, findings, orchestrator skeleton | Agents 3, 4, 7, 5; runbooks; LLM client; `/chat`; SSE trace |
+| **3: Frontend** | Shell, typed client, mock mode; profile, charts, anomalies, findings; switch to live | Timeline, graph, predictions, actions, advisor drawer |
 
-One Uvicorn worker: run state and SSE queues are in memory.
+One Uvicorn worker: run state and SSE queues are in memory. Copy the mock fixture into `frontend/`, with a test that the copies match.
 
-### Block 3: Frontend
-* **3.1** Shell, typed client, mock mode (copy the fixture in, with a test that copies match).
-* **3.2** Headline strip, agent trace, charts, timeline.
-* **3.3** Graph, predictions, actions, advisor.
-* **3.4** `/evaluation`.
-
-### Block 4: Integration & Demo
-Merge early: a thin end-to-end slice after 1.1, 2.1 and 3.1. Then real artifacts, `docker compose up` on a clean clone, key blanked and network off, rehearsal.
+### Integration
+Merge early: a thin end-to-end slice (parse → one chart on screen) before either side adds depth. On Day 2: real artifacts, `docker compose up` on a clean clone, key blanked and network off, rehearsal. Download the Ollama model in advance.
 
 ---
 
@@ -470,10 +497,11 @@ Merge early: a thin end-to-end slice after 1.1, 2.1 and 3.1. Then real artifacts
 | Ollama | Compose profile; a host install listens on `127.0.0.1`, unreachable from containers by default |
 | Config | Typed settings; `.env.example`: `GROK_API_KEY`, `GROK_BASE_URL`, `GROK_MODEL`, `OLLAMA_BASE_URL`, `OLLAMA_MODEL`, `LLM_MODE`, `USE_JEV`, `CORS_ORIGINS` |
 | Observability | Structured JSON logs with `run_id` and `agent`; no keys or full prompts |
-| Limits | Upload cap, `/chat` rate and length limits, tool-call cap |
+| Limits | `/chat` rate and length limits, tool-call cap |
 | Privacy | Mask hosts/IPs/tokens before any external LLM call |
 | CI | Lint, tests, typecheck, build on push |
-| Out of scope | Authentication, multi-tenancy, live streaming, horizontal scaling. Say so in the README |
+| Out of scope (organisers) | Full monitoring platform (Dynatrace, Grafana), live production integration, Kubernetes or multi-cluster setup, anything affecting other teams or shared infrastructure |
+| Out of scope (ours) | Authentication, multi-tenancy, live streaming, horizontal scaling. Say so in the README |
 
 ### Required Tests
 Multi-line parsing; watchdog on a hand-written log; no-future-data; split disjointness; contract (mock validates); parallel/sequential parity; LLM outage fallback; Verifier rejects a fake citation and an effect-before-cause claim; injection line in logs has no effect; normal scenario raises no High risk.
@@ -497,12 +525,29 @@ Multi-line parsing; watchdog on a hand-written log; no-future-data; split disjoi
 3. **Failure replayed:** countdown starts; Hadoop has not complained yet.
 4. **Agent trace:** investigate, verify; show one rejected or abstained claim from a real run.
 5. **Evidence graph** → raw lines.
-6. **Approve** the runbook action (simulated) → incident report.
+6. **Approve** the runbook action (simulated), then the incident report if built.
 7. **Ask** "Why is this failing?" and "Why is CPU high?".
 8. **Pull the network / local-only:** still works.
 9. **`/evaluation`:** baselines and limits.
 
 Pick the demo application from the held-out set, and keep a cached run as backup.
+
+### Slides (the whole talk, including the demo, is at most 5 minutes)
+1. Problem: engineers read logs after the failure.
+2. What we found in the data: stack-trace volume, few warnings beforehand, silent tasks.
+3. Architecture: the agents and how they hand off.
+4. Live demo (about 3 minutes).
+5. Results against baselines, limits, next steps.
+
+### The Organisers' Example Scenarios
+
+| Scenario | What we can honestly show |
+| --- | --- |
+| Errors increasing before a failure | Error-rate trend; note that most Hadoop runs have few warnings beforehand |
+| CPU/memory rising before degradation | Not in this data; say so |
+| Many service errors, one root cause | Evidence graph |
+| Response time spike before outage | Proxies: task duration, progress gaps, slow-read warnings |
+| Normal spikes vs real anomalies | A normal run contains warnings but raises no High risk |
 
 ### Likely Questions
 
