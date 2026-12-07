@@ -1,0 +1,33 @@
+[project]
+name = "logpulse"
+version = "0.1.0"
+description = "LogPulse: predictive incident intelligence"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "drain3>=0.9.11",
+    "fastapi>=0.165.2",
+    "langgraph>=1.2.25",
+    "pyarrow>=26.0.1",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "pyyaml>=6.0.4",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC"]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]

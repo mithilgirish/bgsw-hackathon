@@ -1,0 +1,46 @@
+# Approved remediation actions. The Advisor selects from these; it never writes commands.
+# Recovery times are planning estimates, not measurements. Hosts in this dataset run Windows.
+- action_id: free_disk_space
+  applies_to: [disk_full]
+  title: Free disk space on the affected node
+  steps:
+    - Identify the volume holding the Hadoop local and log directories
+    - Remove expired application logs and stale shuffle spill files
+  action_risk: Medium
+  expected_impact: Tasks on the node can write spill and output files again
+  recovery_time_estimate_min: 15
+  verify_step: No further disk-space errors in new task logs
+  requires_approval: true
+- action_id: exclude_node
+  applies_to: [disk_full, machine_down, network_disconnection]
+  title: Exclude the affected node and reschedule its tasks
+  steps:
+    - Add the node to the YARN exclude list
+    - Refresh the node list on the ResourceManager
+  action_risk: Medium
+  expected_impact: New containers are placed on healthy nodes
+  recovery_time_estimate_min: 10
+  verify_step: Rescheduled task attempts report progress
+  requires_approval: true
+- action_id: restart_nodemanager
+  applies_to: [machine_down]
+  title: Restart the machine and its NodeManager
+  steps:
+    - Check power and operating system state of the machine
+    - Start the NodeManager service
+  action_risk: Medium
+  expected_impact: Node capacity returns to the cluster
+  recovery_time_estimate_min: 20
+  verify_step: Node is listed as RUNNING by the ResourceManager
+  requires_approval: true
+- action_id: check_network
+  applies_to: [network_disconnection]
+  title: Check the node's network link and name resolution
+  steps:
+    - Check the network interface and switch port
+    - Confirm the node and ResourceManager resolve each other's host names
+  action_risk: Low
+  expected_impact: Heartbeats and block transfers resume
+  recovery_time_estimate_min: 15
+  verify_step: No further connection or unknown-host errors
+  requires_approval: true

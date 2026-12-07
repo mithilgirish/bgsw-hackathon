@@ -1,0 +1,24 @@
+{
+  "version": "0.1.0",
+  "window_seconds": 30,
+  "stride_seconds": 10,
+  "features": [
+    "error_count",
+    "warn_count",
+    "error_rate_delta",
+    "unique_templates",
+    "new_template_count",
+    "retry_count",
+    "timeout_count",
+    "log_volume",
+    "silent_tasks",
+    "max_silence_s"
+  ],
+  "forbidden_features": ["elapsed_time", "host", "ip", "cluster_timestamp"],
+  "classes": ["normal", "disk_full", "machine_down", "network_disconnection"],
+  "watchdog": {
+    "medium_after_s": 30,
+    "high_after_s": 60,
+    "task_timeout_s": 600
+  }
+}

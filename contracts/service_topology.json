@@ -1,0 +1,14 @@
+{
+  "services": ["ResourceManager", "NodeManager", "MRAppMaster", "MapTask", "ReduceTask", "Shuffle", "HDFS"],
+  "depends_on": [
+    ["MRAppMaster", "ResourceManager"],
+    ["MRAppMaster", "NodeManager"],
+    ["MRAppMaster", "HDFS"],
+    ["MapTask", "NodeManager"],
+    ["MapTask", "HDFS"],
+    ["ReduceTask", "NodeManager"],
+    ["ReduceTask", "Shuffle"],
+    ["ReduceTask", "HDFS"],
+    ["Shuffle", "MapTask"]
+  ]
+}

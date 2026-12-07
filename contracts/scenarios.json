@@ -1,0 +1,30 @@
+[
+  {
+    "id": "normal",
+    "label": "Normal run",
+    "description": "Job with no injected failure",
+    "application_id": "application_1445182159119_0012",
+    "job_type": "PageRank"
+  },
+  {
+    "id": "disk_full",
+    "label": "Disk full",
+    "description": "Job run while a disk filled up",
+    "application_id": "application_1445182159119_0015",
+    "job_type": "PageRank"
+  },
+  {
+    "id": "machine_down",
+    "label": "Machine down",
+    "description": "Job run while a node was taken down",
+    "application_id": "application_1445182159119_0020",
+    "job_type": "PageRank"
+  },
+  {
+    "id": "network_disconnection",
+    "label": "Network disconnection",
+    "description": "Job run while a node lost its network",
+    "application_id": "application_1445175094696_0003",
+    "job_type": "WordCount"
+  }
+]

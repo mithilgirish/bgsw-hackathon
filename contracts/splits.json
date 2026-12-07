@@ -1,0 +1,9 @@
+{
+  "rule": "Demo hold-out: for each scenario, the highest-numbered application_id of that class that has an application-master log. Chosen before looking at model results. Every other application is available for training.",
+  "demo": [
+    "application_1445182159119_0012",
+    "application_1445182159119_0015",
+    "application_1445182159119_0020",
+    "application_1445175094696_0003"
+  ]
+}
