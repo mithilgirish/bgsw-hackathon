@@ -155,7 +155,7 @@ def test_template_chat_answers_each_question_differently(settings):
     answers = {q: advisor.template_chat(q, result, [])[0] for q in questions}
     assert len(set(answers.values())) == len(questions)
     assert answers["Tell me a joke"].startswith("The definite finding is this.")
-    assert "no CPU" not in advisor.template_chat("Why is CPU high?", result, [])[0]
-    assert "disk" in advisor.template_chat("Why is CPU high?", result, [])[0].lower()
+    cpu = advisor.template_chat("Why is CPU high?", result, [])[0]
+    assert cpu.startswith(advisor.NO_METRICS) and "CPU is high" not in cpu
     healthy = run(settings, "normal")
     assert "nothing to fix" in advisor.template_chat("What should I do next?", healthy, [])[0]
