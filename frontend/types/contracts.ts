@@ -156,6 +156,28 @@ export interface JobVerdict {
   failure_type_probabilities: Record<string, number>;
 }
 
+export interface LiveAlert {
+  id: string;
+  application_id: string;
+  raised_at: string;
+  triggers: LiveTrigger[];
+  run_id: string;
+  state: "analysing" | "completed" | "failed";
+  health: "healthy" | "degraded" | "critical" | "unknown" | null;
+  failure_type: string | null;
+  node: string | null;
+}
+
+export interface LiveApplication {
+  application_id: string;
+  containers: number;
+  lines: number;
+  first_log_time: string | null;
+  last_log_time: string | null;
+  last_received: string;
+  alerts: number;
+}
+
 export interface LiveIngestRequest {
   application_id: string;
   container_id: string;
@@ -166,6 +188,23 @@ export interface LiveIngestRequest {
 export interface LiveIngestResponse {
   received: number;
   next_line: number;
+}
+
+export interface LiveStatus {
+  enabled: boolean;
+  listening: string | null;
+  check_seconds: number;
+  applications: LiveApplication[];
+  alerts: LiveAlert[];
+}
+
+export interface LiveTrigger {
+  kind: "fault_signature" | "silent_task" | "problem_burst";
+  detail: string;
+  node: string;
+  container_id: string;
+  log_time: string;
+  event_line: string;
 }
 
 export interface LogLine {
@@ -253,7 +292,7 @@ export interface Recommendation {
 
 export interface ResultPayload {
   run_id: string;
-  scenario_id: "disk_full" | "machine_down" | "network_disconnection" | "normal";
+  scenario_id: "disk_full" | "machine_down" | "network_disconnection" | "normal" | "live";
   application_id: string;
   execution_mode: "parallel" | "sequential" | "benchmark";
   created_at: string;
@@ -283,7 +322,7 @@ export interface RootCause {
 }
 
 export interface RunRequest {
-  scenario_id: "disk_full" | "machine_down" | "network_disconnection" | "normal";
+  scenario_id: "disk_full" | "machine_down" | "network_disconnection" | "normal" | "live";
   application_id: string | null;
   execution_mode: "parallel" | "sequential" | "benchmark";
   use_cache: boolean;
@@ -296,7 +335,7 @@ export interface RunResponse {
 }
 
 export interface Scenario {
-  id: "disk_full" | "machine_down" | "network_disconnection" | "normal";
+  id: "disk_full" | "machine_down" | "network_disconnection" | "normal" | "live";
   label: string;
   default_application_id: string;
   application_ids: string[];

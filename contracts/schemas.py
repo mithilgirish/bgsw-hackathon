@@ -6,7 +6,8 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field
 
 Level = Literal["High", "Medium", "Low"]
-ScenarioId = Literal["disk_full", "machine_down", "network_disconnection", "normal"]
+# "live": logs a Hadoop node sent (data/live); application_id is then required.
+ScenarioId = Literal["disk_full", "machine_down", "network_disconnection", "normal", "live"]
 ExecutionMode = Literal["parallel", "sequential", "benchmark"]
 AgentName = Literal["ingestion", "anomaly", "correlation", "metrics", "prediction", "advisor"]
 
@@ -41,6 +42,46 @@ class LiveIngestRequest(BaseModel):
 class LiveIngestResponse(BaseModel):
     received: int   # lines newly stored; a resent overlap is not stored twice
     next_line: int  # the line number the node should send next
+
+
+class LiveTrigger(BaseModel):
+    """What the 30-second check saw in a live job. Rules only, no model: it decides whether to run the agents."""
+    kind: Literal["fault_signature", "silent_task", "problem_burst"]
+    detail: str          # e.g. "disk full on MSRA-SA-39"
+    node: str
+    container_id: str
+    log_time: str        # timestamp of the line that set it off, as logged
+    event_line: str      # that line, as text
+
+
+class LiveAlert(BaseModel):
+    id: str
+    application_id: str
+    raised_at: str       # wall clock, UTC
+    triggers: list[LiveTrigger]
+    run_id: str          # the full analysis it started
+    state: Literal["analysing", "completed", "failed"]
+    health: Literal["healthy", "degraded", "critical", "unknown"] | None = None  # filled when completed
+    failure_type: str | None = None
+    node: str | None = None
+
+
+class LiveApplication(BaseModel):
+    application_id: str
+    containers: int
+    lines: int
+    first_log_time: str | None
+    last_log_time: str | None
+    last_received: str   # wall clock, UTC
+    alerts: int
+
+
+class LiveStatus(BaseModel):
+    enabled: bool        # LIVE_LISTEN and LIVE_TOKEN are set
+    listening: str | None
+    check_seconds: int
+    applications: list[LiveApplication]
+    alerts: list[LiveAlert]  # newest first
 
 
 class RunRequest(BaseModel):
