@@ -12,10 +12,12 @@ from app.config import Settings
 from app.live.ingest import create_live_app
 
 log = logging.getLogger("logpulse.live")
+listening: str | None = None  # the address nodes can send to, once the listener is up
 
 
 def start(settings: Settings) -> Callable[[], None] | None:
     """Start listening if LIVE_LISTEN is set. Returns a function that stops it, or None."""
+    global listening
     if not settings.live_listen:
         return None
     if not settings.live_token:
@@ -31,11 +33,14 @@ def start(settings: Settings) -> Callable[[], None] | None:
     while not server.started and thread.is_alive() and time.monotonic() < deadline:
         time.sleep(0.05)
     if server.started:
+        listening = settings.live_listen
         log.warning("Live ingest is listening on %s:%s", host or "0.0.0.0", port)
     else:
         log.error("Live ingest could not listen on %s (port in use?). Analyses still work.", settings.live_listen)
 
     def stop() -> None:
+        global listening
+        listening = None
         server.should_exit = True
         thread.join(timeout=5)
 

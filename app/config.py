@@ -38,11 +38,19 @@ class Settings:
     groq_timeout: float = 12.0
     live_listen: str = ""  # host:port for Hadoop nodes to send logs to, e.g. 0.0.0.0:8100; empty = off
     live_token: str = field(default="", repr=False)
+    live_check_seconds: int = 30     # how often live jobs are checked
+    live_cooldown_seconds: int = 120  # least time between two full analyses of one live job
+
+    @property
+    def live_enabled(self) -> bool:
+        return bool(self.live_listen and self.live_token)
 
     @property
     def live_dir(self) -> Path:
         """Logs sent by Hadoop nodes, laid out like data/raw/Hadoop: <application>/<container>.log."""
-        return self.data_dir / "live" / "raw" / "Hadoop"
+        from app.utils.scenarios import live_dir
+
+        return live_dir(self.data_dir)
 
     @property
     def db_path(self) -> Path:
@@ -83,4 +91,6 @@ def get_settings() -> Settings:
         groq_timeout=float(os.getenv("GROQ_TIMEOUT", "12")),
         live_listen=os.getenv("LIVE_LISTEN", "").strip(),
         live_token=os.getenv("LIVE_TOKEN", "").strip(),
+        live_check_seconds=max(1, int(os.getenv("LIVE_CHECK_SECONDS", "30"))),
+        live_cooldown_seconds=max(0, int(os.getenv("LIVE_COOLDOWN_SECONDS", "120"))),
     )

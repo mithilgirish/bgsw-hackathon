@@ -22,6 +22,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from app import orchestrator
 from app.agents import advisor
 from app.config import get_settings
+from app.live.watcher import Watcher
 from app.llm import client
 from app.ml import suite
 from app.store import Store
@@ -32,6 +33,7 @@ from contracts.schemas import (
     DecisionRequest,
     DecisionResponse,
     Health,
+    LiveStatus,
     ResultPayload,
     RunRequest,
     RunResponse,
@@ -100,6 +102,11 @@ def list_scenarios():
 
 @router.post("/run", response_model=RunResponse)
 async def start_run(request: RunRequest):
+    return await launch(request)
+
+
+async def launch(request: RunRequest) -> dict:
+    """Start (or reuse) an analysis. Also used by the live watcher when it raises an alert."""
     settings = get_settings()
     try:
         job = await orchestrator.prepare(request.scenario_id, request.application_id, request.execution_mode, settings)
@@ -257,6 +264,73 @@ def evaluation():
     return JSONResponse(report)
 
 
+# ------------------------------------------------------------------ live jobs from Hadoop nodes
+
+WATCHER: Watcher | None = None
+
+
+async def launch_live(application_id: str) -> str:
+    started = await launch(RunRequest(scenario_id="live", application_id=application_id))
+    return started["run_id"]
+
+
+def alert_view(alert: dict) -> dict:
+    """The alert with where its analysis is. A finished one is final, so it is looked up only once."""
+    if "state" in alert:
+        return alert
+    record = RUNS.get(alert["run_id"])
+    if record and record["state"] == "running":
+        return {**alert, "state": "analysing"}
+    stored = store().get_run(record.get("same_as", alert["run_id"]) if record else alert["run_id"])
+    if stored and stored["result"]:
+        summary = stored["result"]["summary"]
+        alert.update(state="completed", health=summary["health"], failure_type=summary["predicted_failure_type"],
+                     node=summary["highest_risk_node"])
+    elif stored is None or stored["state"] == "failed" or (record and record["state"] == "failed"):
+        alert.update(state="failed")
+    else:
+        return {**alert, "state": "analysing"}
+    return alert
+
+
+def live_status() -> dict:
+    from app.live import server as live_server
+
+    settings = get_settings()
+    watcher = WATCHER
+    return LiveStatus.model_validate({
+        "enabled": watcher is not None, "listening": live_server.listening,
+        "check_seconds": settings.live_check_seconds,
+        "applications": watcher.applications() if watcher else [],
+        "alerts": [alert_view(a) for a in watcher.alerts] if watcher else [],
+    }).model_dump()
+
+
+@router.get("/live/status", response_model=LiveStatus)
+def get_live_status():
+    return live_status()
+
+
+@router.get("/live/stream", response_model=LiveStatus)
+async def live_stream(request: Request):
+    """Server-Sent Events: the live status whenever it changes, and a heartbeat so proxies keep the line open."""
+    async def events():
+        last, quiet = None, 0.0
+        while not await request.is_disconnected():
+            current = json.dumps(await asyncio.to_thread(live_status))
+            if current != last:
+                yield f"event: status\ndata: {current}\n\n"
+                last, quiet = current, 0.0
+            elif quiet >= 15:
+                yield ": still here\n\n"
+                quiet = 0.0
+            await asyncio.sleep(1)
+            quiet += 1
+
+    return StreamingResponse(events(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"})
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await asyncio.to_thread(store().mark_interrupted)  # also creates the database on first start
@@ -266,8 +340,17 @@ async def lifespan(app: FastAPI):
     await asyncio.to_thread(orchestrator.warm_up, get_settings())  # so the first run is not slowed
     from app.live import server as live_server
 
-    stop_live = await asyncio.to_thread(live_server.start, get_settings())
+    settings = get_settings()
+    stop_live = await asyncio.to_thread(live_server.start, settings)
+    global WATCHER
+    watching = None
+    if settings.live_enabled:
+        WATCHER = Watcher(settings, launch_live, settings.live_check_seconds, settings.live_cooldown_seconds)
+        watching = asyncio.create_task(WATCHER.run())
     yield
+    if watching:
+        watching.cancel()
+    WATCHER = None
     if stop_live:
         await asyncio.to_thread(stop_live)
     kafka_bus.shutdown()
