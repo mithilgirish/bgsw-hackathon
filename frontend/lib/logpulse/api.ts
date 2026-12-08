@@ -14,6 +14,7 @@ import type {
   DecisionRequest,
   DecisionResponse,
   Health,
+  LiveStatus,
   ResultPayload,
   RunRequest,
   RunResponse,
@@ -43,6 +44,15 @@ export interface LogPulseApi {
     onStatus: (event: StatusEvent) => void,
     signal: AbortSignal,
   ): Promise<Analysis>;
+  /** An analysis that already exists, such as one a live alert started: its progress, then its result. */
+  open(
+    runId: string,
+    request: RunRequest,
+    onStatus: (event: StatusEvent) => void,
+    signal: AbortSignal,
+  ): Promise<Analysis>;
+  /** Live jobs from Hadoop nodes and their alerts, whenever they change, until `signal` aborts. */
+  live(onStatus: (status: LiveStatus) => void, signal: AbortSignal): Promise<void>;
   chat(request: ChatRequest, signal?: AbortSignal): Promise<ChatResponse>;
   decide(recommendationId: string, request: DecisionRequest): Promise<DecisionResponse>;
   evaluation(signal?: AbortSignal): Promise<EvaluationReport>;
@@ -57,6 +67,7 @@ const REQUEST_TIMEOUT_MS = 20_000;
 const CHAT_TIMEOUT_MS = 60_000;
 const RUN_TIMEOUT_MS = 180_000;
 const POLL_MS = 700;
+const LIVE_POLL_MS = 5_000;
 
 export class ApiError extends Error {}
 /** Nothing answered, so a saved copy may stand in. */
@@ -149,6 +160,30 @@ function follow(server: Client, runId: string, onStatus: (e: StatusEvent) => voi
     source.addEventListener("done", () => finish(resolve));
     source.onerror = fallBack;
   });
+}
+
+/** Live status over SSE; if the stream drops, poll until it can be opened again. */
+async function watchLive(server: Client, onStatus: (status: LiveStatus) => void, signal: AbortSignal) {
+  while (!signal.aborted) {
+    await new Promise<void>((resolve) => {
+      const source = new EventSource(`${server.root}/live/stream`);
+      const close = () => {
+        source.close();
+        signal.removeEventListener("abort", close);
+        resolve();
+      };
+      signal.addEventListener("abort", close);
+      source.addEventListener("status", (event) => onStatus(JSON.parse(event.data)));
+      source.onerror = close;
+    });
+    if (signal.aborted) return;
+    try {
+      onStatus(await server.call<LiveStatus>("/live/status", { signal }));
+    } catch {
+      // backend away: keep trying
+    }
+    await sleep(LIVE_POLL_MS);
+  }
 }
 
 /** The result of a run. The server answers "unchanged" for one this browser already holds. */
@@ -251,6 +286,13 @@ function liveApi(backend: Backend): LogPulseApi {
         return { result: assertResult(saved.result), savedAt: saved.savedAt };
       }
     },
+    async open(runId, request, onStatus, signal) {
+      const status = await call<StatusResponse>(`/status/${runId}`, { signal });
+      if (status.state === "running") await follow(server, runId, onStatus, signal);
+      else status.events.forEach(onStatus);
+      return { result: await fetchResult(server, request, runId, signal), savedAt: null };
+    },
+    live: (onStatus, signal) => watchLive(server, onStatus, signal),
     chat: (request, signal) => call<ChatResponse>("/chat", post(request, signal), CHAT_TIMEOUT_MS),
     decide: async (id, request) => {
       const answer = await call<DecisionResponse>(`/recommendations/${encodeURIComponent(id)}/decision`, post(request));

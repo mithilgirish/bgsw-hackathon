@@ -48,7 +48,8 @@ export function useRun() {
   });
   const controller = useRef<AbortController | null>(null);
 
-  const start = useCallback(async (request: RunRequest) => {
+  /** Analyse `request`, or with `runId`, show that existing analysis (for example one a live alert started). */
+  const start = useCallback(async (request: RunRequest, runId?: string) => {
     controller.current?.abort();
     const current = (controller.current = new AbortController());
     const startedAt = performance.now();
@@ -63,26 +64,26 @@ export function useRun() {
       request,
     }));
     try {
-      const { result, savedAt } = await apiFor(request.application_id).run(
-        request,
-        (message) => {
-          // A backend older than the live progress fields leaves them out.
-          const event = { ...message, facts: message.facts ?? {} };
-          if (!current.signal.aborted) {
-            const arrived = performance.now();
-            setState((s) => {
-              const before = s.agents[event.agent];
-              const seenAt = before?.state === event.state ? before.seenAt : arrived;
-              return {
-                ...s,
-                agents: { ...s.agents, [event.agent]: { ...event, seenAt } },
-                activity: record(s.activity, event, arrived - startedAt),
-              };
-            });
-          }
-        },
-        current.signal,
-      );
+      const server = apiFor(request.application_id);
+      const onStatus = (message: StatusEvent) => {
+        // A backend older than the live progress fields leaves them out.
+        const event = { ...message, facts: message.facts ?? {} };
+        if (!current.signal.aborted) {
+          const arrived = performance.now();
+          setState((s) => {
+            const before = s.agents[event.agent];
+            const seenAt = before?.state === event.state ? before.seenAt : arrived;
+            return {
+              ...s,
+              agents: { ...s.agents, [event.agent]: { ...event, seenAt } },
+              activity: record(s.activity, event, arrived - startedAt),
+            };
+          });
+        }
+      };
+      const { result, savedAt } = runId
+        ? await server.open(runId, request, onStatus, current.signal)
+        : await server.run(request, onStatus, current.signal);
       if (!current.signal.aborted) {
         setState((s) => ({ ...s, loading: false, result, savedAt }));
       }

@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, apiFor } from "@/lib/logpulse/api";
 import { isUpload, listUploads, type Upload, type Uploads } from "@/lib/logpulse/uploads";
-import type { RunRequest, Scenario } from "@/types/contracts";
+import type { LiveAlert, RunRequest, Scenario } from "@/types/contracts";
 import { Activity } from "./Activity";
 import { AnalysisScreen, useAnalysisScreen } from "./AnalysisScreen";
+import { LiveAlerts } from "./LiveAlerts";
 import { Facts, Pipeline, Verdict } from "./Overview";
 import { Anomalies, Health, Predictions, Recommendations } from "./Risks";
 import { RootCause } from "./RootCause";
@@ -32,6 +33,8 @@ export function ControlTower() {
   /** Set while an upload is being shown instead of a dataset scenario. */
   const [uploadId, setUploadId] = useState<string | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
+  /** Set while a live job from a Hadoop node is being shown. */
+  const [liveId, setLiveId] = useState<string | null>(null);
   /** How many applications the served models were never shown; null when the report does not say. */
   const [heldOut, setHeldOut] = useState<number | null>(null);
   const loaded = useRef(false);
@@ -102,13 +105,14 @@ export function ControlTower() {
   };
   const training = (id: string) => ({ true: " · used in training", false: " · new to the models", null: "" })[`${trainedOn(id)}`];
 
-  const scenario = uploadId ? undefined : scenarios.find((s) => s.id === scenarioId);
+  const scenario = uploadId || liveId ? undefined : scenarios.find((s) => s.id === scenarioId);
   const stored = uploads?.uploads ?? [];
   const nameOf = (id: string) => stored.find((u) => u.id === id)?.name;
 
   /** Uploads run like any application. The backend files them under "normal", which says nothing about them. */
   const runUpload = (id: string, useCache = true) => {
     chose.current = true;
+    setLiveId(null);
     setUploadId(id);
     run("normal", id, useCache);
   };
@@ -123,7 +127,24 @@ export function ControlTower() {
     runUpload(upload.id);
   };
 
-  const runSelected = () => (uploadId ? runUpload(uploadId, false) : run(scenarioId, applicationId, false));
+  /** The analysis a live alert started; "Run analysis" then analyses everything received so far. */
+  const openLive = (alert: LiveAlert) => {
+    chose.current = true;
+    setUploadId(null);
+    setLiveId(alert.application_id);
+    setDecisions({});
+    void start(
+      { scenario_id: "live", application_id: alert.application_id, execution_mode: "parallel", use_cache: true },
+      alert.run_id,
+    );
+  };
+
+  const runSelected = () =>
+    liveId
+      ? run("live", liveId, false)
+      : uploadId
+        ? runUpload(uploadId, false)
+        : run(scenarioId, applicationId, false);
 
   const openEvidence = (ids: string[], title: string) => {
     const unique = [...new Set(ids)];
@@ -143,7 +164,7 @@ export function ControlTower() {
   };
 
   const retry = () => {
-    if (uploadId || scenarios.length) runSelected();
+    if (liveId || uploadId || scenarios.length) runSelected();
     else {
       loaded.current = false;
       setAttempt((n) => n + 1);
@@ -160,6 +181,7 @@ export function ControlTower() {
       </TopBar>
 
       <main className="ct-wrap">
+        <LiveAlerts onOpen={openLive} openRunId={result?.scenario_id === "live" ? result.run_id : null} />
         <div className="ct-runbar">
           <fieldset className="ct-segmented" disabled={!scenarios.length && !stored.length}>
             <legend className="ct-hidden">Scenario</legend>
@@ -168,9 +190,10 @@ export function ControlTower() {
                 <input
                   type="radio"
                   name="scenario"
-                  checked={!uploadId && s.id === scenarioId}
+                  checked={!uploadId && !liveId && s.id === scenarioId}
                   onChange={() => {
                     setUploadId(null);
+                    setLiveId(null);
                     setScenarioId(s.id);
                     setApplicationId(null);
                     run(s.id, null);
@@ -179,9 +202,15 @@ export function ControlTower() {
                 <span>{s.label}</span>
               </label>
             ))}
+            {liveId && (
+              <label>
+                <input type="radio" name="scenario" checked readOnly />
+                <span>Live: {liveId.replace("application_", "App ")}</span>
+              </label>
+            )}
             {stored.length > 0 && (
               <label>
-                <input type="radio" name="scenario" checked={uploadId !== null} onChange={() => runUpload(stored[0].id)} />
+                <input type="radio" name="scenario" checked={uploadId !== null && !liveId} onChange={() => runUpload(stored[0].id)} />
                 <span>Uploaded logs</span>
               </label>
             )}
@@ -226,7 +255,7 @@ export function ControlTower() {
             <button
               type="button"
               className="ct-button"
-              disabled={loading || (!uploadId && !scenarios.length)}
+              disabled={loading || (!uploadId && !liveId && !scenarios.length)}
               onClick={runSelected}
             >
               <Icon name="run" />

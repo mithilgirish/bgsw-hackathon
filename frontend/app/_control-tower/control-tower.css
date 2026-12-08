@@ -395,3 +395,21 @@
 .ct-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.8125rem; color: var(--ct-ink-2); }
 .ct-field input { min-height: 36px; padding: 6px 12px; border: 1px solid var(--ct-line-strong); border-radius: 4px; font-size: 0.875rem; color: var(--ct-ink); }
 .ct-upload-select { max-width: 240px; }
+
+/* Live jobs from Hadoop nodes ("ct-live-*" belongs to the analysis screen) */
+.ct-watch { margin-top: 16px; }
+.ct p.ct-watch-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 8px; font-size: 0.8125rem; color: var(--ct-ink-2); }
+.ct-watch-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ct-green); box-shadow: 0 0 0 0 var(--ct-green); animation: ct-watch-pulse 2s infinite; }
+.ct-watch-dot-off { background: var(--ct-line-strong); animation: none; }
+.ct-watch-job { padding: 2px 8px; border-radius: var(--ct-radius); background: var(--ct-fill); }
+.ct-watch-alert { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; margin-bottom: 8px; padding: 14px 18px; border-left: 4px solid; border-radius: var(--ct-radius); }
+.ct-watch-alert h2 { margin: 0 0 4px; font-size: 1rem; }
+.ct-watch-alert ul { margin: 8px 0 0; padding-left: 18px; font-size: 0.8125rem; }
+.ct-watch-alert li + li { margin-top: 6px; }
+.ct-watch-alert code { display: block; margin-top: 2px; font-size: 0.75rem; color: var(--ct-ink-2); overflow-wrap: anywhere; }
+.ct-watch-critical { background: var(--ct-red-wash); border-color: var(--ct-red); }
+.ct-watch-analysing { background: var(--ct-amber-wash); border-color: var(--ct-amber); }
+.ct-watch-healthy { background: var(--ct-green-wash); border-color: var(--ct-green); }
+@keyframes ct-watch-pulse { 70% { box-shadow: 0 0 0 6px transparent; } }
+@media (prefers-reduced-motion: reduce) { .ct-watch-dot { animation: none; } }
+@media (max-width: 720px) { .ct-watch-alert { grid-template-columns: 1fr; } }
