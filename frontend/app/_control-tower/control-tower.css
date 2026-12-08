@@ -406,6 +406,7 @@
 .ct-watch-alert h2 { margin: 0 0 4px; font-size: 1rem; }
 .ct-watch-alert ul { margin: 8px 0 0; padding-left: 18px; font-size: 0.8125rem; }
 .ct-watch-alert li + li { margin-top: 6px; }
+.ct-watch-alert .ct-actions { align-self: start; }
 .ct-watch-alert code { display: block; margin-top: 2px; font-size: 0.75rem; color: var(--ct-ink-2); overflow-wrap: anywhere; }
 .ct-watch-critical { background: var(--ct-red-wash); border-color: var(--ct-red); }
 .ct-watch-analysing { background: var(--ct-amber-wash); border-color: var(--ct-amber); }
