@@ -26,8 +26,8 @@ def stored(container=CONTAINER) -> str:
 
 def test_lines_are_stored_in_order_and_a_resend_is_not_duplicated(node):
     assert node(0, ["a", "b"]).json() == {"received": 2, "next_line": 2}
-    assert node(1, ["b", "c"]).json() == {"received": 1, "next_line": 3}  # the answer to the first was lost
-    assert node(0, ["a"]).json() == {"received": 0, "next_line": 3}
+    assert node(1, ["b", "c"]).json() == {"received": 2, "next_line": 3}  # the answer to the first was lost
+    assert node(0, ["a"]).json() == {"received": 1, "next_line": 1}  # confirmed, not stored again
     assert stored() == "a\nb\nc\n"
 
 

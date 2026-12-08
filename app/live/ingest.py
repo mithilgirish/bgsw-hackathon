@@ -88,12 +88,12 @@ def ingest(batch: LiveIngestRequest, authorization: str = Header("")) -> dict:
     if any("\n" in line or "\r" in line for line in lines):
         raise HTTPException(422, "Send one log line per list item, without line breaks.")
     try:
-        received, next_line = logs_at(settings.live_dir).append(
-            batch.application_id, batch.container_id, batch.first_line, lines)
+        logs_at(settings.live_dir).append(batch.application_id, batch.container_id, batch.first_line, lines)
     except Gap as gap:
         raise HTTPException(409, {"message": "Lines are missing before first_line; resend from next_line.",
                                   "next_line": gap.next_line}) from None
-    return {"received": received, "next_line": next_line}
+    # The whole batch is confirmed: the node's sender checks exactly this, also when it resends.
+    return {"received": len(lines), "next_line": batch.first_line + len(lines)}
 
 
 def create_live_app() -> FastAPI:
