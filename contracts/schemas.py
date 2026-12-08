@@ -21,11 +21,10 @@ class Scenario(BaseModel):
 class Health(BaseModel):
     status: Literal["ok", "degraded"]
     data_available: bool
-    models_loaded: dict[str, str]  # slot -> file name, or "not found" / "error: ..."
+    models_loaded: dict[str, str]  # "deeplog_suite" -> "ready", "not found" or "error: ..."
     llm_provider: str
     llm_configured: bool
     ollama_available: bool
-    use_jev: bool
 
 
 class RunRequest(BaseModel):

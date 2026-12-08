@@ -138,7 +138,6 @@ export interface Health {
   llm_provider: string;
   llm_configured: boolean;
   ollama_available: boolean;
-  use_jev: boolean;
 }
 
 export interface HealthRow {
