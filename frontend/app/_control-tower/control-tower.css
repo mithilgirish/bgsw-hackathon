@@ -384,3 +384,17 @@
 @media (prefers-reduced-motion: reduce) {
   .ct *, .ct *::before, .ct *::after, .ct-sheet { animation: none !important; transition: none !important; }
 }
+
+/* Upload sheet */
+.ct-upload { display: flex; flex-direction: column; gap: 16px; }
+.ct-drop { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 28px 16px; border: 1.5px dashed var(--ct-line-strong); border-radius: var(--ct-radius); text-align: center; transition: background-color 180ms ease-out, border-color 180ms ease-out; }
+.ct-drop[data-over] { border-color: var(--ct-blue); background: var(--ct-blue-wash); }
+.ct-drop-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.ct-files { max-height: 200px; margin: 0; padding: 0; overflow: auto; list-style: none; }
+.ct-files li, .ct-uploads li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--ct-line); }
+.ct-files span, .ct-uploads span { min-width: 0; overflow-wrap: anywhere; }
+.ct-uploads { margin: 0; padding: 0; list-style: none; }
+.ct-upload + h3 { margin: 24px 0 8px; }
+.ct-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.8125rem; color: var(--ct-ink-2); }
+.ct-field input { min-height: 36px; padding: 6px 12px; border: 1px solid var(--ct-line-strong); border-radius: 4px; font-size: 0.875rem; color: var(--ct-ink); }
+.ct-upload-select { max-width: 240px; }

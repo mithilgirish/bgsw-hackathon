@@ -4,6 +4,9 @@
  * default                      -> live backend, through this server's /api proxy (see next.config.ts)
  * NEXT_PUBLIC_API_URL=<url>    -> live backend, called directly (the backend must allow this origin in CORS)
  * NEXT_PUBLIC_USE_MOCKS=true   -> bundled sample data, no backend needed
+ *
+ * Uploaded logs are analysed by a second backend behind /upload-api (see upload-engine.ts), so ask
+ * `apiFor(application_id)` for anything about one run.
  */
 import type {
   ChatRequest,
@@ -21,6 +24,7 @@ import type {
 import type { EvaluationReport } from "@/types/evaluation";
 import { sampleApi } from "./sample";
 import { keep, keepDecision, keepScenarios, lastFor, savedResult, savedScenarios } from "./saved";
+import { isUpload } from "./uploads";
 
 export type BackendStatus = "ready" | "no_data" | "offline";
 
@@ -58,23 +62,24 @@ export class ApiError extends Error {}
 /** Nothing answered, so a saved copy may stand in. */
 class Unreachable extends ApiError {}
 
-async function send(path: string, init: RequestInit = {}, timeout = REQUEST_TIMEOUT_MS) {
-  const signals = [AbortSignal.timeout(timeout)];
-  if (init.signal) signals.push(init.signal);
-  let response: Response;
-  try {
-    response = await fetch(`${API_URL}/api${path}`, { ...init, signal: AbortSignal.any(signals) });
-  } catch (error) {
-    if (init.signal?.aborted) throw error;
-    throw new Unreachable(UNREACHABLE);
-  }
-  return response;
+/** One backend: where it is, how long it may take to answer, and what to say when it does not. */
+interface Backend {
+  root: string;
+  timeout: number;
+  unreachable: string;
 }
 
-async function read<T>(response: Response) {
+const MAIN: Backend = { root: `${API_URL}/api`, timeout: REQUEST_TIMEOUT_MS, unreachable: UNREACHABLE };
+const UPLOADS: Backend = {
+  root: "/upload-api/api",
+  timeout: 130_000, // the first request after a restart waits for the engine to load its models
+  unreachable: "The frontend server did not respond, so the uploaded logs cannot be analysed.",
+};
+
+async function read<T>(response: Response, unreachable: string) {
   const body = await response.json().catch(() => null);
   // The proxy answers with a plain-text 5xx when nothing is listening behind it.
-  if (!response.ok && response.status >= 500 && body === null) throw new Unreachable(UNREACHABLE);
+  if (!response.ok && response.status >= 500 && body === null) throw new Unreachable(unreachable);
   if (!response.ok) {
     // FastAPI sends `detail` as a string, or a list for validation errors.
     const detail = Array.isArray(body?.detail) ? body.detail[0]?.msg : body?.detail;
@@ -86,9 +91,6 @@ async function read<T>(response: Response) {
   return body as T;
 }
 
-const call = async <T>(path: string, init?: RequestInit, timeout?: number) =>
-  read<T>(await send(path, init, timeout));
-
 const post = (body: unknown, signal?: AbortSignal): RequestInit => ({
   method: "POST",
   headers: { "Content-Type": "application/json" },
@@ -98,7 +100,26 @@ const post = (body: unknown, signal?: AbortSignal): RequestInit => ({
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function poll(runId: string, onStatus: (e: StatusEvent) => void, signal: AbortSignal) {
+/** `send` and `call` bound to one backend. */
+function client(backend: Backend) {
+  const send = async (path: string, init: RequestInit = {}, timeout = backend.timeout) => {
+    const signals = [AbortSignal.timeout(timeout)];
+    if (init.signal) signals.push(init.signal);
+    try {
+      return await fetch(`${backend.root}${path}`, { ...init, signal: AbortSignal.any(signals) });
+    } catch (error) {
+      if (init.signal?.aborted) throw error;
+      throw new Unreachable(backend.unreachable);
+    }
+  };
+  const call = async <T>(path: string, init?: RequestInit, timeout?: number) =>
+    read<T>(await send(path, init, timeout), backend.unreachable);
+  return { ...backend, send, call };
+}
+
+type Client = ReturnType<typeof client>;
+
+async function poll({ call }: Client, runId: string, onStatus: (e: StatusEvent) => void, signal: AbortSignal) {
   const deadline = performance.now() + RUN_TIMEOUT_MS;
   while (performance.now() < deadline) {
     const status = await call<StatusResponse>(`/status/${runId}`, { signal });
@@ -110,10 +131,10 @@ async function poll(runId: string, onStatus: (e: StatusEvent) => void, signal: A
 }
 
 /** Live agent progress over SSE, falling back to polling if the stream drops. */
-function follow(runId: string, onStatus: (e: StatusEvent) => void, signal: AbortSignal) {
+function follow(server: Client, runId: string, onStatus: (e: StatusEvent) => void, signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
     if (signal.aborted) return reject(signal.reason);
-    const source = new EventSource(`${API_URL}/api/status/${runId}?stream=true`);
+    const source = new EventSource(`${server.root}/status/${runId}?stream=true`);
     const finish = (next: () => void) => {
       clearTimeout(timer);
       signal.removeEventListener("abort", abort);
@@ -121,7 +142,7 @@ function follow(runId: string, onStatus: (e: StatusEvent) => void, signal: Abort
       next();
     };
     const abort = () => finish(() => reject(signal.reason));
-    const fallBack = () => finish(() => poll(runId, onStatus, signal).then(resolve, reject));
+    const fallBack = () => finish(() => poll(server, runId, onStatus, signal).then(resolve, reject));
     const timer = setTimeout(fallBack, RUN_TIMEOUT_MS);
     signal.addEventListener("abort", abort);
     source.addEventListener("agent", (event) => onStatus(JSON.parse(event.data)));
@@ -131,15 +152,15 @@ function follow(runId: string, onStatus: (e: StatusEvent) => void, signal: Abort
 }
 
 /** The result of a run. The server answers "unchanged" for one this browser already holds. */
-async function fetchResult(request: RunRequest, runId: string, signal: AbortSignal) {
+async function fetchResult(server: Client, request: RunRequest, runId: string, signal: AbortSignal) {
   const saved = await savedResult(runId);
-  const response = await send(`/results/${runId}`, {
+  const response = await server.send(`/results/${runId}`, {
     signal,
     cache: "no-store", // this module does the caching
     headers: saved?.etag ? { "If-None-Match": saved.etag } : undefined,
   });
   const unchanged = response.status === 304 && saved;
-  const result = assertResult(unchanged ? saved.result : await read<ResultPayload>(response));
+  const result = assertResult(unchanged ? saved.result : await read<ResultPayload>(response, server.unreachable));
   void keep(request, result, unchanged ? saved.etag : (response.headers.get("ETag") ?? ""));
   return result;
 }
@@ -190,50 +211,58 @@ function assertReport(value: EvaluationReport): EvaluationReport {
   return value;
 }
 
-const liveApi: LogPulseApi = {
-  mode: "live",
-  async status(signal) {
-    try {
-      const health = await call<Health>("/health", { signal }, 5_000);
-      return health.data_available ? "ready" : "no_data";
-    } catch {
-      return "offline";
-    }
-  },
-  async scenarios(signal) {
-    try {
-      const list = await call<Scenario[]>("/scenarios", { signal });
-      if (!Array.isArray(list)) throw new ApiError("The backend did not return a list of scenarios.");
-      void keepScenarios(list);
-      return list;
-    } catch (error) {
-      const saved = error instanceof Unreachable ? await savedScenarios() : null;
-      if (saved?.length) return saved;
-      throw error;
-    }
-  },
-  async run(request, onStatus, signal) {
-    try {
-      const started = await call<RunResponse>("/run", post(request, signal));
-      if (started.state === "running") await follow(started.run_id, onStatus, signal);
-      // A reused run needs no status: its result says how long each agent took.
-      else if (!started.cached) (await call<StatusResponse>(`/status/${started.run_id}`, { signal })).events.forEach(onStatus);
-      return { result: await fetchResult(request, started.run_id, signal), savedAt: null };
-    } catch (error) {
-      // "Run analysis" asks for a new run, so a saved copy would be the wrong answer to it.
-      if (!(error instanceof Unreachable) || !request.use_cache) throw error;
-      const saved = await lastFor(request);
-      if (!saved) throw error;
-      return { result: assertResult(saved.result), savedAt: saved.savedAt };
-    }
-  },
-  chat: (request, signal) => call<ChatResponse>("/chat", post(request, signal), CHAT_TIMEOUT_MS),
-  decide: async (id, request) => {
-    const answer = await call<DecisionResponse>(`/recommendations/${encodeURIComponent(id)}/decision`, post(request));
-    void keepDecision(request.run_id, id, request.decision);
-    return answer;
-  },
-  evaluation: async (signal) => assertReport(await call<EvaluationReport>("/evaluation", { signal })),
-};
+function liveApi(backend: Backend): LogPulseApi {
+  const server = client(backend);
+  const { call } = server;
+  return {
+    mode: "live",
+    async status(signal) {
+      try {
+        const health = await call<Health>("/health", { signal }, 5_000);
+        return health.data_available ? "ready" : "no_data";
+      } catch {
+        return "offline";
+      }
+    },
+    async scenarios(signal) {
+      try {
+        const list = await call<Scenario[]>("/scenarios", { signal });
+        if (!Array.isArray(list)) throw new ApiError("The backend did not return a list of scenarios.");
+        void keepScenarios(list);
+        return list;
+      } catch (error) {
+        const saved = error instanceof Unreachable ? await savedScenarios() : null;
+        if (saved?.length) return saved;
+        throw error;
+      }
+    },
+    async run(request, onStatus, signal) {
+      try {
+        const started = await call<RunResponse>("/run", post(request, signal));
+        if (started.state === "running") await follow(server, started.run_id, onStatus, signal);
+        // A reused run needs no status: its result says how long each agent took.
+        else if (!started.cached) (await call<StatusResponse>(`/status/${started.run_id}`, { signal })).events.forEach(onStatus);
+        return { result: await fetchResult(server, request, started.run_id, signal), savedAt: null };
+      } catch (error) {
+        // "Run analysis" asks for a new run, so a saved copy would be the wrong answer to it.
+        if (!(error instanceof Unreachable) || !request.use_cache) throw error;
+        const saved = await lastFor(request);
+        if (!saved) throw error;
+        return { result: assertResult(saved.result), savedAt: saved.savedAt };
+      }
+    },
+    chat: (request, signal) => call<ChatResponse>("/chat", post(request, signal), CHAT_TIMEOUT_MS),
+    decide: async (id, request) => {
+      const answer = await call<DecisionResponse>(`/recommendations/${encodeURIComponent(id)}/decision`, post(request));
+      void keepDecision(request.run_id, id, request.decision);
+      return answer;
+    },
+    evaluation: async (signal) => assertReport(await call<EvaluationReport>("/evaluation", { signal })),
+  };
+}
 
-export const api: LogPulseApi = USE_SAMPLE ? sampleApi : liveApi;
+export const api: LogPulseApi = USE_SAMPLE ? sampleApi : liveApi(MAIN);
+const uploadApi: LogPulseApi = USE_SAMPLE ? sampleApi : liveApi(UPLOADS);
+
+/** The backend that holds this application's runs. */
+export const apiFor = (applicationId: string | null) => (isUpload(applicationId) ? uploadApi : api);
