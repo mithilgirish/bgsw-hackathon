@@ -29,6 +29,16 @@ docker compose --profile mock start mock
 
 After the run finishes and the sender catches up, compare each exported sample's SHA-256 with its matching `received/<application_id>/<container_id>.log` using `Get-FileHash`.
 
-For the laptop, stop the local stack, set `LOGPULSE_URL` in `.env` to the laptop's reachable API base URL and use its `LOGPULSE_TOKEN`. Run `.scriptsstart.ps1 -Live` and then `docker compose exec -T sender python /demo/inspect_logs.py connect`. This tests TCP reachability from the sender. The laptop must expose the API on a reachable LAN interface and permit the API port through its firewall. When running a demo, check `docker compose logs sender` and confirm the matching application in the laptop receiver.
+To send to the laptop instead of the mock, stop the local stack and set in `.env`:
+
+- `LOGPULSE_URL=http://<laptop-ip>:8100`: the laptop's `LIVE_LISTEN` port. It serves only the ingest route; the
+  rest of the LogPulse API stays private to the laptop.
+- `LOGPULSE_TOKEN`: the same value as the laptop's `LIVE_TOKEN`.
+
+On the laptop, set `LIVE_LISTEN=0.0.0.0:8100` and `LIVE_TOKEN` in its `.env`, restart the backend, and allow this
+PC through its firewall (`sudo ufw allow from <pc-ip> to any port 8100 proto tcp`). Then run `.\scripts\start.ps1 -Live`
+and `docker compose exec -T sender python /demo/inspect_logs.py connect` to test TCP reachability from the sender.
+When running a demo, check `docker compose logs sender`. The laptop's dashboard lists the job within one check
+(30 s), and the fault demo raises a "Silent task" alert that opens the agents' analysis.
 
 Positions are saved per receiver URL. The receiver must handle retransmitted batches after a lost response, using `first_line` to avoid duplicate writes and confirming the full submitted range with `received` and `next_line`. The sender expects append-only UTF-8 Hadoop syslogs with LF line endings. Keep the log volumes and receiver state while testing retries.
