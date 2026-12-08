@@ -50,7 +50,9 @@ def data_dir(tmp_path, monkeypatch) -> Path:
     monkeypatch.setenv("OLLAMA_BASE_URL", "")
     monkeypatch.setenv("AGENT_EXECUTOR", "thread")  # lets tests patch agent functions
     monkeypatch.delenv("CLASSIFIER_PATH", raising=False)
-    monkeypatch.delenv("GROQ_API_KEY", raising=False)  # a developer's key must not change provider order
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("LIVE_LISTEN", raising=False)  # tests never open a network port
+    monkeypatch.setenv("LIVE_TOKEN", "test-token")  # a developer's key must not change provider order
     return data
 
 

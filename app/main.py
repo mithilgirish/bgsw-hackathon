@@ -264,7 +264,12 @@ async def lifespan(app: FastAPI):
 
     kafka_bus.ensure_started()  # returns at once; ZooKeeper and Kafka catch up in the background
     await asyncio.to_thread(orchestrator.warm_up, get_settings())  # so the first run is not slowed
+    from app.live import server as live_server
+
+    stop_live = await asyncio.to_thread(live_server.start, get_settings())
     yield
+    if stop_live:
+        await asyncio.to_thread(stop_live)
     kafka_bus.shutdown()
     orchestrator.shutdown()
 

@@ -36,6 +36,13 @@ class Settings:
     groq_base_url: str = "https://api.groq.com/openai/v1"
     groq_model: str = "openai/gpt-oss-20b"
     groq_timeout: float = 12.0
+    live_listen: str = ""  # host:port for Hadoop nodes to send logs to, e.g. 0.0.0.0:8100; empty = off
+    live_token: str = field(default="", repr=False)
+
+    @property
+    def live_dir(self) -> Path:
+        """Logs sent by Hadoop nodes, laid out like data/raw/Hadoop: <application>/<container>.log."""
+        return self.data_dir / "live" / "raw" / "Hadoop"
 
     @property
     def db_path(self) -> Path:
@@ -74,4 +81,6 @@ def get_settings() -> Settings:
         groq_base_url=os.getenv("GROQ_BASE_URL", "https://api.groq.com/openai/v1").strip(),
         groq_model=os.getenv("GROQ_MODEL", "openai/gpt-oss-20b").strip(),
         groq_timeout=float(os.getenv("GROQ_TIMEOUT", "12")),
+        live_listen=os.getenv("LIVE_LISTEN", "").strip(),
+        live_token=os.getenv("LIVE_TOKEN", "").strip(),
     )
