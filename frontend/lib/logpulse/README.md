@@ -18,3 +18,21 @@ Restart `npm run dev`, or rebuild, after changing any of these.
 - `saved.ts` keeps analyses in the browser (IndexedDB, newest 30). A result the browser already holds is not
   downloaded again (the server answers 304), and with the backend off the last one for each selection is shown,
   labelled with when it was saved. Clearing the site's data in the browser removes them.
+
+## Uploaded logs
+
+The backend analyses only the dataset's applications, so uploads take a different path:
+
+1. `POST /upload-api/uploads` (this server) checks the files and stores them in `data/uploads/`, laid out like
+   a data folder.
+2. This server starts a second copy of the unchanged backend with `LOGPULSE_DATA_DIR=data/uploads`
+   (`scripts/upload_backend.py`, a free local port). It stops when the frontend server does.
+3. Run, progress, results, chat and decisions for an `upload_...` application go to it through
+   `/upload-api/api/...`. Ask `apiFor(application_id)` for the right client.
+
+- Only Hadoop (log4j) container logs can be parsed. One upload is one application; at most 200 files and 50 MB.
+- The dataset in `data/` is never touched, so uploads do not reach training or evaluation.
+- An upload's result says `scenario_id: "normal"` because the contract has no other value. The page ignores it.
+- The Advisor settings are the main backend's: `LLM_MODE=local_only` keeps log lines on the machine.
+- Uploads and their analyses stay in `data/uploads/`. Stop the app and delete that folder to remove them.
+- Needs `uv sync` beside the frontend. It does not work in the Docker setup, where the frontend has no Python.

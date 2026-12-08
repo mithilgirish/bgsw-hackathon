@@ -1,9 +1,9 @@
 {
- "run_id": "e05228ef9797475a857e7e1a986156bc",
+ "run_id": "0e86f903b2594c829fd96fec6bf29709",
  "scenario_id": "machine_down",
  "application_id": "application_1445062781478_0013",
  "execution_mode": "parallel",
- "created_at": "2026-12-07T17:18:04.348+00:00",
+ "created_at": "2026-12-08T05:01:08.399+00:00",
  "summary": {
   "health": "critical",
   "total_events": 3840,
@@ -37,38 +37,38 @@
   "agents": [
    {
     "agent": "ingestion",
-    "duration_ms": 156.9,
+    "duration_ms": 132.8,
     "status": "completed"
    },
    {
     "agent": "anomaly",
-    "duration_ms": 12234.3,
+    "duration_ms": 1344.1,
     "status": "completed"
    },
    {
     "agent": "correlation",
-    "duration_ms": 5794.4,
+    "duration_ms": 39.2,
     "status": "completed"
    },
    {
     "agent": "metrics",
-    "duration_ms": 5415.4,
+    "duration_ms": 55.5,
     "status": "completed"
    },
    {
     "agent": "prediction",
-    "duration_ms": 317.5,
+    "duration_ms": 180.7,
     "status": "completed"
    },
    {
     "agent": "advisor",
-    "duration_ms": 12.6,
+    "duration_ms": 7.8,
     "status": "completed"
    }
   ],
-  "wall_ms": 12733.4,
+  "wall_ms": 1677.3,
   "sequential_ms": null,
-  "parallel_ms": 12720.8,
+  "parallel_ms": 1669.5,
   "speedup_x": null
  },
  "metrics_series": {
@@ -3622,9 +3622,9 @@
    "lead_seconds": null,
    "evidence": [
     "E001185",
-    "E001204",
-    "E001221",
-    "E001212",
+    "E001202",
+    "E001219",
+    "E001209",
     "E001195"
    ],
    "warning_source": "model",
