@@ -149,6 +149,7 @@
 .ct-live-current { stroke: url(#ct-live-spectrum); stroke-width: 3; opacity: 0; }
 .ct-live-link-flowing .ct-live-current { opacity: 1; stroke-dasharray: 2 10; animation: ct-flow 600ms linear infinite; }
 .ct-live-link-carried .ct-live-current { opacity: 1; transition: opacity 500ms ease-out; }
+.ct-live-link-ready .ct-live-current { opacity: 0.35; transition: opacity 500ms ease-out; }
 @keyframes ct-flow { to { stroke-dashoffset: -24; } }
 
 /* Anchored on the centre of the disc, so the connectors meet it. */

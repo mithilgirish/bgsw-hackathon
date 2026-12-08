@@ -251,7 +251,9 @@ export function ControlTower() {
           </div>
         </div>
 
-        {analysing && request ? (
+        <Pipeline agents={agents} result={loading ? null : result} />
+
+        {analysing && request && (
           <AnalysisScreen
             key={runNumber}
             agents={agents}
@@ -265,8 +267,6 @@ export function ControlTower() {
             startedAt={startedAt}
             wallMs={!loading && result ? result.timings.wall_ms : null}
           />
-        ) : (
-          <Pipeline agents={agents} result={loading ? null : result} />
         )}
 
         {error && (
