@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from app.ml.evaluate_all import CLASSES, classification_metrics, run_result, trained_models_section
+from app.ml.evaluate_all import NO_CLASSIFIER, run_result, trained_models_section
 from app.ml.ttf_forecaster import forecast_ttf
 from contracts import evaluation_schema as schema
 
@@ -54,10 +54,8 @@ def test_run_outcomes():
     assert run_result("r", "normal", None, 30, seconds)["outcome"] == "false_alarm"
 
 
-def test_classifier_metrics_match_contract():
-    result = classification_metrics(CLASSES, CLASSES, np.eye(4))
-    assert result["macro_f1"] == 1.0 and result["pr_auc"] == 1.0
-    schema.ClassifierSection.model_validate(result)
+def test_absent_classifier_matches_contract():
+    schema.ClassifierSection.model_validate(NO_CLASSIFIER)
 
 
 def test_mock_matches_schema_and_is_marked():

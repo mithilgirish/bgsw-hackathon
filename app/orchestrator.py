@@ -22,7 +22,7 @@ from langgraph.graph import END, START, StateGraph
 from app.agents import advisor, anomaly, correlation, ingestion, prediction
 from app.config import Settings
 from app.llm import client
-from app.ml import loader, suite
+from app.ml import suite
 from app.ml.features import add_flags
 from app.state import PipelineState
 from app.store import EVENT_COLUMNS, Store, to_json
@@ -373,10 +373,8 @@ def cache_dir(settings: Settings) -> Path:
 
 def input_key(files: list[Path], settings: Settings) -> str:
     models = sorted(f"{p.name}:{p.stat().st_mtime_ns}" for p in settings.models_dir.glob("*") if p.is_file())
-    classifier = loader.classifier_path(settings.models_dir)
-    llm = f"{settings.llm_mode}|{settings.llm_provider_name}|{settings.llm_base_url}|{settings.llm_model}|{bool(settings.llm_api_key)}|{settings.ollama_model}"
-    return cache.input_hash(files, PIPELINE_VERSION, *models, str(classifier), llm,
-                            str(settings.window_seconds), str(settings.use_jev))
+    llm = f"{settings.llm_mode}|{settings.llm_provider_name}|{settings.llm_base_url}|{settings.llm_model}|{bool(settings.llm_api_key)}|{settings.ollama_model}|{bool(settings.groq_api_key)}|{settings.groq_model}"
+    return cache.input_hash(files, PIPELINE_VERSION, *models, llm, str(settings.window_seconds))
 
 
 def record_timing(settings: Settings, key: str, mode: str, wall_ms: float) -> dict:

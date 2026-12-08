@@ -23,7 +23,7 @@ from app import orchestrator
 from app.agents import advisor
 from app.config import get_settings
 from app.llm import client
-from app.ml import loader, suite
+from app.ml import suite
 from app.store import Store
 from app.utils import cache, scenarios
 from contracts.schemas import (
@@ -84,16 +84,12 @@ def load_result(run_id: str) -> dict:
 @router.get("/health", response_model=Health)
 async def health():
     settings = get_settings()
-    slots = {"classifier": loader.classifier_path(settings.models_dir),
-             "early_warning": settings.models_dir / loader.EARLY_WARNING,
-             "isoforest": settings.models_dir / loader.ISOFOREST}
     data = bool(scenarios.catalogue(settings.data_dir))
     return {
         "status": "ok" if data else "degraded", "data_available": data,
-        "models_loaded": {"deeplog_suite": suite.status(settings.models_dir),
-                          **{name: loader.load_bundle(path)[1] for name, path in slots.items()}},
+        "models_loaded": {"deeplog_suite": suite.status(settings.models_dir)},
         "llm_provider": settings.llm_provider_name, "llm_configured": bool(settings.llm_api_key),
-        "ollama_available": await client.ollama_available(settings), "use_jev": settings.use_jev,
+        "ollama_available": await client.ollama_available(settings),
     }
 
 

@@ -163,10 +163,6 @@
 .ct-live-meter i { display: block; height: 100%; background: var(--agent); transition: width 150ms linear; }
 .ct-live-running .ct-live-work { color: var(--ct-ink); }
 /* Six in a row: less room each, so the text may wrap, and one row needs little height. */
-.ct-live-stage.ct-live-turns { height: 176px; }
-.ct-live-turns .ct-live-agent { width: 148px; margin-left: -74px; }
-.ct-live-turns .ct-live-work { white-space: normal; }
-
 .ct-live-running .ct-live-disc { border-color: color-mix(in srgb, var(--agent) 22%, #fff); background: color-mix(in srgb, var(--agent) 8%, #fff); color: var(--agent); }
 .ct-live-running .ct-live-disc::after {
   content: ""; position: absolute; inset: -7px; border-radius: 50%;
@@ -368,10 +364,10 @@
   .ct-live-clock { text-align: left; }
   .ct-live-readouts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ct-live-readouts div:nth-child(4) { padding-left: 0; border-left: 0; }
-  .ct-live-stage, .ct-live-stage.ct-live-turns { height: auto; }
+  .ct-live-stage { height: auto; }
   .ct-live-stage > svg { display: none; }
   .ct-live-stage ol { display: grid; gap: 16px; }
-  .ct-live-agent, .ct-live-turns .ct-live-agent { position: static; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; column-gap: 16px; width: auto; margin: 0; text-align: left; align-items: center; }
+  .ct-live-agent { position: static; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; column-gap: 16px; width: auto; margin: 0; text-align: left; align-items: center; }
   .ct-live-disc { grid-row: 1 / 3; width: 52px; height: 52px; margin: 0; }
   .ct-live-disc svg { width: 24px; height: 24px; }
   .ct-live-agent > strong { grid-column: 2; align-self: end; }

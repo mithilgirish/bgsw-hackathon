@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import type { AgentTiming, RunRequest } from "@/types/contracts";
+import type { AgentTiming } from "@/types/contracts";
 import { count, milliseconds } from "./format";
 import type { Activity, AgentStates } from "./useRun";
 
@@ -116,11 +116,6 @@ const FAN_OUT: Graph = {
   ],
 };
 
-const IN_TURN: Graph = {
-  at: Object.fromEntries(ORDER.map((agent, i) => [agent, [85 + i * 166, 110]])) as Graph["at"],
-  links: ORDER.slice(1).map((agent, i): [Agent, Agent] => [ORDER[i], agent]),
-};
-
 const finished = (state: State) => state === "completed" || state === "failed";
 
 /**
@@ -161,32 +156,26 @@ export function useAnalysisScreen(run: number, loading: boolean, failed: boolean
 }
 
 /** What the orchestrator is doing right now, in words. */
-function narrate(states: Record<Agent, State>, mode: RunRequest["execution_mode"], done: boolean, note: string | null) {
+function narrate(states: Record<Agent, State>, done: boolean, note: string | null) {
   if (done) return "All findings are in.";
   const broken = ORDER.find((agent) => states[agent] === "failed");
   if (broken) return `The ${AGENTS[broken].name} agent failed. The others carry on.`;
   const running = ORDER.filter((agent) => states[agent] === "running");
   if (running.length > 1) return `${running.length} agents are working side by side.`;
   if (running.length === 1) return `The ${AGENTS[running[0]].name} agent is working.`;
-  if (ORDER.every((agent) => states[agent] === "queued")) {
-    const waiting = note ? `${note}.` : "";
-    if (mode === "benchmark") return `Timing a sequential run first, so the two can be compared. ${waiting}`.trim();
-    return waiting || "The orchestrator is starting the agents.";
-  }
+  if (ORDER.every((agent) => states[agent] === "queued")) return note ? `${note}.` : "The orchestrator is starting the agents.";
   return "The orchestrator is handing over to the next agent.";
 }
 
 export function AnalysisScreen({
   agents,
   activity,
-  mode,
   application,
   startedAt,
   wallMs,
 }: {
   agents: AgentStates;
   activity: Activity[];
-  mode: RunRequest["execution_mode"];
   application: string;
   startedAt: number;
   /** Set once the result has arrived. */
@@ -205,7 +194,7 @@ export function AnalysisScreen({
     ORDER.map((agent) => [agent, done ? (agents[agent]?.state === "failed" ? "failed" : "completed") : (agents[agent]?.state ?? "queued")]),
   ) as Record<Agent, State>;
   const complete = ORDER.filter((agent) => finished(states[agent])).length;
-  const graph = mode === "sequential" ? IN_TURN : FAN_OUT;
+  const graph = FAN_OUT;
 
   /** The line under an agent's name: what it will do, is doing, or found. */
   const doing = (agent: Agent) => {
@@ -232,7 +221,7 @@ export function AnalysisScreen({
       <header className="ct-live-head">
         <div>
           <h2>{done ? "Analysis complete" : `Analysing ${application.replace("application_", "application ")}`}</h2>
-          <p role="status">{narrate(states, mode, done, agents.ingestion?.step ?? null)}</p>
+          <p role="status">{narrate(states, done, agents.ingestion?.step ?? null)}</p>
         </div>
         <p className="ct-live-clock">
           <strong>{milliseconds(wallMs ?? Math.max(0, now - startedAt))}</strong>
@@ -254,7 +243,7 @@ export function AnalysisScreen({
         })}
       </dl>
 
-      <div className={`ct-live-stage ${mode === "sequential" ? "ct-live-turns" : ""}`}>
+      <div className="ct-live-stage">
         <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id="ct-live-spectrum" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="940" y2="0">

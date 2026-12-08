@@ -242,7 +242,6 @@ export function ControlTower() {
             key={runNumber}
             agents={agents}
             activity={activity}
-            mode={request.execution_mode}
             application={
               (isUpload(request.application_id) ? nameOf(request.application_id!) : request.application_id) ??
               scenarios.find((s) => s.id === request.scenario_id)?.default_application_id ??

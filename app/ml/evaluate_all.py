@@ -1,12 +1,9 @@
-"""Phase 1.3.2 - benchmark early warning and TTF, write data/artifacts/evaluation_report.json.
+"""Benchmark the early-warning baseline and TTF, write data/artifacts/evaluation_report.json.
 
-    python -m app.ml.evaluate_all            (run from the logpulse/ folder)
+    python -m app.ml.evaluate_all
 
-Picks up automatically from app/ml/models/:
-  agent4_early_warning.joblib  - from train_early_warning.py
-  your classifier              - scored per container (see app/ml/classifier.py)
-Without a trained model, a simple threshold detector fitted on hadoop_train is benchmarked instead,
-which is also the bar the trained model should beat.
+The early-warning figures measure a simple threshold detector fitted on hadoop_train. The trained models'
+cross-validated results are copied from their model card (see `trained_models_section`).
 """
 from __future__ import annotations
 
@@ -18,15 +15,14 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import accuracy_score, average_precision_score, confusion_matrix, precision_recall_fscore_support
+from sklearn.metrics import average_precision_score
 
 from app.config import get_settings
-from app.ml import classifier, features, loader
-from app.ml import early_warning as early_warning_wrapper
+from app.ml import features
+from app.ml.early_warning import precursor_score
 from app.ml.ttf_forecaster import forecast_ttf
-from app.utils import parsers
 from app.utils.scenarios import raw_dir, split_ids
-from contracts.evaluation_schema import SCHEMA_VERSION, ClassifierSection, EvaluationReport
+from contracts.evaluation_schema import SCHEMA_VERSION, EvaluationReport
 
 CLASSES = ["normal", "disk_full", "machine_down", "network_disconnection"]
 FAULTS = CLASSES[1:]
@@ -34,83 +30,29 @@ WINDOW_SECONDS = 30
 HORIZON_WINDOWS = 4
 
 
-# ---------------------------------------------------------------- Agent 2 (shape owned here)
-
-def empty_classifier(note: str) -> dict:
-    return {"status": "not_available", "note": note, "labels": CLASSES, "confusion_matrix": None,
-            "accuracy": None, "macro_precision": None, "macro_recall": None, "macro_f1": None,
-            "pr_auc": None, "samples": None}
-
-
-def classification_metrics(y_true, y_pred, y_proba=None, note: str | None = None) -> dict:
-    """For Phase 1.1.2. y_* hold class names; y_proba (optional) has one column per CLASSES entry."""
-    precision, recall, f1, _ = precision_recall_fscore_support(
-        y_true, y_pred, labels=CLASSES, average="macro", zero_division=0)
-    pr_auc = None
-    if y_proba is not None:
-        scores = [average_precision_score(np.asarray(y_true) == name, np.asarray(y_proba)[:, i])
-                  for i, name in enumerate(CLASSES) if name in set(y_true)]
-        pr_auc = round(float(np.mean(scores)), 4)
-    return {"status": "ok", "note": note, "labels": CLASSES,
-            "confusion_matrix": confusion_matrix(y_true, y_pred, labels=CLASSES).tolist(),
-            "accuracy": round(float(accuracy_score(y_true, y_pred)), 4),
-            "macro_precision": round(float(precision), 4), "macro_recall": round(float(recall), 4),
-            "macro_f1": round(float(f1), 4), "pr_auc": pr_auc, "samples": len(y_true)}
-
-
 # ---------------------------------------------------------------- inputs
+
+NO_CLASSIFIER = {"status": "not_available", "note": "No separate per-container classifier is installed.",
+                 "labels": CLASSES, "confusion_matrix": None, "accuracy": None, "macro_precision": None,
+                 "macro_recall": None, "macro_f1": None, "pr_auc": None, "samples": None}
+
 
 def in_split(table: pd.DataFrame, ids: set) -> np.ndarray:
     return np.array([key in ids for key in zip(table["run_id"], table["container"])])
 
 
-def load_scorer(models: Path, logs: pd.DataFrame, train: set, window_seconds: int):
+def baseline_scorer(logs: pd.DataFrame, train: set, window_seconds: int):
     """Return (window table with `score` and `alarm`, description)."""
-    path = models / loader.EARLY_WARNING
-    if path.exists():
-        bundle, description = loader.load_bundle(path)
-        if bundle is None:
-            raise ValueError(f"{path.name} could not be loaded: {description}")
-        table, threshold, info = early_warning_wrapper.model_scores(bundle, logs, window_seconds)
-        trained = bundle.get("trained_on_runs")
-        return table, {"source": "trained_model", "model_file": path.name, "alarm_threshold": threshold,
-                       "trained_on_runs": set(trained or []),
-                       "in_sample": None if trained is None else False, **info}
-
     table = features.windows(logs, window_seconds, "container")
-    table["score"] = early_warning_wrapper.precursor_score(table)
+    table["score"] = precursor_score(table)
     healthy = table.loc[in_split(table, train), "score"]
     if healthy.empty:
         raise ValueError("None of the hadoop_train containers were found in the raw logs.")
     threshold = float(healthy.quantile(0.99))
     table["alarm"] = table["score"] > threshold
     return table, {"source": "baseline_threshold", "model_file": None, "alarm_threshold": threshold,
-                   "trained_on_runs": set(), "in_sample": False, "window_seconds": window_seconds,
-                   "unit": "container"}
+                   "in_sample": False, "window_seconds": window_seconds, "unit": "container"}
 
-
-def classifier_section(settings, logs_dir: Path, labels: dict, test_normal: set, artifacts: Path) -> dict:
-    """Score your classifier (if present) per container on test_normal plus every abnormal container."""
-    bundle, description = loader.load_bundle(loader.classifier_path(settings.models_dir))
-    if bundle is not None:
-        y_true, y_pred, rows = [], [], []
-        for run_id, label in sorted(labels.items()):
-            files = [f for f in sorted((logs_dir / run_id).glob("*.log"))
-                     if label != "normal" or (run_id, f.stem) in test_normal]
-            if not files:
-                continue
-            proba = classifier.predict_containers(bundle, parsers.parse_files(files), settings)
-            y_true += [label] * len(proba)
-            y_pred += proba.idxmax(axis=1).tolist()
-            rows += proba.reindex(columns=CLASSES, fill_value=0.0).to_numpy().tolist()
-        return classification_metrics(
-            y_true, y_pred, np.array(rows),
-            note=f"{description}, one sample per container, labelled by its run. If the model was trained on "
-                 "these files the figures are optimistic.")
-    saved = artifacts / "agent2_metrics.json"
-    if saved.exists():
-        return ClassifierSection.model_validate_json(saved.read_text()).model_dump()
-    return empty_classifier("No separate per-container classifier is installed." if description == "not found" else description)
 
 # ---------------------------------------------------------------- early warning
 
@@ -285,7 +227,7 @@ def trained_models_section(models_dir: Path) -> dict | None:
         return None
 
 
-def build_report(data_dir: Path, artifacts: Path, models_dir: Path | None = None,
+def build_report(data_dir: Path, models_dir: Path | None = None,
                  window_seconds: int = WINDOW_SECONDS) -> dict:
     settings = replace(get_settings(), data_dir=data_dir)
     if models_dir is not None:
@@ -299,35 +241,19 @@ def build_report(data_dir: Path, artifacts: Path, models_dir: Path | None = None
     train = split_ids(data_dir / "hadoop_loghub" / "hadoop_train")
     test_normal = split_ids(data_dir / "hadoop_loghub" / "hadoop_test_normal")
 
-    table, info = load_scorer(settings.models_dir, logs, train, window_seconds)
-    # A trained model is scored only on runs it never saw, when that leaves both kinds of run.
-    scored_logs, scored_table = logs, table
-    if info["trained_on_runs"]:
-        unseen = set(logs["run_id"]) - info["trained_on_runs"]
-        if {labels[r] == "normal" for r in unseen} == {True, False}:
-            scored_logs = logs[logs["run_id"].isin(unseen)]
-            scored_table = table[table["run_id"].isin(unseen)].reset_index(drop=True)
-        else:
-            info["in_sample"] = True
-    classifier_result = classifier_section(settings, raw, labels, test_normal, artifacts)
+    table, info = baseline_scorer(logs, train, window_seconds)
     runs = logs["run_id"].unique()
     normal_runs = sum(labels[r] == "normal" for r in runs)
 
     caveats = [
+        "The early-warning headline, time-to-failure and per-run figures measure a simple threshold baseline, "
+        "not the trained models the dashboard uses.",
         "Almost every run, faulty ones included, still ends with the job succeeding. Onset means the first "
         "serious fault line, not a crashed job.",
         f"Only {normal_runs} normal and {len(runs) - normal_runs} abnormal runs: treat every figure as indicative.",
         "hadoop_train and hadoop_test_normal are split by container, so they share runs.",
         "TTF confidence is a fit-quality heuristic, not a probability.",
     ]
-    if info["source"] == "baseline_threshold":
-        caveats.insert(0, "The early-warning headline, time-to-failure and per-run figures measure a simple "
-                          "threshold baseline, not the trained models the dashboard uses.")
-    elif info["in_sample"] is not False:
-        caveats.insert(0, "The model may have been trained on the evaluated runs, so figures can be optimistic.")
-    elif len(scored_logs) < len(logs):
-        caveats.insert(0, f"Early-warning figures use only the {scored_logs['run_id'].nunique()} runs the model "
-                          "was not trained on.")
 
     report = {
         "schema_version": SCHEMA_VERSION,
@@ -340,8 +266,8 @@ def build_report(data_dir: Path, artifacts: Path, models_dir: Path | None = None
             "containers": int(logs.groupby(["run_id", "container"]).ngroups), "log_lines": len(logs),
             "train_containers": len(train), "test_normal_containers": len(test_normal),
         },
-        "classifier": classifier_result,
-        "early_warning": early_warning(scored_table, info, scored_logs, labels, test_normal),
+        "classifier": NO_CLASSIFIER,
+        "early_warning": early_warning(table, info, logs, labels, test_normal),
         "ttf": ttf_benchmark(logs, labels, info["window_seconds"]),
         "runtime": {"status": "not_available", "sequential_ms": None, "parallel_ms": None, "speedup_x": None},
         "caveats": caveats,
@@ -358,7 +284,7 @@ def main() -> None:
     parser.add_argument("--models", type=Path, default=settings.models_dir)
     parser.add_argument("--window-seconds", type=int, default=WINDOW_SECONDS)
     args = parser.parse_args()
-    report = build_report(args.data_dir, args.artifacts, args.models, args.window_seconds)
+    report = build_report(args.data_dir, args.models, args.window_seconds)
     args.artifacts.mkdir(parents=True, exist_ok=True)
     target = args.artifacts / "evaluation_report.json"
     target.write_text(json.dumps(report, indent=2), encoding="utf-8")

@@ -1,13 +1,12 @@
 """Agent 2 - Anomaly Detection: silent-task watchdog, the trained M3 DeepLog model (plus the rest of the suite),
-statistics and fault signatures. A custom classifier in app/ml/models still works, and Isolation Forest / Jev are optional."""
+statistics and fault signatures."""
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
 
 from app.config import Settings
-from app.llm import jev_client
-from app.ml import classifier, early_warning, features, isoforest, suite
+from app.ml import early_warning, features, suite
 from app.utils.metrics import stamp
 from app.utils.progress import report
 from app.utils.signals import WEIGHTS
@@ -15,6 +14,8 @@ from app.utils.silence import silent_tasks
 
 MAX_ANOMALIES = 200
 MIN_SURPRISES = 3  # DeepLog surprises needed in one window to report it on its own
+NO_VERDICT = {"status": "not_available", "model_file": None, "predicted_label": None, "probabilities": {},
+              "container_votes": {}, "note": "The trained models are not installed."}
 
 
 def deeplog_windows(analysis: dict | None, events: pd.DataFrame, window_index: pd.Series) -> dict:
@@ -51,7 +52,6 @@ def run(events: pd.DataFrame, settings: Settings) -> dict:
     report("Looking for outlier windows", facts={"Time windows": len(table)})
     problem = early_warning.precursor_score(table)
     alarm_threshold, _ = early_warning.thresholds(settings)
-    outliers = isoforest.outlier_windows(events, settings)
     start = events["ts"].min()
     node_of = events.groupby("container_id")["host_node"].first().to_dict()
     window_index = (events["seconds"] // size).astype(int)
@@ -81,11 +81,10 @@ def run(events: pd.DataFrame, settings: Settings) -> dict:
         serious = bool(lines["is_critical"].any()) or any(WEIGHTS[s] == 3 for s in signals)
         burst = problem[i] > alarm_threshold
         volume_spike = bool(iqr_volume[i] and z_volume[i] > 3)
-        outlier = (row.container, row.window) in outliers and problem[i] > 0
         surprises = sequence_hits.get((row.container, row.window), [])
         detectors = [name for name, hit in (
             ("deeplog", bool(surprises)), ("fault_signature", serious), ("error_rate_threshold", burst), ("z_score", z_problem[i] > 3),
-            ("volume_spike", volume_spike), ("isolation_forest", outlier)) if hit]
+            ("volume_spike", volume_spike)) if hit]
         if serious:
             kind, severity, score = "fault_signature", "High", 0.9
         elif surprises:
@@ -94,8 +93,6 @@ def run(events: pd.DataFrame, settings: Settings) -> dict:
         elif burst:
             kind, severity = "problem_burst", "Medium"
             score = min(0.5 + 0.03 * (problem[i] - alarm_threshold), 0.85)
-        elif outlier:
-            kind, severity, score = "model_outlier", "Low", 0.45
         elif volume_spike and problem[i] == 0:
             kind, severity, score = "normal_spike", "Low", 0.1  # busy, but nothing is going wrong
         else:
@@ -122,18 +119,13 @@ def run(events: pd.DataFrame, settings: Settings) -> dict:
             "severity": "High", "score": 0.85, "detectors": ["silent_task_watchdog"], "evidence": [task["event_id"]],
         })
 
-    if settings.use_jev and settings.llm_mode == "auto":  # Jev is an outside service
-        found, note = jev_client.prefilter(found, events, settings)
-        notes.append(note)
     order = {"High": 0, "Medium": 1, "Low": 2}
     found.sort(key=lambda a: (not a["is_anomaly"], order[a["severity"]], a["window_start"]))
     total = sum(a["is_anomaly"] for a in found)
     found = sorted(found[:MAX_ANOMALIES], key=lambda a: a["window_start"])
     for number, anomaly in enumerate(found, 1):
         anomaly["id"] = f"A{number:03d}"
-    label = classifier.classify(events, settings)
-    if label["status"] == "not_available" and analysis:  # a custom classifier, if present, takes precedence
-        label = suite.verdict(analysis)
+    label = suite.verdict(analysis) if analysis else NO_VERDICT
     if analysis:
         del analysis["miss_lines"]
     return {"windows": found, "anomaly_count": int(total), "classifier": label, "model": analysis, "notes": notes,

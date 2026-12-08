@@ -1,6 +1,6 @@
 """AECID template ids, so the backend can rebuild the exact sequences found in the hadoop_* split files.
 
-A classifier trained on those files needs these ids. Matching rules follow the dataset repository's
+The trained models need these ids. Matching rules follow the dataset repository's
 hadoop_parse.py; templates come from data/hadoop_loghub/Hadoop_templates.csv (from that repo, GPL-3.0).
 """
 from __future__ import annotations

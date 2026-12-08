@@ -11,10 +11,6 @@ ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")  # real environment variables win over the file
 
 
-def _flag(name: str) -> bool:
-    return os.getenv(name, "false").strip().lower() in ("1", "true", "yes", "on")
-
-
 @dataclass(frozen=True)
 class Settings:
     data_dir: Path
@@ -31,9 +27,6 @@ class Settings:
     agent_retries: int
     agent_executor: str
     window_seconds: int
-    use_jev: bool
-    jev_url: str
-    jev_api_key: str = field(repr=False)
     cors_origins: tuple[str, ...]
     llm_mode: str = "auto"          # auto | local_only | template_only
     llm_budget: float = 60.0        # all LLM work in one analysis
@@ -70,9 +63,6 @@ def get_settings() -> Settings:
         agent_retries=int(os.getenv("AGENT_RETRIES", "1")),
         agent_executor=os.getenv("AGENT_EXECUTOR", "process").strip().lower(),
         window_seconds=int(os.getenv("WINDOW_SECONDS", "30")),
-        use_jev=_flag("USE_JEV"),
-        jev_url=os.getenv("JEV_URL", "").strip(),
-        jev_api_key=os.getenv("JEV_API_KEY", "").strip(),
         cors_origins=tuple(o.strip() for o in os.getenv(
             "CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",") if o.strip()),
         groq_api_key=os.getenv("GROQ_API_KEY", "").strip(),

@@ -1,19 +1,16 @@
-"""Parsing, graph parity, fallbacks, the classifier slot and citation checking."""
+"""Parsing, graph parity, fallbacks and citation checking."""
 import asyncio
 from dataclasses import replace
 from pathlib import Path
 
-import joblib
-import numpy as np
 import pytest
 from conftest import FAULTY, HEALTHY
-from sklearn.dummy import DummyClassifier
 
 from app import orchestrator
 from app.agents import advisor
 from app.llm import client
-from app.ml import classifier, features
 from app.utils import parsers, scenarios
+from app.utils.event_ids import load_matcher
 
 REAL = Path(__file__).resolve().parents[1] / "data"
 
@@ -100,31 +97,6 @@ def test_agent_failure_degrades_instead_of_crashing(settings, monkeypatch):
     assert any(e["agent"] == "correlation" and e["state"] == "failed" for e in statuses)
 
 
-def test_dropped_in_classifier_is_used(settings):
-    x = np.zeros((4, len(features.FEATURES)))
-    model = DummyClassifier(strategy="constant", constant="disk_full").fit(x, ["normal", "disk_full"] * 2)
-    joblib.dump({"model": model, "feature_mode": "window"}, settings.models_dir / "my_final_model.joblib")
-    result, _ = run(settings)
-    assert result["classifier"]["status"] == "ok"
-    assert result["classifier"]["predicted_label"] == "disk_full"
-
-
-def test_silent_early_warning_model_does_not_hide_faults(settings):
-    x = np.zeros((4, len(features.FEATURES)))
-    model = DummyClassifier(strategy="constant", constant=0).fit(x, [0, 1] * 2)  # never warns
-    joblib.dump({"model": model, "feature_names": features.FEATURES, "threshold": 0.5},
-                settings.models_dir / "agent4_early_warning.joblib")
-    result, _ = run(settings)
-    assert result["predictions"][0]["risk_level"] == "High"
-    assert result["predictions"][0]["score_kind"] == "heuristic"
-
-
-def test_broken_classifier_is_reported_not_fatal(settings):
-    (settings.models_dir / "agent2_classifier.joblib").write_bytes(b"not a model")
-    result, _ = run(settings)
-    assert result["classifier"]["status"] == "error" and result["predictions"]
-
-
 def test_unknown_application_is_rejected(settings):
     with pytest.raises(ValueError):
         scenarios.files_for(settings.data_dir, "disk_full", "../../etc")
@@ -133,13 +105,15 @@ def test_unknown_application_is_rejected(settings):
 @pytest.mark.skipif(not (scenarios.raw_dir(REAL)).exists(), reason="dataset not downloaded")
 @pytest.mark.parametrize("split,include_traces", [
     ("hadoop_test_abnormal", True), ("hadoop_test_normal", True), ("hadoop_test_abnormal_disk_full", False)])
-def test_classifier_ids_reproduce_the_dataset_files(split, include_traces):
-    """The classifier's event-id features must match the published sequences."""
+def test_event_ids_reproduce_the_dataset_files(split, include_traces):
+    """Event ids rebuilt from the raw logs must match the published sequences the models trained on."""
+    matcher = load_matcher(str(REAL / "hadoop_loghub" / "Hadoop_templates.csv"))
     lines = (REAL / "hadoop_loghub" / split).read_text().splitlines()[::12]
     for line in lines:
         key, expected = line.split(",", 1)
         app, container = key.split("/")
         events = parsers.parse_files([scenarios.raw_dir(REAL) / app / f"{container}.log"])
         # parse_files orders by time, which is also file order within one container
-        ids = classifier.container_sequences(events, REAL / "hadoop_loghub" / "Hadoop_templates.csv", include_traces)
-        assert ids[container] == [int(v) for v in expected.split()], key
+        found = (matcher.id_of_line(line) for lines in events["physical_lines"]
+                 for line in (lines if include_traces else lines[:1]))
+        assert [i for i in found if i is not None] == [int(v) for v in expected.split()], key

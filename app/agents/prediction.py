@@ -38,8 +38,7 @@ def lines_known_by(rows: pd.DataFrame, moment_seconds: float) -> list[str]:
 
 def run(events: pd.DataFrame, anomalies: dict, correlation: dict, settings: Settings) -> dict:
     report("Scoring time windows")
-    scored = early_warning.score_windows(events, settings)
-    table, size = scored["table"], scored["window_seconds"]
+    table, size = early_warning.score_windows(events, settings), settings.window_seconds
     _, ttf_threshold = early_warning.thresholds(settings)
     start = events["ts"].min()
     root = correlation["root_cause"]
@@ -65,25 +64,19 @@ def run(events: pd.DataFrame, anomalies: dict, correlation: dict, settings: Sett
             assessed += 1
             report("Assessing targets", assessed, targets, {"Targets at risk": len(predictions)})
             containers = set(rows["container_id"])
-            if scored["unit"] == "container" and target_type == "node":
+            if target_type == "node":
                 windows = table[table["container"].isin(containers)]
-            elif scored["unit"] == "container":
+            else:
                 # A service shares containers with others, so only windows holding its own problem lines count.
                 own = rows[rows["is_warn"] | rows["is_error"] | rows["signal"].notna()]
                 keys = set(zip(own["container_id"], (own["seconds"] // size).astype(int)))
                 windows = table[[k in keys for k in zip(table["container"], table["window"])]]
-            else:
-                windows = table
-            model_score = float(windows["score"].max()) if len(windows) else 0.0
+            baseline_score = float(windows["score"].max()) if len(windows) else 0.0
             relevant = rows[rows["signal"].notna() | rows["is_error"]]
             detector_score = max((anomaly_score.get(c, 0.0) for c in containers), default=0.0) if len(relevant) else 0.0
-            # A model may raise risk but never hide a fault already visible in the logs. A calibrated
-            # probability of a rare event is small, so its own alarm threshold decides "Medium".
-            kind, score, risk = scored["kind"], model_score, level(model_score)
-            if kind == "calibrated" and risk != "High":
-                risk = "Medium" if len(windows) and windows["alarm"].any() else "Low"
-            if RANK[level(detector_score)] > RANK[risk] or (kind == "heuristic" and detector_score > score):
-                kind, score, risk = "heuristic", detector_score, level(detector_score)
+            # Rules first: the stronger of the window baseline and the Anomaly agent's detectors.
+            score = max(baseline_score, detector_score)
+            kind, risk = "heuristic", level(score)
             # Trained models: a node is judged by its containers, a service by the ones holding its problem lines.
             own_containers = containers if target_type == "node" else set(relevant["container_id"])
             judged = [trained[c] for c in own_containers if c in trained]
@@ -149,4 +142,4 @@ def run(events: pd.DataFrame, anomalies: dict, correlation: dict, settings: Sett
     best = {kind: next((p["target"] for p in predictions if p["target_type"] == kind and p["target"] != "unknown"), None)
             for kind in ("node", "service")}
     return {"items": predictions, "highest_risk_node": best["node"], "highest_risk_service": best["service"],
-            "failure_type": failure_type if predictions else "none", "note": scored["note"]}
+            "failure_type": failure_type if predictions else "none", "note": None}

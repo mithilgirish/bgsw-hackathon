@@ -36,7 +36,7 @@ Every agent returns its output plus an `AgentReport` (decision, confidence, evid
 
 - **Agent 0 — Orchestrator:** LangGraph `1 -> [2 || 3 || Metrics] -> 4 -> route`. No incident: short healthy summary, no LLM. Incident: `6 -> 7 -> 5`, with at most one `7 -> 6` retry.
 - **Agent 1 — Ingestion:** merge multi-line Java stack traces (non-timestamp lines attach to the parent), regex, Drain3 `template_id`, plus `event_type` only if an event-ID classifier is reused. Flags significant events. Writes Parquet.
-- **Agent 2 — Anomaly:** silent-task watchdog + Z-score/IQR + offline-trained `joblib` classifier (`normal`, `disk_full`, `machine_down`, `network_disconnection`) + optional Isolation Forest. TypeSafe Jev stays behind `USE_JEV=false`.
+- **Agent 2 — Anomaly:** silent-task watchdog + Z-score/IQR + fault signatures + the trained suite in `app/ml/models_holdout` (DeepLog, novelty, PCA, Isolation Forest, LightGBM failure, early-warning and failure-type models).
 - **Agent 3 — Correlation:** NetworkX `cause -> effect` graph; root-cause ranking by centrality and earliest significant event. It runs beside Agent 2, so it **must not read Agent 2 output**.
 - **Agent 4 — Prediction:** watchdog timeout countdown, calibrated early-warning model, trend extrapolation. **Never use an LLM for numbers or risk levels.** Every TTF states its `ttf_kind`; `null` with a reason when there is no basis.
 - **Agent 5 — Advisor:** Grok -> Ollama -> template. Grounded only in agent outputs and parsed events. Actions come only from `contracts/runbooks.yaml`.
