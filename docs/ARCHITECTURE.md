@@ -79,4 +79,7 @@ default models (`app/ml/models_holdout`), so run-wide results are not an estimat
   and 14 after it, by at most 28 s, i.e. within one check. All first alerts came from fault signatures (22) or the
   silent-task watchdog (11). A replay of the disk-full job through the HTTP route arrived identical (17 files, 3,856
   lines); parsing the largest demo job for one check takes about 2 s, mostly the signature regexes.
+- **Measured on a real cluster:** the node's own sender delivered both captures from a Hadoop 3.4.2 cluster
+  (`infra/hadoop/samples`) byte-identical. The normal job raised no alert. The fault job (a worker paused for 130 s
+  mid-task) raised one: a silent task of 131 s on NM1, then a critical analysis with a 480 s task-timeout countdown.
 
