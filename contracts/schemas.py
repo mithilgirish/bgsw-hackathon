@@ -80,10 +80,15 @@ class LiveApplication(BaseModel):
 
 class LiveStatus(BaseModel):
     enabled: bool        # LIVE_LISTEN and LIVE_TOKEN are set
+    detecting: bool      # the 30 s check runs; when off, logs are still received and checked once it is back on
     listening: str | None
     check_seconds: int
     applications: list[LiveApplication]
     alerts: list[LiveAlert]  # newest first
+
+
+class LiveDetectionRequest(BaseModel):
+    enabled: bool
 
 
 class RunRequest(BaseModel):

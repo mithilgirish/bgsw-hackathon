@@ -178,6 +178,10 @@ export interface LiveApplication {
   alerts: number;
 }
 
+export interface LiveDetectionRequest {
+  enabled: boolean;
+}
+
 export interface LiveIngestRequest {
   application_id: string;
   container_id: string;
@@ -192,6 +196,7 @@ export interface LiveIngestResponse {
 
 export interface LiveStatus {
   enabled: boolean;
+  detecting: boolean;
   listening: string | null;
   check_seconds: number;
   applications: LiveApplication[];
