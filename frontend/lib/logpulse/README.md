@@ -36,3 +36,10 @@ The backend analyses only the dataset's applications, so uploads take a differen
 - The Advisor settings are the main backend's: `LLM_MODE=local_only` keeps log lines on the machine.
 - Uploads and their analyses stay in `data/uploads/`. Stop the app and delete that folder to remove them.
 - Needs `uv sync` beside the frontend. It does not work in the Docker setup, where the frontend has no Python.
+
+## Model results on the Evaluation page
+
+The backend's report carries only a summary of the trained models. `/model-card` (this server) reads the full
+`model_card.json` from the models folder (`LOGPULSE_MODELS_DIR`, else `app/ml/models_holdout`) on each request. The
+page shows it only when its figures match the report's, and says so when it cannot (as in the Docker setup). Set
+`LOGPULSE_MODELS_DIR` in the environment, not only in `.env`, if you change it.
