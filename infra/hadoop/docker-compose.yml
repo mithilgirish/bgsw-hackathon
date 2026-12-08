@@ -1,0 +1,134 @@
+name: logpulse-hadoop
+
+x-hadoop: &hadoop
+  image: apache/hadoop:3.4.2
+  entrypoint: ["/usr/local/bin/dumb-init", "--", "/bin/bash", "/demo/hadoop.sh"]
+  volumes:
+    - ./config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+    - ./config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+    - ./config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
+    - ./config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+    - ./scripts/hadoop.sh:/demo/hadoop.sh:ro
+  environment: &hadoop-env
+    HADOOP_HOME: /opt/hadoop
+    HADOOP_MAPRED_HOME: /opt/hadoop
+    HADOOP_LOG_DIR: /tmp/hadoop-daemon-logs
+    HADOOP_HEAPSIZE_MAX: 256m
+    YARN_HEAPSIZE: "256"
+    TZ: UTC
+
+services:
+  init:
+    <<: *hadoop
+    user: root
+    command: [init]
+    volumes:
+      - ./scripts/hadoop.sh:/demo/hadoop.sh:ro
+      - name:/init/name
+      - blocks:/init/blocks
+      - logs1:/init/logs1
+      - logs2:/init/logs2
+    mem_limit: 128m
+
+  namenode:
+    <<: *hadoop
+    hostname: namenode
+    command: [namenode]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    volumes:
+      - ./config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
+      - ./config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+      - ./scripts/hadoop.sh:/demo/hadoop.sh:ro
+      - name:/data/name
+    mem_limit: 768m
+
+  datanode:
+    <<: *hadoop
+    hostname: datanode
+    command: [datanode]
+    depends_on: [namenode]
+    volumes:
+      - ./config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
+      - ./config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+      - ./scripts/hadoop.sh:/demo/hadoop.sh:ro
+      - blocks:/data/blocks
+    mem_limit: 512m
+
+  resourcemanager:
+    <<: *hadoop
+    hostname: resourcemanager
+    command: [resourcemanager]
+    environment:
+      <<: *hadoop-env
+      HADOOP_FAULT_DEMO: ${HADOOP_FAULT_DEMO:-false}
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    mem_limit: 768m
+
+  nm1:
+    <<: *hadoop
+    hostname: nm1
+    command: [nodemanager]
+    depends_on: [resourcemanager]
+    volumes:
+      - ./config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
+      - ./config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+      - ./scripts/hadoop.sh:/demo/hadoop.sh:ro
+      - logs1:/logs
+    mem_limit: 1536m
+
+  nm2:
+    <<: *hadoop
+    hostname: nm2
+    command: [nodemanager]
+    depends_on: [resourcemanager]
+    volumes:
+      - ./config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
+      - ./config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+      - ./scripts/hadoop.sh:/demo/hadoop.sh:ro
+      - logs2:/logs
+    mem_limit: 1536m
+
+  sender:
+    image: python:3.12-slim
+    command: [python, -u, /demo/sender/sender.py, /nm1/userlogs, /nm2/userlogs]
+    environment:
+      LOGPULSE_URL: ${LOGPULSE_URL:-http://mock:8091}
+      LOGPULSE_TOKEN: ${LOGPULSE_TOKEN:?Create infra/hadoop/.env and set LOGPULSE_TOKEN}
+      LOGPULSE_STATE_DIR: /state
+    volumes:
+      - ./sender:/demo/sender:ro
+      - ./scripts/inspect_logs.py:/demo/inspect_logs.py:ro
+      - logs1:/nm1:ro
+      - logs2:/nm2:ro
+      - sender_state:/state
+    mem_limit: 128m
+
+  mock:
+    image: python:3.12-slim
+    profiles: [mock]
+    command: [python, -u, /demo/mock_receiver.py, --bind, mock, --output, /received]
+    environment:
+      LOGPULSE_TOKEN: ${LOGPULSE_TOKEN:?Create infra/hadoop/.env and set LOGPULSE_TOKEN}
+    volumes:
+      - ./mock_receiver.py:/demo/mock_receiver.py:ro
+      - ./received:/received
+    mem_limit: 128m
+
+volumes:
+  name:
+  blocks:
+  logs1:
+  logs2:
+  sender_state:

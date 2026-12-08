@@ -1,0 +1,12 @@
+*.sh text eol=lf
+*.ps1 text eol=lf
+*.py text eol=lf
+*.xml text eol=lf
+*.yml text eol=lf
+*.example text eol=lf
+*.log text eol=lf
+*.md text eol=lf
+.gitattributes text eol=lf
+.gitignore text eol=lf
+# Hadoop writes trailing spaces in some messages. Keep captured samples verbatim.
+samples/**/*.log whitespace=-blank-at-eol
