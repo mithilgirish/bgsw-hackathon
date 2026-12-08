@@ -33,6 +33,7 @@ from contracts.schemas import (
     DecisionRequest,
     DecisionResponse,
     Health,
+    LiveDetectionRequest,
     LiveStatus,
     ResultPayload,
     RunRequest,
@@ -299,7 +300,8 @@ def live_status() -> dict:
     settings = get_settings()
     watcher = WATCHER
     return LiveStatus.model_validate({
-        "enabled": watcher is not None, "listening": live_server.listening,
+        "enabled": watcher is not None, "detecting": bool(watcher and watcher.detecting),
+        "listening": live_server.listening,
         "check_seconds": settings.live_check_seconds,
         "applications": watcher.applications() if watcher else [],
         "alerts": [alert_view(a) for a in watcher.alerts] if watcher else [],
@@ -308,6 +310,15 @@ def live_status() -> dict:
 
 @router.get("/live/status", response_model=LiveStatus)
 def get_live_status():
+    return live_status()
+
+
+@router.post("/live/detection", response_model=LiveStatus)
+def set_live_detection(request: LiveDetectionRequest):
+    """Pause or resume the 30 s check. Nodes keep sending while it is paused; nothing they send is lost."""
+    if WATCHER is None:
+        raise HTTPException(409, "Live logs are off: set LIVE_LISTEN and LIVE_TOKEN on the server.")
+    WATCHER.detect(request.enabled)
     return live_status()
 
 

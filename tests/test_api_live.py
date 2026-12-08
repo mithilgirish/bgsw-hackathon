@@ -196,3 +196,26 @@ def test_live_is_off_without_a_listener(data_dir):
         assert client.get("/api/live/status").json()["enabled"] is False
         bad = client.post("/api/run", json={"scenario_id": "live", "application_id": "../../etc"})
         assert bad.status_code == 400
+
+
+def test_detection_can_be_paused_without_losing_logs(data_dir, monkeypatch):
+    monkeypatch.setenv("LIVE_LISTEN", "127.0.0.1:0")
+    monkeypatch.setenv("LIVE_CHECK_SECONDS", "3600")  # only the switch wakes the check
+    monkeypatch.setenv("LLM_MODE", "template_only")
+    with TestClient(create_app()) as client:
+        paused = client.post("/api/live/detection", json={"enabled": False}).json()
+        assert paused["detecting"] is False
+        received(data_dir, FAULTY)  # arrives while detection is off
+        clock.sleep(0.5)
+        assert client.get("/api/live/status").json()["alerts"] == []
+        assert client.post("/api/live/detection", json={"enabled": True}).json()["detecting"] is True
+        deadline = clock.monotonic() + 30
+        while clock.monotonic() < deadline and not client.get("/api/live/status").json()["alerts"]:
+            clock.sleep(0.2)
+        assert client.get("/api/live/status").json()["alerts"][0]["application_id"] == FAULTY
+
+
+def test_detection_cannot_be_switched_when_live_is_off(data_dir):
+    with TestClient(create_app()) as client:
+        assert client.post("/api/live/detection", json={"enabled": False}).status_code == 409
+        assert client.get("/api/live/status").json()["detecting"] is False

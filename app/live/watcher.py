@@ -108,14 +108,27 @@ class Watcher:
         self.jobs: dict[str, Job] = {}
         self.alerts: list[dict] = []
         self.changed = asyncio.Event()
+        self.detecting = True  # off: logs are still received, and checked as soon as it is back on
+        self.wake = asyncio.Event()
+
+    def detect(self, on: bool) -> None:
+        if on != self.detecting:
+            log.warning("Live detection switched %s", "on" if on else "off")
+        self.detecting = on
+        self.wake.set()  # back on: check now rather than at the next tick
 
     async def run(self) -> None:
         while True:
+            if self.detecting:
+                try:
+                    await self.check()
+                except Exception:  # one bad check must not stop watching
+                    log.exception("live check failed")
+            self.wake.clear()
             try:
-                await self.check()
-            except Exception:  # one bad check must not stop watching
-                log.exception("live check failed")
-            await asyncio.sleep(self.check_seconds)
+                await asyncio.wait_for(self.wake.wait(), self.check_seconds)
+            except TimeoutError:
+                pass
 
     async def check(self) -> None:
         for application in live_applications(self.settings.data_dir):
