@@ -156,6 +156,18 @@ export interface JobVerdict {
   failure_type_probabilities: Record<string, number>;
 }
 
+export interface LiveIngestRequest {
+  application_id: string;
+  container_id: string;
+  first_line: number;
+  lines: string[];
+}
+
+export interface LiveIngestResponse {
+  received: number;
+  next_line: number;
+}
+
 export interface LogLine {
   event_id: string;
   timestamp: string;

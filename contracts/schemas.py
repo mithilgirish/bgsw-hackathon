@@ -1,7 +1,7 @@
 """API contract (Pydantic v2). `python -m scripts.export_contracts` mirrors it into contracts/api.ts."""
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
@@ -25,6 +25,22 @@ class Health(BaseModel):
     llm_provider: str
     llm_configured: bool
     ollama_available: bool
+
+
+LiveLine = Annotated[str, Field(max_length=32_768)]
+
+
+class LiveIngestRequest(BaseModel):
+    """New lines of one container log, sent by a Hadoop node (infra/hadoop/sender). Line numbers start at 0."""
+    application_id: str = Field(pattern=r"^application_\d+_\d+$")
+    container_id: str = Field(pattern=r"^container_(e\d+_)?\d+_\d+_\d+_\d+$")
+    first_line: int = Field(ge=0)  # line number of lines[0] in the node's file
+    lines: list[LiveLine] = Field(max_length=500)
+
+
+class LiveIngestResponse(BaseModel):
+    received: int   # lines newly stored; a resent overlap is not stored twice
+    next_line: int  # the line number the node should send next
 
 
 class RunRequest(BaseModel):
