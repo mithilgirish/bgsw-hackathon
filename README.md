@@ -56,9 +56,8 @@ without running an agent, until the logs, models or settings change; **Run analy
 100 most recently used are kept. The browser also keeps what it has seen, so an unchanged result is not downloaded
 again and can still be read with the backend off.
 
-For retrieval later, [`app/store`](app/store/store.py) already searches log lines by words (`search_events`), returns
-the lines behind a finding (`evidence_for`) and stores and searches vectors (`add_vectors`, `search_vectors`, using
-[sqlite-vec](https://github.com/asg017/sqlite-vec)). Nothing creates embeddings yet.
+Ask Advisor's retrieval index ([`app/RAG`](app/RAG/README.md), tables `rag_*`) is kept in the same file, so there is
+one database.
 
 ## What it does and does not claim
 

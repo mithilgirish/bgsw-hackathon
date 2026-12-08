@@ -22,8 +22,7 @@ secrets.json
 
 # Downloaded or generated dataset, SQLite, caches
 /data/
-sqlite_store/*.db
-sqlite_store/*.db-*
+*.db
 *.db-wal
 *.db-shm
 *.db-journal

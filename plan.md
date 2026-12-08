@@ -100,7 +100,7 @@ Raw logs (about 2.5 MB compressed, 49 MB unpacked): `https://zenodo.org/record/3
 | Backend API | Python 3.12, FastAPI, Uvicorn, Pydantic v2, SSE |
 | Orchestration | LangGraph `StateGraph` + `asyncio`; SQLite checkpointer for the action graph |
 | Queue | Apache Kafka 7.5 and ZooKeeper, started by the API process (`infra/kafka-compose.yml`) |
-| Grounding store | `sqlite_store/pipeline.db`: parsed events, each agent's hand-off, and the Advisor retrieval index |
+| Store | `data/db/logpulse.db` (SQLite): results, parsed events, each agent's hand-off, and the Advisor retrieval index |
 | Retrieval | `app/RAG`: hybrid BM25 + embeddings over that store, used by Ask Advisor |
 | Parsing & graph | Regex, Drain3, Polars/Pandas, NetworkX, PyArrow |
 | ML | scikit-learn, XGBoost/GradientBoosting, Joblib, SciPy/Statsmodels |
@@ -281,24 +281,23 @@ Markdown export, 8D-style draft: problem description, containment, likely root c
 
 ## 6. Storage & Artifacts
 
-No separate database server. SQLite files and a local Kafka broker are started with the API.
+No separate database server. One SQLite file and a local Kafka broker are started with the API.
 
 * **Parsed logs** `data/processed/{hash}.parquet`: `event_id`, `timestamp`, `level`, `component`, `host_node`, `app_id`, `container_id`, `event_type`, `template_id`, `template_text`, `parameters`, `exception_type`, `error_code` (exception class or exit code, else null), `resource` (host, disk path or block named in the line, else null), `is_significant`, `raw_message`, `source_file`, `line_no`.
 * **Run context** (enrichment): `service`, `job_type` (WordCount/PageRank), `environment` (five-machine lab cluster on Windows), `version` (`unknown` unless logged), `depends_on` (from the topology). The failure label is never a pipeline input.
 * **`data/artifacts/`:** `agent2_classifier.joblib`, `agent2_isoforest.joblib` (optional), `agent4_early_warning.joblib`, `drain3_state.bin`, `evaluation_report.json`, `manifest.json` (versions, sha256, split, library versions).
-* **SQLite** `data/db/logpulse.db`: results, parsed events with full-text search, agent traces, evidence links, chat history, vectors (`sqlite-vec`), append-only decision audit. Action-graph checkpoints join it when that graph exists. This is the API cache.
-* **SQLite** `sqlite_store/pipeline.db`: the grounding journal. Agent 1's parsed lines and every later agent's output are written here as each stage finishes, so a citation can be traced to a stored row. The Advisor's retrieval tables (`rag_*`) live in the same file.
-* **Kafka** topics `logpulse.parsed` and `logpulse.agents`: a queue copy of each hand-off. ZooKeeper and the broker are started in the background when the API starts (`python app.py` or `uvicorn app.main:app`). The website does not wait for them. If they are already listening on port 9092, startup does nothing. If Docker or the broker is down, the analysis still completes and the SQLite journal is kept. A consumer in the API process records received messages in `kafka_inbox`.
+* **SQLite** `data/db/logpulse.db`: results, parsed events with full-text search, agent traces, evidence links, chat history, vectors (`sqlite-vec`), append-only decision audit. Action-graph checkpoints join it when that graph exists. This is the API cache. The Advisor's retrieval tables (`rag_*`) and `kafka_inbox` live in the same file, so there is one database.
+* **Kafka** topics `logpulse.parsed` and `logpulse.agents`: a queue copy of each hand-off. ZooKeeper and the broker are started in the background when the API starts (`python app.py` or `uvicorn app.main:app`). The website does not wait for them. If they are already listening on port 9092, startup does nothing. If Docker or the broker is down, the analysis still completes and is saved. A consumer in the API process records received messages in `kafka_inbox`.
 
 ### 6.1 Ask Advisor (RAG)
 
-The dashboard chat calls `POST /api/chat`. That loads the run, retrieves passages and log lines from `sqlite_store/pipeline.db` (BM25 over agent findings and parsed lines, plus hashing or Ollama embeddings), and only then asks the language model. The model may cite only lines the server retrieved. If retrieval fails, chat falls back to the keyword search over the in-memory event table. `RAG_ENABLED=false` turns retrieval off.
+The dashboard chat calls `POST /api/chat`. That loads the run, retrieves passages and log lines from `data/db/logpulse.db` (BM25 over agent findings and parsed lines, plus hashing or Ollama embeddings), and only then asks the language model. The model may cite only lines the server retrieved. If retrieval fails, chat falls back to the keyword search over the in-memory event table. `RAG_ENABLED=false` turns retrieval off.
 
 Past analyses in the same database can be mentioned when the question is about history. They are labelled as comparison, not as evidence for this run.
 
 ### 6.2 Why PySpark is not in the pipeline
 
-The raw Hadoop set is one batch of about 394,000 lines on one machine. Agent 1 already parses that batch into rows with stable `event_id`s, and every citation depends on those rows. A Spark job would repeat that work, require a second runtime, and would not change the agent interfaces. Spark is not started. If a later source is large enough that one process cannot parse it, the Kafka topic `logpulse.parsed` is the place a batch worker would publish into; the agents would keep reading the SQLite journal.
+The raw Hadoop set is one batch of about 394,000 lines on one machine. Agent 1 already parses that batch into rows with stable `event_id`s, and every citation depends on those rows. A Spark job would repeat that work, require a second runtime, and would not change the agent interfaces. Spark is not started. If a later source is large enough that one process cannot parse it, the Kafka topic `logpulse.parsed` is the place a batch worker would publish into; the agents would keep reading from SQLite.
 
 ---
 
@@ -389,7 +388,6 @@ logpulse/
 │                         train_early_warning.py, ttf_forecaster.py, evaluate_all.py
 ├── app.py                one command: free ports 8000 and 3000, start the API, then the dashboard
 ├── infra/kafka-compose.yml   ZooKeeper + Kafka, started by the API
-├── sqlite_store/         pipeline.db journal (parsed events, agent stages, RAG tables)
 ├── app/                  main.py, state.py, orchestrator.py, bus/kafka_bus.py,
 │                         RAG/ (retrieval for Ask Advisor),
 │                         agents/{ingestion,anomaly,correlation,prediction,advisor,

@@ -1,9 +1,9 @@
 """Start ZooKeeper and Kafka with the API, and publish each agent's hand-off.
 
 The LangGraph pipeline still runs inside this process. Kafka carries a copy of each
-finished stage so another process can read the queue. The full payload is also written
-to sqlite_store, which is what the Advisor retrieves from. If Docker or the broker is
-down, the analysis still finishes and the SQLite copy is kept.
+finished stage so another process can read the queue. The results themselves are saved by
+app/store whether or not Kafka runs, so if Docker or the broker is down the analysis still
+finishes.
 """
 from __future__ import annotations
 
@@ -67,7 +67,7 @@ def _bring_up() -> None:
             check=True, cwd=ROOT, timeout=600,
         )
     except (OSError, subprocess.SubprocessError) as error:
-        log.warning("Kafka did not start (%s). Analyses still run; hand-offs stay in SQLite.", error)
+        log.warning("Kafka did not start (%s). Analyses still run and are saved.", error)
         with _guard:
             _starting = False
         return
@@ -147,7 +147,7 @@ def _consume() -> None:
     from kafka import KafkaConsumer
 
     from app.config import get_settings
-    from sqlite_store.db import save_inbox
+    from app.store.store import Store
 
     while not _consumer_stop.is_set():
         try:
@@ -166,7 +166,7 @@ def _consume() -> None:
                 return
     else:
         return
-    data_dir = get_settings().data_dir
+    store = Store(get_settings().db_path)
     while not _consumer_stop.is_set():
         try:
             batch = consumer.poll(timeout_ms=1000)
@@ -179,7 +179,7 @@ def _consume() -> None:
                 key = record.key.decode() if record.key else ""
                 run_id = str(body.get("run_id") or key)
                 try:
-                    save_inbox(data_dir, record.topic, run_id, json.dumps(body)[:20000])
+                    store.save_inbox(record.topic, run_id, json.dumps(body)[:20000])
                 except Exception:
                     log.warning("could not store a Kafka message", exc_info=True)
     consumer.close()

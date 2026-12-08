@@ -37,6 +37,11 @@ class Settings:
     groq_model: str = "openai/gpt-oss-20b"
     groq_timeout: float = 12.0
 
+    @property
+    def db_path(self) -> Path:
+        """The one SQLite file: results, parsed lines, agent traces, chat history and the retrieval index."""
+        return self.data_dir / "db" / "logpulse.db"
+
 
 def get_settings() -> Settings:
     """Read fresh each time so tests and restarts pick up changes."""

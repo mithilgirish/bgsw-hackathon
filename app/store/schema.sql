@@ -1,4 +1,4 @@
--- LogPulse store, version 1. Every statement is safe to repeat.
+-- LogPulse store, version 2. Every statement is safe to repeat.
 
 -- One row per distinct set of log files, so parsed lines are stored once however often they are analysed.
 CREATE TABLE IF NOT EXISTS log_sets (
@@ -111,6 +111,15 @@ CREATE TABLE IF NOT EXISTS chat_turns (
     provider   TEXT NOT NULL,
     citations  TEXT NOT NULL,
     created_at REAL NOT NULL
+);
+
+-- Messages the API's own Kafka consumer received. Only written when a broker is running.
+CREATE TABLE IF NOT EXISTS kafka_inbox (
+    id          INTEGER PRIMARY KEY,
+    topic       TEXT NOT NULL,
+    run_id      TEXT NOT NULL,
+    payload     TEXT NOT NULL,
+    received_at REAL NOT NULL
 );
 
 -- For retrieval later. The vectors themselves live in one sqlite-vec table per size, made when first used.

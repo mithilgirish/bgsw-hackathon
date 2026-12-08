@@ -32,11 +32,9 @@ def rag_settings(settings: Settings) -> RagSettings:
         embedder = "hashing"
     if settings.llm_mode == "template_only":  # the operator asked for no model calls at all
         embedder = "hashing"
-    from sqlite_store.db import database_path
-
     return RagSettings(
         enabled=_flag("RAG_ENABLED", True),
-        db_path=database_path(settings.data_dir),
+        db_path=settings.db_path,
         embedder=embedder,
         embed_model=os.getenv("RAG_EMBED_MODEL", "nomic-embed-text").strip(),
         ollama_url=os.getenv("RAG_OLLAMA_URL", settings.ollama_base_url).strip(),

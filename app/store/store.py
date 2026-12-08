@@ -15,7 +15,7 @@ from pathlib import Path
 import pandas as pd
 
 SCHEMA = (Path(__file__).parent / "schema.sql").read_text(encoding="utf-8")
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 KEEP_RUNS = 100                 # least recently used analyses beyond this are deleted
 RETRY_EXPLANATION_AFTER = 300   # seconds between attempts to replace a template explanation
 BUSY_TIMEOUT_MS = 10_000
@@ -178,6 +178,11 @@ class Store:
         with self.connect() as db:
             db.execute("INSERT OR REPLACE INTO agent_outputs VALUES (?, ?, ?, ?, ?, ?)",
                        (run_id, agent, status, duration_ms, output, time.time()))
+
+    def save_inbox(self, topic: str, run_id: str, payload: str) -> None:
+        with self.connect() as db:
+            db.execute("INSERT INTO kafka_inbox (topic, run_id, payload, received_at) VALUES (?, ?, ?, ?)",
+                       (topic, run_id, payload, time.time()))
 
     def copy_agent_outputs(self, source: str, target: str) -> None:
         with self.connect() as db:

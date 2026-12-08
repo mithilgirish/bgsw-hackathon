@@ -44,7 +44,7 @@ A cached re-run of the same application with the same findings reuses the existi
 
 ## Storage (shared SQLite)
 
-Default file `data/logpulse.db`; set `LOGPULSE_DB_PATH` so every component uses the same file.
+The index lives in `data/db/logpulse.db`, the same file `app/store` uses (`Settings.db_path`).
 RAG only creates and touches tables named `rag_*`:
 
 | Table | Holds |
@@ -63,7 +63,6 @@ WAL mode and short-lived connections, so the indexer and chat requests can use t
 | Variable | Default | Meaning |
 |---|---|---|
 | `RAG_ENABLED` | `true` | `false` restores the old keyword retrieval; nothing is written |
-| `LOGPULSE_DB_PATH` | `data/logpulse.db` | the shared SQLite file |
 | `RAG_EMBEDDER` | `auto` | `auto`: Ollama embeddings if reachable, else built-in hashing · `ollama` · `hashing` |
 | `RAG_EMBED_MODEL` | `nomic-embed-text` | Ollama embedding model (`ollama pull nomic-embed-text`) |
 | `RAG_OLLAMA_URL` | `OLLAMA_BASE_URL` | Ollama's OpenAI-compatible URL |
