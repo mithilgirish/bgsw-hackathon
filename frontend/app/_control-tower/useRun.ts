@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { api } from "@/lib/logpulse/api";
+import { apiFor } from "@/lib/logpulse/api";
 import type { ResultPayload, RunRequest, StatusEvent } from "@/types/contracts";
 
 /** `seenAt` is when this state first arrived (performance.now), for the live per-agent timer. */
@@ -63,7 +63,7 @@ export function useRun() {
       request,
     }));
     try {
-      const { result, savedAt } = await api.run(
+      const { result, savedAt } = await apiFor(request.application_id).run(
         request,
         (message) => {
           // A backend older than the live progress fields leaves them out.

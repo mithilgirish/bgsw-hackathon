@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { api } from "@/lib/logpulse/api";
+import { apiFor } from "@/lib/logpulse/api";
 import type { ChatTurn, Citation, LogLine, ResultPayload } from "@/types/contracts";
 import { clock, humanize } from "./format";
 import { Icon, Sheet } from "./ui";
@@ -76,7 +76,7 @@ export function Advisor({
     setBusy(true);
     let reply: Message;
     try {
-      const response = await api.chat({ run_id: result.run_id, message, history: history.slice(-8) });
+      const response = await apiFor(result.application_id).chat({ run_id: result.run_id, message, history: history.slice(-8) });
       reply = {
         role: "assistant",
         content: response.answer,

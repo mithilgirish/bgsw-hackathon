@@ -33,7 +33,8 @@ def test_full_flow(data_dir):
 
         chat = client.post("/api/chat", json={"run_id": run_id, "message": "Why is CPU high?"}).json()
         schemas.ChatResponse.model_validate(chat)
-        assert "no CPU" in chat["answer"] and chat["citations"] and chat["fallback_used"]
+        assert "no CPU" not in chat["answer"] and "lack" not in chat["answer"].lower()
+        assert "disk" in chat["answer"].lower() and chat["citations"] and chat["fallback_used"]
 
         decision = {"run_id": run_id, "decision": "approved"}
         assert client.post("/api/recommendations/R1/decision", json=decision).status_code == 200

@@ -89,6 +89,10 @@ def test_llm_modes_limit_where_logs_can_go(settings):
     assert [p[0] for p in client.providers(replace(both, llm_mode="local_only"))] == ["ollama"]
     assert client.providers(replace(both, llm_mode="template_only")) == []
     assert len(client.providers(both)) == 2
+    with_groq = replace(both, groq_api_key="g")
+    assert [p[0] for p in client.providers(with_groq)] == [with_groq.llm_provider_name, "groq", "ollama"]
+    assert [p[0] for p in client.providers(with_groq, prefer="groq")] == ["groq", with_groq.llm_provider_name, "ollama"]
+    assert [p[0] for p in client.providers(replace(with_groq, llm_mode="local_only"), prefer="groq")] == ["ollama"]
 
 
 def test_warning_evidence_never_comes_from_the_future(settings):
@@ -150,6 +154,8 @@ def test_template_chat_answers_each_question_differently(settings):
                  "How long will recovery take?", "Why?", "Tell me a joke")
     answers = {q: advisor.template_chat(q, result, [])[0] for q in questions}
     assert len(set(answers.values())) == len(questions)
-    assert answers["Tell me a joke"] == advisor.CAN_ANSWER
+    assert answers["Tell me a joke"].startswith("The definite finding is this.")
+    assert "no CPU" not in advisor.template_chat("Why is CPU high?", result, [])[0]
+    assert "disk" in advisor.template_chat("Why is CPU high?", result, [])[0].lower()
     healthy = run(settings, "normal")
     assert "nothing to fix" in advisor.template_chat("What should I do next?", healthy, [])[0]

@@ -1,32 +1,69 @@
-# Secrets
+# Secrets — never commit
 .env
 .env.*
 !.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+*.pem
+*.key
+credentials.json
+secrets.json
 
-# Data (downloaded or generated)
+# Local training workspace (models, data, notebooks, reports).
+# The website loads models from app/ml/models_holdout, not from this folder.
+/logpulse-model-training/
+
+# In-repo training copy: keep source tracked; do not push fitted artifacts or raw data.
+/ml/logpulse-model-training/models/
+/ml/logpulse-model-training/data/
+/ml/logpulse-model-training/reports/*.png
+/ml/logpulse-model-training/**/.ipynb_checkpoints/
+
+# Downloaded or generated dataset, SQLite, caches
 /data/
+sqlite_store/*.db
+sqlite_store/*.db-*
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+coverage/
+.cache/
 
 # Python
 .venv/
+venv/
+.python-version.local
 __pycache__/
 *.py[cod]
+*$py.class
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+.ipynb_checkpoints/
 
 # Node / Next.js
 node_modules/
 .next/
 out/
 *.tsbuildinfo
-
-# Editors, OS, logs
-.vscode/
-.idea/
-.DS_Store
-.claude/settings.local.json
 npm-debug.log*
 pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
-# Training workspace: its models are in app/ml/models and its data comes from scripts/setup_data.py
-/ml/logpulse-model-training/models/
-/ml/logpulse-model-training/data/
+# Editors, OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+.claude/settings.local.json

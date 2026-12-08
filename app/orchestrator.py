@@ -38,6 +38,28 @@ log = logging.getLogger("logpulse.orchestrator")
 _writer = ThreadPoolExecutor(max_workers=1, thread_name_prefix="logpulse-store")
 
 
+def _journal_events(run_id: str, log_set: str, application_id: str, frame: pd.DataFrame) -> None:
+    """Parsed lines for grounding, plus a short Kafka notice. A failure here is not fatal."""
+    from app.bus import kafka_bus
+    from app.config import get_settings
+    from sqlite_store.db import save_parsed
+
+    data_dir = get_settings().data_dir
+    save_parsed(data_dir, log_set, application_id, frame)
+    kafka_bus.publish(kafka_bus.TOPIC_PARSED, run_id, {
+        "run_id": run_id, "log_set": log_set, "application_id": application_id, "events": len(frame)})
+
+
+def _journal_agent(run_id: str, agent: str, status: str, duration_ms: float, output: str) -> None:
+    from app.bus import kafka_bus
+    from app.config import get_settings
+    from sqlite_store.db import save_agent
+
+    save_agent(get_settings().data_dir, run_id, agent, status, duration_ms, output)
+    kafka_bus.publish(kafka_bus.TOPIC_AGENTS, run_id, {
+        "run_id": run_id, "agent": agent, "status": status, "duration_ms": duration_ms, "output": output[:8000]})
+
+
 def now() -> str:
     return datetime.now(UTC).isoformat(timespec="milliseconds")
 
@@ -152,9 +174,13 @@ class Recorder:
             if "events" in update:  # copied and serialised here, before later steps can change them
                 frame = update["events"][list(EVENT_COLUMNS.values())].copy()
                 self.pending.append(_writer.submit(self.store.save_events, self.log_set, self.application_id, frame))
+                self.pending.append(_writer.submit(
+                    _journal_events, self.run_id, self.log_set, self.application_id, frame))
             output = to_json({key: value for key, value in update.items() if key != "events"})
             self.pending.append(_writer.submit(self.store.save_agent_output, self.run_id, agent, status,
                                                duration_ms, output))
+            self.pending.append(_writer.submit(
+                _journal_agent, self.run_id, agent, status, duration_ms, output))
         except Exception:
             log.exception("could not record the %s agent of run %s", agent, self.run_id)
 
@@ -511,4 +537,8 @@ async def analyse(run_id: str, job: Job, store: Store, settings: Settings, emit:
     # and the explanation alone is asked for again later.
     await asyncio.to_thread(store.finish_run, run_id, result, reusable=not state.errors,
                             explanation_pending=llm_failed(job, result))
+    from app.rag import hooks as rag_hooks
+
+    await rag_hooks.index_after_run(
+        result, lambda payload: load_events(payload["scenario_id"], payload["application_id"], settings), settings)
     return result

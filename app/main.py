@@ -264,8 +264,12 @@ def evaluation():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await asyncio.to_thread(store().mark_interrupted)  # also creates the database on first start
+    from app.bus import kafka_bus
+
+    kafka_bus.ensure_started()  # returns at once; ZooKeeper and Kafka catch up in the background
     await asyncio.to_thread(orchestrator.warm_up, get_settings())  # so the first run is not slowed
     yield
+    kafka_bus.shutdown()
     orchestrator.shutdown()
 
 
@@ -303,7 +307,10 @@ def create_app() -> FastAPI:
     app.add_middleware(ReportErrors)  # added first, so CORS wraps it
     app.add_middleware(CORSMiddleware, allow_origins=list(get_settings().cors_origins),
                        allow_methods=["GET", "POST"], allow_headers=["*"], expose_headers=["ETag"])
+    from app.rag.api import router as rag_router
+
     app.include_router(router, prefix="/api")
+    app.include_router(rag_router, prefix="/api")
     app.include_router(router, include_in_schema=False)
     return app
 

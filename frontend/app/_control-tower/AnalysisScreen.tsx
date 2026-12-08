@@ -123,6 +123,17 @@ const IN_TURN: Graph = {
 
 const finished = (state: State) => state === "completed" || state === "failed";
 
+/**
+ * How a connector looks: "waiting" until its source starts, "ready" once the source is done and the target
+ * has not started, "flowing" while either end is working, and "carried" once both are done.
+ */
+function flowOf(from: State, to: State) {
+  if (from === "queued") return "waiting";
+  if (from === "running" || to === "running") return "flowing";
+  if (to === "queued") return "ready";
+  return "carried";
+}
+
 /** Whether the screen is up: shown for slow runs at once for requested ones, and not torn down in a flash. */
 export function useAnalysisScreen(run: number, loading: boolean, failed: boolean, requested: boolean) {
   const [visible, setVisible] = useState(false);
@@ -257,7 +268,7 @@ export function AnalysisScreen({
             const [x2, y2] = graph.at[to];
             const middle = (x1 + x2) / 2;
             const path = `M${x1} ${y1} C${middle} ${y1} ${middle} ${y2} ${x2} ${y2}`;
-            const flow = !finished(states[from]) ? "waiting" : finished(states[to]) ? "carried" : "flowing";
+            const flow = flowOf(states[from], states[to]);
             return (
               <g key={`${from}-${to}`} className={`ct-live-link ct-live-link-${flow}`}>
                 <path d={path} />

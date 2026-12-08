@@ -30,15 +30,26 @@ class Reply:
     error: str | None = None
 
 
-def providers(settings: Settings) -> list[tuple[str, str, str, str]]:
-    """(name, base_url, api_key, model) in the order they are tried."""
+def providers(settings: Settings, *, prefer: str | None = None) -> list[tuple[str, str, str, str]]:
+    """(name, base_url, api_key, model) in the order they are tried.
+
+    The usual order is the primary provider (Grok), then Groq, then Ollama.
+    `prefer="groq"` puts Groq first. That is what the Advisor and its chat use.
+    Either way, a failure (timeout, rate limit, quota, bad JSON) tries the next one.
+    `local_only` never leaves the machine, so Groq and Grok are both left out.
+    """
     chain = []
     if settings.llm_mode == "template_only":
         return chain
-    if settings.llm_api_key and settings.llm_mode == "auto":  # local_only sends nothing outside
-        chain.append((settings.llm_provider_name, settings.llm_base_url, settings.llm_api_key, settings.llm_model))
+    if settings.llm_mode == "auto":  # local_only sends nothing outside
+        if settings.llm_api_key:
+            chain.append((settings.llm_provider_name, settings.llm_base_url, settings.llm_api_key, settings.llm_model))
+        if settings.groq_api_key:
+            chain.append(("groq", settings.groq_base_url, settings.groq_api_key, settings.groq_model))
     if settings.ollama_base_url:
         chain.append(("ollama", settings.ollama_base_url, "ollama", settings.ollama_model))
+    if prefer:
+        chain.sort(key=lambda item: 0 if item[0] == prefer else 1)
     return chain
 
 
@@ -74,10 +85,11 @@ def parse_json(text: str) -> dict | None:
     return value if isinstance(value, dict) else None
 
 
-async def complete_json(system: str, user: str, settings: Settings) -> Reply:
+async def complete_json(system: str, user: str, settings: Settings, *, prefer: str | None = None) -> Reply:
     semaphore = _semaphores.setdefault(asyncio.get_running_loop(), asyncio.Semaphore(settings.llm_concurrency))
     problems = []
-    for position, (name, base_url, key, model) in enumerate(providers(settings)):
+    for position, (name, base_url, key, model) in enumerate(providers(settings, prefer=prefer)):
+        timeout = settings.groq_timeout if name == "groq" else settings.llm_timeout
         if name == "ollama" and (problem := await ollama_problem(settings)):
             problems.append(f"ollama: {problem}")  # do not send log lines to a model that cannot answer
             continue
@@ -87,14 +99,17 @@ async def complete_json(system: str, user: str, settings: Settings) -> Reply:
                 if name == "cursor":
                     from app.llm import cursor_client  # imported lazily: optional provider
 
-                    text = await asyncio.wait_for(cursor_client.complete(system, user, settings),
-                                                  settings.llm_timeout)
+                    text = await asyncio.wait_for(cursor_client.complete(system, user, settings), timeout)
                 else:
-                    async with AsyncOpenAI(api_key=key, base_url=base_url, timeout=settings.llm_timeout,
-                                           max_retries=1) as llm:
+                    async with AsyncOpenAI(api_key=key, base_url=base_url, timeout=timeout,
+                                           max_retries=0) as llm:
+                        extra = {}
+                        if name == "groq":  # keep the reasoning short so the JSON answer comes back quickly
+                            extra = {"max_tokens": 800, "extra_body": {"reasoning_effort": "low"}}
                         response = await llm.chat.completions.create(
                             model=model, temperature=0.2,
                             messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+                            **extra,
                         )
                     text = response.choices[0].message.content
             data = parse_json(text)

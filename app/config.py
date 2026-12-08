@@ -39,6 +39,10 @@ class Settings:
     llm_budget: float = 60.0        # all LLM work in one analysis
     llm_chat_budget: float = 45.0   # one chat turn; below the frontend's 60 s
     max_concurrent_runs: int = 4
+    groq_api_key: str = field(default="", repr=False)
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    groq_model: str = "openai/gpt-oss-20b"
+    groq_timeout: float = 12.0
 
 
 def get_settings() -> Settings:
@@ -71,4 +75,8 @@ def get_settings() -> Settings:
         jev_api_key=os.getenv("JEV_API_KEY", "").strip(),
         cors_origins=tuple(o.strip() for o in os.getenv(
             "CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",") if o.strip()),
+        groq_api_key=os.getenv("GROQ_API_KEY", "").strip(),
+        groq_base_url=os.getenv("GROQ_BASE_URL", "https://api.groq.com/openai/v1").strip(),
+        groq_model=os.getenv("GROQ_MODEL", "openai/gpt-oss-20b").strip(),
+        groq_timeout=float(os.getenv("GROQ_TIMEOUT", "12")),
     )

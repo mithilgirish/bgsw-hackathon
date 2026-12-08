@@ -49,6 +49,11 @@
 .ct .ev-matrix tbody tr:hover { background: none; }
 .ct .ct-empty code { font-size: 0.875em; }
 
+.ct .ev-levels { width: fit-content; }
+.ct .ev-warn { color: var(--ct-amber-ink); font-weight: 500; }
+.ev-limits { max-width: 860px; margin: 0; padding-left: 18px; color: var(--ct-ink-2); font-size: 0.875rem; list-style: disc; }
+.ev-limits li { margin-bottom: 6px; }
+
 .ct .ev-filters { padding-top: 0; }
 .ct .ev-count { margin-top: 12px; }
 

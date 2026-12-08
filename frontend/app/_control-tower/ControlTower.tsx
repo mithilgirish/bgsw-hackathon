@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api } from "@/lib/logpulse/api";
+import { api, apiFor } from "@/lib/logpulse/api";
+import { isUpload, listUploads, type Upload, type Uploads } from "@/lib/logpulse/uploads";
 import type { RunRequest, Scenario } from "@/types/contracts";
 import { Activity } from "./Activity";
 import { AnalysisScreen, useAnalysisScreen } from "./AnalysisScreen";
@@ -11,16 +12,10 @@ import { RootCause } from "./RootCause";
 import { Advisor, LogInspector, type Inspection } from "./Sheets";
 import { TopBar } from "./TopBar";
 import { Icon } from "./ui";
+import { UploadSheet } from "./Upload";
 import { useRun } from "./useRun";
 
-type Mode = RunRequest["execution_mode"];
 type ScenarioId = RunRequest["scenario_id"];
-
-const MODES: { value: Mode; label: string }[] = [
-  { value: "parallel", label: "Parallel agents" },
-  { value: "sequential", label: "Sequential agents" },
-  { value: "benchmark", label: "Compare both" },
-];
 
 export function ControlTower() {
   const { loading, result, savedAt, agents, activity, error, run: runNumber, startedAt, request, start, fail } = useRun();
@@ -29,20 +24,26 @@ export function ControlTower() {
   const [scenarios, setScenarios] = useState<Scenario[]>([]);
   const [scenarioId, setScenarioId] = useState<ScenarioId>("disk_full");
   const [applicationId, setApplicationId] = useState<string | null>(null);
-  const [mode, setMode] = useState<Mode>("parallel");
   const [attempt, setAttempt] = useState(0);
   const [inspection, setInspection] = useState<Inspection | null>(null);
   const [advisorOpen, setAdvisorOpen] = useState(false);
   const [decisions, setDecisions] = useState<Record<string, "approved" | "dismissed">>({});
+  const [uploads, setUploads] = useState<Uploads | null>(null);
+  /** Set while an upload is being shown instead of a dataset scenario. */
+  const [uploadId, setUploadId] = useState<string | null>(null);
+  const [uploadOpen, setUploadOpen] = useState(false);
+  /** How many applications the served models were never shown; null when the report does not say. */
+  const [heldOut, setHeldOut] = useState<number | null>(null);
   const loaded = useRef(false);
+  const chose = useRef(false); // an upload was picked, so the first scenario must not replace it
 
   const run = useCallback(
-    (id: ScenarioId, application: string | null, execution: Mode, useCache = true) => {
+    (id: ScenarioId, application: string | null, useCache = true) => {
       setDecisions({});
       void start({
         scenario_id: id,
         application_id: application,
-        execution_mode: execution,
+        execution_mode: "parallel",
         use_cache: useCache,
       });
     },
@@ -60,7 +61,7 @@ export function ControlTower() {
         const first = list.find((s) => s.id === "disk_full") ?? list[0];
         if (!first) return fail("The backend has no data yet. Run `uv run python -m scripts.setup_data`, then try again.");
         setScenarioId(first.id);
-        run(first.id, null, "parallel");
+        if (!chose.current) run(first.id, null);
       },
       (reason) => {
         if (!controller.signal.aborted) fail(reason instanceof Error ? reason.message : "Could not load scenarios.");
@@ -69,7 +70,60 @@ export function ControlTower() {
     return () => controller.abort();
   }, [attempt, fail, run]);
 
-  const scenario = scenarios.find((s) => s.id === scenarioId);
+  useEffect(() => {
+    if (api.mode === "sample") return;
+    const controller = new AbortController();
+    listUploads(controller.signal).then(setUploads, (reason) => {
+      if (controller.signal.aborted) return;
+      const message = reason instanceof Error ? reason.message : "Uploads could not be listed.";
+      setUploads({ available: false, reason: message, uploads: [] });
+    });
+    return () => controller.abort();
+  }, [attempt]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    api.evaluation(controller.signal).then(
+      (report) => setHeldOut(report.trained_models?.held_out_jobs ?? null),
+      () => {}, // without a report the page says nothing about training
+    );
+    return () => controller.abort();
+  }, [attempt]);
+
+  /**
+   * Whether the models trained on a dataset application. The backend holds out each scenario's default
+   * (app/utils/scenarios.py), or nothing when it serves the models trained on everything.
+   */
+  const trainedOn = (id: string) => {
+    if (isUpload(id) || heldOut === null) return null;
+    if (heldOut === 0) return true;
+    if (heldOut !== scenarios.length) return null;
+    return !scenarios.some((s) => s.default_application_id === id);
+  };
+  const training = (id: string) => ({ true: " · used in training", false: " · new to the models", null: "" })[`${trainedOn(id)}`];
+
+  const scenario = uploadId ? undefined : scenarios.find((s) => s.id === scenarioId);
+  const stored = uploads?.uploads ?? [];
+  const nameOf = (id: string) => stored.find((u) => u.id === id)?.name;
+
+  /** Uploads run like any application. The backend files them under "normal", which says nothing about them. */
+  const runUpload = (id: string, useCache = true) => {
+    chose.current = true;
+    setUploadId(id);
+    run("normal", id, useCache);
+  };
+
+  const uploaded = (upload: Upload) => {
+    setUploads((current) => ({
+      available: true,
+      reason: null,
+      uploads: [upload, ...(current?.uploads ?? []).filter((u) => u.id !== upload.id)],
+    }));
+    setUploadOpen(false);
+    runUpload(upload.id);
+  };
+
+  const runSelected = () => (uploadId ? runUpload(uploadId, false) : run(scenarioId, applicationId, false));
 
   const openEvidence = (ids: string[], title: string) => {
     const unique = [...new Set(ids)];
@@ -79,7 +133,7 @@ export function ControlTower() {
 
   const decide = async (id: string, decision: "approved" | "dismissed") => {
     if (!result) return;
-    await api.decide(id, { run_id: result.run_id, decision });
+    await apiFor(result.application_id).decide(id, { run_id: result.run_id, decision });
     setDecisions((current) => ({ ...current, [id]: decision }));
   };
 
@@ -89,7 +143,7 @@ export function ControlTower() {
   };
 
   const retry = () => {
-    if (scenarios.length) run(scenarioId, applicationId, mode, false);
+    if (uploadId || scenarios.length) runSelected();
     else {
       loaded.current = false;
       setAttempt((n) => n + 1);
@@ -107,25 +161,52 @@ export function ControlTower() {
 
       <main className="ct-wrap">
         <div className="ct-runbar">
-          <fieldset className="ct-segmented" disabled={!scenarios.length}>
+          <fieldset className="ct-segmented" disabled={!scenarios.length && !stored.length}>
             <legend className="ct-hidden">Scenario</legend>
             {scenarios.map((s) => (
               <label key={s.id}>
                 <input
                   type="radio"
                   name="scenario"
-                  checked={s.id === scenarioId}
+                  checked={!uploadId && s.id === scenarioId}
                   onChange={() => {
+                    setUploadId(null);
                     setScenarioId(s.id);
                     setApplicationId(null);
-                    run(s.id, null, mode);
+                    run(s.id, null);
                   }}
                 />
                 <span>{s.label}</span>
               </label>
             ))}
+            {stored.length > 0 && (
+              <label>
+                <input type="radio" name="scenario" checked={uploadId !== null} onChange={() => runUpload(stored[0].id)} />
+                <span>Uploaded logs</span>
+              </label>
+            )}
           </fieldset>
           <div className="ct-run-options">
+            <button
+              type="button"
+              className="ct-button-quiet"
+              disabled={api.mode === "sample"}
+              title={api.mode === "sample" ? "Uploading needs the live backend" : undefined}
+              onClick={() => setUploadOpen(true)}
+            >
+              <Icon name="upload" />
+              Upload logs
+            </button>
+            {uploadId && (
+              <label>
+                <span className="ct-hidden">Uploaded logs</span>
+                <select className="ct-upload-select" value={uploadId} onChange={(event) => runUpload(event.target.value)}>
+                  {stored.map((u) => (
+                    <option key={u.id} value={u.id}>{u.name}</option>
+                  ))}
+                </select>
+              </label>
+            )}
             {scenario && scenario.application_ids.length > 1 && (
               <label>
                 <span className="ct-hidden">Application</span>
@@ -133,28 +214,20 @@ export function ControlTower() {
                   value={applicationId ?? scenario.default_application_id}
                   onChange={(event) => {
                     setApplicationId(event.target.value);
-                    run(scenarioId, event.target.value, mode);
+                    run(scenarioId, event.target.value);
                   }}
                 >
                   {scenario.application_ids.map((id) => (
-                    <option key={id} value={id}>{id.replace("application_", "App ")}</option>
+                    <option key={id} value={id}>{id.replace("application_", "App ") + training(id)}</option>
                   ))}
                 </select>
               </label>
             )}
-            <label>
-              <span className="ct-hidden">Execution mode</span>
-              <select value={mode} onChange={(event) => setMode(event.target.value as Mode)}>
-                {MODES.map((m) => (
-                  <option key={m.value} value={m.value}>{m.label}</option>
-                ))}
-              </select>
-            </label>
             <button
               type="button"
               className="ct-button"
-              disabled={loading || !scenarios.length}
-              onClick={() => run(scenarioId, applicationId, mode, false)}
+              disabled={loading || (!uploadId && !scenarios.length)}
+              onClick={runSelected}
             >
               <Icon name="run" />
               {loading ? "Analysing…" : "Run analysis"}
@@ -162,22 +235,22 @@ export function ControlTower() {
           </div>
         </div>
 
-        {analysing && request ? (
+        <Pipeline agents={agents} result={loading ? null : result} />
+
+        {analysing && request && (
           <AnalysisScreen
             key={runNumber}
             agents={agents}
             activity={activity}
             mode={request.execution_mode}
             application={
-              request.application_id ??
+              (isUpload(request.application_id) ? nameOf(request.application_id!) : request.application_id) ??
               scenarios.find((s) => s.id === request.scenario_id)?.default_application_id ??
               "the logs"
             }
             startedAt={startedAt}
             wallMs={!loading && result ? result.timings.wall_ms : null}
           />
-        ) : (
-          <Pipeline agents={agents} result={loading ? null : result} />
         )}
 
         {error && (
@@ -212,6 +285,18 @@ export function ControlTower() {
                 <ul>{shown.errors.map((message, index) => <li key={index}>{message}</li>)}</ul>
               </details>
             )}
+            {(stored.find((u) => u.id === shown.application_id)?.skipped.length ?? 0) > 0 && (
+              <p className="ct-notice">
+                Left out because they hold no Hadoop log lines:{" "}
+                {stored.find((u) => u.id === shown.application_id)!.skipped.join(", ")}
+              </p>
+            )}
+            {trainedOn(shown.application_id) && (
+              <p className="ct-notice">
+                The models trained on this application, so this result is likely better than they would manage on new
+                logs.
+              </p>
+            )}
             <Verdict result={shown} onEvidence={openEvidence} onDecide={decide} />
             <Facts result={shown} />
             <Activity metrics={shown.metrics_series} />
@@ -225,7 +310,10 @@ export function ControlTower() {
             <Anomalies result={shown} onEvidence={openEvidence} />
             <Health result={shown} />
             <p className="ct-foot">
-              {shown.application_id.replace("application_", "Application ")} · {shown.summary.services.length} services
+              {isUpload(shown.application_id)
+                ? `Uploaded logs: ${nameOf(shown.application_id) ?? shown.application_id}`
+                : shown.application_id.replace("application_", "Application ")}
+              {" · "}{shown.summary.services.length} services
               {" · "}Classifier {shown.classifier.status === "ok" ? "loaded" : "not available"}
             </p>
           </div>
@@ -245,6 +333,16 @@ export function ControlTower() {
         />
       )}
       <LogInspector inspection={inspection} onClose={() => setInspection(null)} />
+      <UploadSheet
+        open={uploadOpen}
+        uploads={uploads}
+        onClose={() => setUploadOpen(false)}
+        onUploaded={uploaded}
+        onSelect={(id) => {
+          setUploadOpen(false);
+          runUpload(id);
+        }}
+      />
     </div>
   );
 }

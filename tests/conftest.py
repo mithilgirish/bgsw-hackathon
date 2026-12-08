@@ -51,6 +51,7 @@ def data_dir(tmp_path, monkeypatch) -> Path:
     monkeypatch.setenv("USE_JEV", "false")
     monkeypatch.setenv("AGENT_EXECUTOR", "thread")  # lets tests patch agent functions
     monkeypatch.delenv("CLASSIFIER_PATH", raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)  # a developer's key must not change provider order
     return data
 
 

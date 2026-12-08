@@ -13,6 +13,7 @@ const PATHS = {
   run: "M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.4h-2.4",
   arrow: "M3 8h10M9.5 4.5 13 8l-3.5 3.5",
   send: "M2.5 8 13.5 2.8 10.8 13.4 8 9zM8 9l5.5-6.2",
+  upload: "M8 10.5v-8M4.8 5.5 8 2.3l3.2 3.2M2.5 10.5v3h11v-3",
 };
 
 export function Icon({ name, size = 16 }: { name: keyof typeof PATHS; size?: number }) {

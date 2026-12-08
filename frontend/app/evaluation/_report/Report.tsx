@@ -5,8 +5,10 @@ import { count, percent } from "@/app/_control-tower/format";
 import { TopBar } from "@/app/_control-tower/TopBar";
 import { Icon, Section } from "@/app/_control-tower/ui";
 import { api } from "@/lib/logpulse/api";
+import { matches, modelCard, type ModelCard } from "@/lib/logpulse/model-card";
 import type { EvaluationReport, Rate } from "@/types/evaluation";
 import { EarlyWarning, Runs } from "./EarlyWarning";
+import { EveryModel, JobResults } from "./ModelCard";
 import { Classifier, Runtime, TimeToFailure, TrainedModels } from "./Models";
 
 const outOf = (rate: Rate) => (rate.total ? `${count(rate.flagged)} of ${count(rate.total)}` : "Not measurable");
@@ -26,7 +28,7 @@ function Summary({ report }: { report: EvaluationReport }) {
           {warning.source === "baseline_threshold" ? (
             <span className="ct-risk ct-risk-medium">
               <Icon name="medium" size={14} />
-              Simple baseline rule, not the trained models
+              Rule-based baseline
             </span>
           ) : (
             <span className="ct-risk ct-risk-low">
@@ -103,6 +105,7 @@ export function Report() {
   const [report, setReport] = useState<EvaluationReport | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [card, setCard] = useState<ModelCard | null>(null);
 
   // Also re-runs when the page is shown again, so newly measured runtimes appear.
   useEffect(() => {
@@ -118,8 +121,14 @@ export function Report() {
         setError(reason instanceof Error ? reason.message : "The report could not be loaded.");
       },
     );
+    modelCard(controller.signal).then(setCard, () => {
+      if (!controller.signal.aborted) setCard(null);
+    });
     return () => controller.abort();
   }, [attempt]);
+
+  // Never shown beside a report of a different training run.
+  const served = card && report?.trained_models && matches(card, report.trained_models) ? card : null;
 
   return (
     <div className="ct">
@@ -173,6 +182,17 @@ export function Report() {
               </aside>
             )}
             {report.trained_models && <TrainedModels data={report.trained_models} />}
+            {served && (
+              <>
+                <JobResults card={served} />
+                <EveryModel card={served} />
+              </>
+            )}
+            {report.trained_models && !served && (
+              <p className="ct-notice">
+                Detailed model results are not shown: this server has no model card that matches the report.
+              </p>
+            )}
             <EarlyWarning data={report.early_warning} />
             <TimeToFailure data={report.ttf} />
             {(report.classifier.status === "ok" || !report.trained_models) && (
