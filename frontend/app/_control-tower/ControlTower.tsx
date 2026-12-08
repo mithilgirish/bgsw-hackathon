@@ -15,14 +15,7 @@ import { Icon } from "./ui";
 import { UploadSheet } from "./Upload";
 import { useRun } from "./useRun";
 
-type Mode = RunRequest["execution_mode"];
 type ScenarioId = RunRequest["scenario_id"];
-
-const MODES: { value: Mode; label: string }[] = [
-  { value: "parallel", label: "Parallel agents" },
-  { value: "sequential", label: "Sequential agents" },
-  { value: "benchmark", label: "Compare both" },
-];
 
 export function ControlTower() {
   const { loading, result, savedAt, agents, activity, error, run: runNumber, startedAt, request, start, fail } = useRun();
@@ -31,7 +24,6 @@ export function ControlTower() {
   const [scenarios, setScenarios] = useState<Scenario[]>([]);
   const [scenarioId, setScenarioId] = useState<ScenarioId>("disk_full");
   const [applicationId, setApplicationId] = useState<string | null>(null);
-  const [mode, setMode] = useState<Mode>("parallel");
   const [attempt, setAttempt] = useState(0);
   const [inspection, setInspection] = useState<Inspection | null>(null);
   const [advisorOpen, setAdvisorOpen] = useState(false);
@@ -46,12 +38,12 @@ export function ControlTower() {
   const chose = useRef(false); // an upload was picked, so the first scenario must not replace it
 
   const run = useCallback(
-    (id: ScenarioId, application: string | null, execution: Mode, useCache = true) => {
+    (id: ScenarioId, application: string | null, useCache = true) => {
       setDecisions({});
       void start({
         scenario_id: id,
         application_id: application,
-        execution_mode: execution,
+        execution_mode: "parallel",
         use_cache: useCache,
       });
     },
@@ -69,7 +61,7 @@ export function ControlTower() {
         const first = list.find((s) => s.id === "disk_full") ?? list[0];
         if (!first) return fail("The backend has no data yet. Run `uv run python -m scripts.setup_data`, then try again.");
         setScenarioId(first.id);
-        if (!chose.current) run(first.id, null, "parallel");
+        if (!chose.current) run(first.id, null);
       },
       (reason) => {
         if (!controller.signal.aborted) fail(reason instanceof Error ? reason.message : "Could not load scenarios.");
@@ -118,7 +110,7 @@ export function ControlTower() {
   const runUpload = (id: string, useCache = true) => {
     chose.current = true;
     setUploadId(id);
-    run("normal", id, mode, useCache);
+    run("normal", id, useCache);
   };
 
   const uploaded = (upload: Upload) => {
@@ -131,7 +123,7 @@ export function ControlTower() {
     runUpload(upload.id);
   };
 
-  const runSelected = () => (uploadId ? runUpload(uploadId, false) : run(scenarioId, applicationId, mode, false));
+  const runSelected = () => (uploadId ? runUpload(uploadId, false) : run(scenarioId, applicationId, false));
 
   const openEvidence = (ids: string[], title: string) => {
     const unique = [...new Set(ids)];
@@ -181,7 +173,7 @@ export function ControlTower() {
                     setUploadId(null);
                     setScenarioId(s.id);
                     setApplicationId(null);
-                    run(s.id, null, mode);
+                    run(s.id, null);
                   }}
                 />
                 <span>{s.label}</span>
@@ -222,7 +214,7 @@ export function ControlTower() {
                   value={applicationId ?? scenario.default_application_id}
                   onChange={(event) => {
                     setApplicationId(event.target.value);
-                    run(scenarioId, event.target.value, mode);
+                    run(scenarioId, event.target.value);
                   }}
                 >
                   {scenario.application_ids.map((id) => (
@@ -231,14 +223,6 @@ export function ControlTower() {
                 </select>
               </label>
             )}
-            <label>
-              <span className="ct-hidden">Execution mode</span>
-              <select value={mode} onChange={(event) => setMode(event.target.value as Mode)}>
-                {MODES.map((m) => (
-                  <option key={m.value} value={m.value}>{m.label}</option>
-                ))}
-              </select>
-            </label>
             <button
               type="button"
               className="ct-button"
