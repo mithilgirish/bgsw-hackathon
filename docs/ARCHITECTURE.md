@@ -62,3 +62,21 @@ default models (`app/ml/models_holdout`), so run-wide results are not an estimat
   within a few percent. A repeat is answered in about 30 ms (it took 0.8 to 5.5 s to compute). 8 analyses of 4
   applications (18,223 lines) take 27 MB.
 
+## Live logs from a Hadoop node
+- **Choice:** the node sends new container-log lines over HTTP with the line number of the first one, to a second
+  listener that serves only that route and needs a token; the main API stays on 127.0.0.1. Every 30 s a rules-only
+  check (High-severity fault signature, a task silent for 120 s, a problem burst in two consecutive windows) decides
+  whether to run the full pipeline on what has arrived. A job that alerted is analysed again as more lines arrive,
+  at most every 120 s.
+- **Alternative Rejected:** running the agents on every new batch (2 to 8 s of work per job each time); Kafka from
+  the node (needs the broker exposed to the network without authentication); a trained model as the trigger (its
+  failure type on a partial log is unreliable, see Prediction above).
+- **Failure Mode:** an analysis of a growing log can name the wrong type: replaying the disk-full demo job, its alert
+  read disk full, then machine down, then disk full once the whole log had arrived. Alerts live in memory. A burst
+  check on one window alone would have flagged 4 of 11 normal runs.
+- **Measured:** replaying the 30 s check over all 55 dataset applications: alerts on 32 of 44 faulty and 1 of 11
+  normal runs. Of the 22 faulty runs with an onset, every one alerted: 8 at or before the onset (median 485 s ahead)
+  and 14 after it, by at most 28 s, i.e. within one check. All first alerts came from fault signatures (22) or the
+  silent-task watchdog (11). A replay of the disk-full job through the HTTP route arrived identical (17 files, 3,856
+  lines); parsing the largest demo job for one check takes about 2 s, mostly the signature regexes.
+
