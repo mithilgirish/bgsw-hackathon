@@ -157,8 +157,12 @@ def model_sentence(result: dict) -> str:
     if not analysis:
         return ""
     job, deeplog = analysis["job"], analysis["deeplog"]
-    found = (f"the job model says {job['failure_type'].replace('_', ' ')}" if job["failure_type"]
-             else "the job model sees a normal run")
+    if job["failure_type"]:
+        found = f"the job model says {job['failure_type'].replace('_', ' ')}"
+    elif job["failure_probability"] >= job["alarm_threshold"]:  # e.g. a cluster it never saw
+        found = "the job model flags a failure but cannot tell which type"
+    else:
+        found = "the job model sees a normal run"
     return (f"Trained models: DeepLog flagged {deeplog['containers_flagged']} of {deeplog['containers']} containers "
             f"and {found} (failure probability {job['failure_probability']:.2f}).")
 
