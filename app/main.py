@@ -269,9 +269,38 @@ async def lifespan(app: FastAPI):
     orchestrator.shutdown()
 
 
+class ReportErrors:
+    """Answer an unexpected error in JSON. The page reads a plain-text 5xx as "nothing is listening".
+
+    Plain ASGI, so progress streams are untouched, and inside CORS, so another origin can read the answer.
+    """
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        started = False
+
+        async def track(message):
+            nonlocal started
+            started = started or message["type"] == "http.response.start"
+            await send(message)
+
+        try:
+            await self.app(scope, receive, track)
+        except Exception as error:
+            if scope["type"] != "http" or started:  # startup failed, or half an answer is already out
+                raise
+            log.exception("%s %s failed", scope["method"], scope["path"])
+            # The type only: a message can hold file paths.
+            detail = f"The backend hit an error ({type(error).__name__}). Its log has the details."
+            await JSONResponse({"detail": detail}, status_code=500)(scope, receive, send)
+
+
 def create_app() -> FastAPI:
     app = FastAPI(title="LogPulse", description="Predictive incident intelligence (backend)", version="2.0",
                   lifespan=lifespan)
+    app.add_middleware(ReportErrors)  # added first, so CORS wraps it
     app.add_middleware(CORSMiddleware, allow_origins=list(get_settings().cors_origins),
                        allow_methods=["GET", "POST"], allow_headers=["*"], expose_headers=["ETag"])
     app.include_router(router, prefix="/api")

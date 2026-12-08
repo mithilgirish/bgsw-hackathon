@@ -221,3 +221,18 @@ def test_the_database_is_recreated_if_deleted(tmp_path):
     for path in (tmp_path / "db").iterdir():
         path.unlink()
     assert store.find_reusable("anything") is None
+
+
+def test_an_unexpected_error_is_answered_in_json_not_plain_text(data_dir):
+    """The page tells a failing backend from a stopped one by this."""
+    origin = "http://localhost:3000"
+    with TestClient(create_app()) as client:
+        (data_dir / "db" / "logpulse.db").write_bytes(b"damaged " * 512)
+        for extra in ("-wal", "-shm"):
+            (data_dir / "db" / f"logpulse.db{extra}").unlink(missing_ok=True)
+        response = client.post("/api/run", json={"scenario_id": "disk_full"}, headers={"Origin": origin})
+        assert response.status_code == 500
+        assert response.json() == {"detail": "The backend hit an error (DatabaseError). Its log has the details."}
+        assert response.headers["access-control-allow-origin"] == origin
+        assert client.get("/api/health").status_code == 200
+
