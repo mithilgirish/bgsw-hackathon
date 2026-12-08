@@ -16,7 +16,7 @@ const SAMPLES: { id: Scenario["id"]; label: string; applications: [string, Loade
     id: "machine_down",
     label: "Machine down",
     applications: [
-      ["application_1445087491445_0004", () => import("./samples/machine_down.json")],
+      ["application_1445087491445_0002", () => import("./samples/machine_down.json")],
       // A task goes silent: the watchdog warning and countdown to Hadoop's timeout.
       ["application_1445062781478_0013", () => import("./samples/silent_task.json")],
       // The backend could not classify this one: the "degraded" state.
@@ -27,7 +27,7 @@ const SAMPLES: { id: Scenario["id"]; label: string; applications: [string, Loade
     id: "network_disconnection",
     label: "Network disconnection",
     applications: [
-      ["application_1445144423722_0023", () => import("./samples/network_disconnection.json")],
+      ["application_1445175094696_0003", () => import("./samples/network_disconnection.json")],
     ],
   },
   {

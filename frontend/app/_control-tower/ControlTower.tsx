@@ -40,6 +40,8 @@ export function ControlTower() {
   /** Set while an upload is being shown instead of a dataset scenario. */
   const [uploadId, setUploadId] = useState<string | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
+  /** How many applications the served models were never shown; null when the report does not say. */
+  const [heldOut, setHeldOut] = useState<number | null>(null);
   const loaded = useRef(false);
   const chose = useRef(false); // an upload was picked, so the first scenario must not replace it
 
@@ -86,6 +88,27 @@ export function ControlTower() {
     });
     return () => controller.abort();
   }, [attempt]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    api.evaluation(controller.signal).then(
+      (report) => setHeldOut(report.trained_models?.held_out_jobs ?? null),
+      () => {}, // without a report the page says nothing about training
+    );
+    return () => controller.abort();
+  }, [attempt]);
+
+  /**
+   * Whether the models trained on a dataset application. The backend holds out each scenario's default
+   * (app/utils/scenarios.py), or nothing when it serves the models trained on everything.
+   */
+  const trainedOn = (id: string) => {
+    if (isUpload(id) || heldOut === null) return null;
+    if (heldOut === 0) return true;
+    if (heldOut !== scenarios.length) return null;
+    return !scenarios.some((s) => s.default_application_id === id);
+  };
+  const training = (id: string) => ({ true: " · used in training", false: " · new to the models", null: "" })[`${trainedOn(id)}`];
 
   const scenario = uploadId ? undefined : scenarios.find((s) => s.id === scenarioId);
   const stored = uploads?.uploads ?? [];
@@ -203,7 +226,7 @@ export function ControlTower() {
                   }}
                 >
                   {scenario.application_ids.map((id) => (
-                    <option key={id} value={id}>{id.replace("application_", "App ")}</option>
+                    <option key={id} value={id}>{id.replace("application_", "App ") + training(id)}</option>
                   ))}
                 </select>
               </label>
@@ -282,6 +305,12 @@ export function ControlTower() {
               <p className="ct-notice">
                 Left out because they hold no Hadoop log lines:{" "}
                 {stored.find((u) => u.id === shown.application_id)!.skipped.join(", ")}
+              </p>
+            )}
+            {trainedOn(shown.application_id) && (
+              <p className="ct-notice">
+                The models trained on this application, so this result is likely better than they would manage on new
+                logs.
               </p>
             )}
             <Verdict result={shown} onEvidence={openEvidence} onDecide={decide} />

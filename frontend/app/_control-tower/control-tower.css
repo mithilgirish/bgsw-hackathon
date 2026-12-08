@@ -204,7 +204,7 @@
 .ct-results[data-stale] { opacity: 0.5; }
 .ct-notice { margin-top: 12px; padding: 8px 14px; border-radius: var(--ct-radius); background: var(--ct-amber-wash); color: var(--ct-amber-ink); font-size: 0.8125rem; }
 .ct-notice summary { cursor: pointer; }
-.ct .ct-offline { margin-top: 12px; } /* a <p>, so the paragraph reset needs outweighing */
+.ct p.ct-notice { margin-top: 12px; } /* the paragraph reset needs outweighing */
 
 .ct-verdict { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 48px; padding: 40px 0 32px; }
 .ct-verdict-state { display: flex; align-items: center; gap: 10px; color: var(--ct-ink-2); font-weight: 500; }
