@@ -414,3 +414,12 @@
 @keyframes ct-watch-pulse { 70% { box-shadow: 0 0 0 6px transparent; } }
 @media (prefers-reduced-motion: reduce) { .ct-watch-dot { animation: none; } }
 @media (max-width: 720px) { .ct-watch-alert { grid-template-columns: 1fr; } }
+.ct-switch { display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px; border: 0; background: none; font: inherit; color: var(--ct-ink); cursor: pointer; }
+.ct-switch[aria-busy="true"] { cursor: progress; opacity: 0.6; }
+.ct-switch:focus-visible { outline: 2px solid var(--ct-blue); outline-offset: 2px; border-radius: var(--ct-radius); }
+.ct-switch-track { position: relative; width: 28px; height: 16px; border-radius: 8px; background: var(--ct-line-strong); transition: background 0.15s; }
+.ct-switch-track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--ct-bg); transition: transform 0.15s; }
+.ct-switch[aria-checked="true"] .ct-switch-track { background: var(--ct-green); }
+.ct-switch[aria-checked="true"] .ct-switch-track::after { transform: translateX(12px); }
+.ct-watch-error { color: var(--ct-red); }
+@media (prefers-reduced-motion: reduce) { .ct-switch-track, .ct-switch-track::after { transition: none; } }

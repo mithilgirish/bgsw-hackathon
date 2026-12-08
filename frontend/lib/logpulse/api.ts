@@ -53,6 +53,8 @@ export interface LogPulseApi {
   ): Promise<Analysis>;
   /** Live jobs from Hadoop nodes and their alerts, whenever they change, until `signal` aborts. */
   live(onStatus: (status: LiveStatus) => void, signal: AbortSignal): Promise<void>;
+  /** Pause or resume the live check. Nodes keep sending while it is paused. */
+  detectLive(enabled: boolean): Promise<LiveStatus>;
   chat(request: ChatRequest, signal?: AbortSignal): Promise<ChatResponse>;
   decide(recommendationId: string, request: DecisionRequest): Promise<DecisionResponse>;
   evaluation(signal?: AbortSignal): Promise<EvaluationReport>;
@@ -293,6 +295,7 @@ function liveApi(backend: Backend): LogPulseApi {
       return { result: await fetchResult(server, request, runId, signal), savedAt: null };
     },
     live: (onStatus, signal) => watchLive(server, onStatus, signal),
+    detectLive: (enabled) => call<LiveStatus>("/live/detection", post({ enabled })),
     chat: (request, signal) => call<ChatResponse>("/chat", post(request, signal), CHAT_TIMEOUT_MS),
     decide: async (id, request) => {
       const answer = await call<DecisionResponse>(`/recommendations/${encodeURIComponent(id)}/decision`, post(request));

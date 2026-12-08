@@ -79,7 +79,8 @@ uv run python -m scripts.live_replay --application application_1445182159119_001
 
 The check is rules only: a High-severity fault signature, a task silent for 120 s, or a problem burst in two
 consecutive windows. A job that alerted is analysed again as more lines arrive (at most every 120 s), because an
-analysis of a growing log can name the wrong failure type. Alerts are kept in memory, so a restart clears them; the
+analysis of a growing log can name the wrong failure type. The **Detection** switch in the dashboard's live bar pauses the check
+(and so the alerts) without stopping delivery; switching it back on checks everything received at once. Alerts are kept in memory, so a restart clears them; the
 analyses they started are saved like any other. Set `KAFKA_AUTOSTART=false` and `AGENT_EXECUTOR=thread` to save
 about 2 GB of memory on a small machine.
 

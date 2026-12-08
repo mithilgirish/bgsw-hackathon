@@ -37,6 +37,21 @@ export function LiveAlerts({ onOpen, openRunId }: { onOpen: (alert: LiveAlert) =
     typeof Notification === "undefined" ? "unsupported" : Notification.permission,
   );
   const known = useRef<Set<string> | null>(null); // alerts already seen, so only new ones notify
+  const [switching, setSwitching] = useState(false);
+  const [switchError, setSwitchError] = useState<string | null>(null);
+
+  const toggle = async (on: boolean) => {
+    if (switching) return; // not `disabled`: that would throw keyboard focus off the switch
+    setSwitching(true);
+    setSwitchError(null);
+    try {
+      setStatus(await api.detectLive(on));
+    } catch (error) {
+      setSwitchError(error instanceof Error ? error.message : "Could not switch detection.");
+    } finally {
+      setSwitching(false);
+    }
+  };
 
   useEffect(() => {
     const controller = new AbortController();
@@ -62,10 +77,23 @@ export function LiveAlerts({ onOpen, openRunId }: { onOpen: (alert: LiveAlert) =
   return (
     <section className="ct-watch" aria-label="Live Hadoop jobs">
       <p className="ct-watch-bar" role="status">
-        <span className={`ct-watch-dot ${status.listening ? "" : "ct-watch-dot-off"}`} aria-hidden="true" />
+        <span className={`ct-watch-dot ${status.listening && status.detecting ? "" : "ct-watch-dot-off"}`} aria-hidden="true" />
         <strong>Live</strong>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={status.detecting}
+          className="ct-switch"
+          aria-busy={switching}
+          onClick={() => void toggle(!status.detecting)}
+        >
+          <span className="ct-switch-track" aria-hidden="true" />
+          Detection {status.detecting ? "on" : "off"}
+        </button>
         {status.listening ? ` · receiving logs on ${status.listening}` : " · not receiving (the listener did not start)"}
-        {` · ${receiving} ${receiving === 1 ? "job" : "jobs"} · checked every ${status.check_seconds} s`}
+        {` · ${receiving} ${receiving === 1 ? "job" : "jobs"} · `}
+        {status.detecting ? `checked every ${status.check_seconds} s` : "not checked: logs are kept and checked when detection is back on"}
+        {switchError && <span className="ct-watch-error">{switchError}</span>}
         {status.applications.map((app) => (
           <span key={app.application_id} className="ct-watch-job">
             {app.application_id.replace("application_", "App ")}: {app.lines.toLocaleString("en-US")} lines

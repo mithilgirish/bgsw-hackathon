@@ -77,6 +77,9 @@ export const sampleApi: LogPulseApi = {
     throw new Error("Live alerts need the live backend.");
   },
   async live() {}, // sample data has no live jobs
+  async detectLive() {
+    throw new Error("Live detection needs the live backend.");
+  },
   async chat() {
     const result = current;
     const evidence = result?.root_cause.evidence ?? [];
