@@ -40,8 +40,10 @@ class LiveIngestRequest(BaseModel):
 
 
 class LiveIngestResponse(BaseModel):
-    received: int   # lines newly stored; a resent overlap is not stored twice
-    next_line: int  # the line number the node should send next
+    # The whole batch is confirmed, even lines that were already stored (a resend after a lost answer is
+    # stored once): received == len(lines) and next_line == first_line + len(lines).
+    received: int
+    next_line: int
 
 
 class LiveTrigger(BaseModel):
